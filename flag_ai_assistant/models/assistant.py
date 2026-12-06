@@ -11,7 +11,12 @@ from . import knowledge
 
 _logger = logging.getLogger(__name__)
 
-DEFAULT_MODELS = {'anthropic': 'claude-haiku-5-5', 'openai': 'gpt-4.1-mini'}
+DEFAULT_MODELS = {'anthropic': 'claude-haiku-5-5', 'openai': 'gpt-4.1-mini', 'gemini': 'gemini-3.8-flash'}
+CHAT_URLS = {
+    'openai': 'https://api.openai.com/v1/chat/completions',
+    # Gemini offers an OpenAI-compatible endpoint, so the same code path is used
+    'gemini': 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+}
 MAX_STEPS = 6
 TIMEOUT = 60
 
@@ -161,15 +166,18 @@ class FlagAiAssistant(models.AbstractModel):
         return _('Sorry, I could not finish the answer. Please ask in a simpler way.')
 
     @api.model
-    def _openai(self, key, model, system, messages):
+    def _openai(self, key, model, system, messages, provider='openai'):
         tools = [{'type': 'function', 'function': {'name': t['name'], 'description': t['description'],
                                                    'parameters': t['schema']}} for t in TOOLS]
         msgs = [{'role': 'system', 'content': system}] + [
             {'role': m['role'], 'content': m['content']} for m in messages]
         for _i in range(MAX_STEPS):
-            resp = requests.post('https://api.openai.com/v1/chat/completions', timeout=TIMEOUT, headers={
+            body = {'model': model, 'messages': msgs, 'tools': tools}
+            if provider == 'gemini':
+                body['reasoning_effort'] = 'low'
+            resp = requests.post(CHAT_URLS[provider], timeout=TIMEOUT, headers={
                 'Authorization': 'Bearer %s' % key, 'Content-Type': 'application/json',
-            }, data=json.dumps({'model': model, 'messages': msgs, 'tools': tools}))
+            }, data=json.dumps(body))
             self._check_response(resp)
             msg = resp.json()['choices'][0]['message']
             calls = msg.get('tool_calls') or []
@@ -190,6 +198,8 @@ class FlagAiAssistant(models.AbstractModel):
         if resp.status_code < 400:
             return
         _logger.warning('Flag Assistant provider error %s: %s', resp.status_code, resp.text[:500])
+        if resp.status_code in (400, 401, 403) and 'api key' in resp.text.lower():
+            raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → Flag Assistant.'))
         if resp.status_code in (401, 403):
             raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → Flag Assistant.'))
         if resp.status_code == 404:
@@ -208,7 +218,7 @@ class FlagAiAssistant(models.AbstractModel):
         key = params.get_param('flag_ai.api_key')
         if not key:
             raise UserError(_('The assistant is not set up yet. An administrator must add the AI key in Settings → Flag Assistant.'))
-        model = params.get_param('flag_ai.model') or DEFAULT_MODELS[provider]
+        model = params.get_param('flag_ai.model') or DEFAULT_MODELS.get(provider, DEFAULT_MODELS['anthropic'])
         clean = []
         for m in (messages or [])[-12:]:
             role = m.get('role') if m.get('role') in ('user', 'assistant') else 'user'
@@ -221,8 +231,8 @@ class FlagAiAssistant(models.AbstractModel):
             raise UserError(_('Please type a question.'))
         system = self._system_prompt(screen)
         try:
-            if provider == 'openai':
-                return self._openai(key, model, system, clean)
+            if provider in CHAT_URLS:
+                return self._openai(key, model, system, clean, provider)
             return self._anthropic(key, model, system, clean)
         except requests.RequestException:
             _logger.exception('Flag Assistant connection error')
