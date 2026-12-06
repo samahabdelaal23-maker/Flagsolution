@@ -43,7 +43,7 @@
             <attribute name="class">container py-5 flag_split_right</attribute>
         </xpath>
         <!-- Customer logo (from Settings > Companies) -->
-        <xpath expr="//img[@alt='Logo']" position="attributes">
+        <xpath expr="//div[hasclass('card-body')]/div[1]/img" position="attributes">
             <attribute name="class">flag_login_logo</attribute>
             <attribute name="style"></attribute>
         </xpath>
