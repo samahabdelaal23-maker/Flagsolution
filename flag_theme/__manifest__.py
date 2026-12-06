@@ -1,7 +1,7 @@
 {
     'name': 'Flag Theme',
-    'summary': 'Rebrands the Odoo backend as "Flag": colors, title, favicon and login page',
-    'version': '18.0.1.0.0',
+    'summary': 'Rebrands Odoo as The Flag Solutions: colors, logo, login page and a new home screen',
+    'version': '18.0.1.2.0',
     'category': 'Themes/Backend',
     'author': 'Flag',
     'license': 'LGPL-3',
@@ -18,9 +18,13 @@
         'web.assets_backend': [
             'flag_theme/static/src/scss/backend.scss',
             'flag_theme/static/src/js/flag_branding.js',
+            'flag_theme/static/src/home/flag_home.js',
+            'flag_theme/static/src/home/flag_home.xml',
+            'flag_theme/static/src/home/flag_home.scss',
         ],
         'web.assets_frontend': [
             'flag_theme/static/src/scss/login.scss',
+            'flag_theme/static/src/js/login_tilt.js',
         ],
     },
     'installable': True,

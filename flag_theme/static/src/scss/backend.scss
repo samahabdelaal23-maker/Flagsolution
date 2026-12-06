@@ -1,7 +1,8 @@
 // FLAG — backend look
-$flag-accent: #C8102E;
+$flag-primary: #5F6F66;
+$flag-accent:  #C2A35A;
 
-// Thin accent line under the top bar
+// Gold line under the top bar
 .o_main_navbar {
     border-bottom: 3px solid $flag-accent;
 }
@@ -11,7 +12,28 @@ $flag-accent: #C8102E;
     border-radius: 6px;
 }
 
-// Selected tab / active item uses the accent
+// Selected tab uses the gold accent
 .nav-tabs .nav-link.active {
     border-top: 2px solid $flag-accent;
+}
+
+// Home button in the top bar
+.o_flag_home_btn {
+    display: flex;
+    align-items: center;
+    height: var(--o-navbar-height);
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .9);
+    font-size: 1.15rem;
+    &:hover { color: #fff; background: rgba(0, 0, 0, .08); }
+}
+
+// While the home screen is open: hide the old app name / menus in the top bar
+body.o_flag_home_open {
+    .o_main_navbar .o_menu_brand,
+    .o_main_navbar .o_menu_sections {
+        display: none !important;
+    }
 }

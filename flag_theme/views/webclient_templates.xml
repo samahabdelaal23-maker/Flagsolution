@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Page title + favicon -->
+    <!-- Page title + favicon (system brand: The Flag Solutions) -->
     <template id="flag_layout" inherit_id="web.layout" name="Flag: title and favicon">
         <xpath expr="//title" position="replace">
             <title t-esc="title or 'Flag'"/>
@@ -11,17 +11,43 @@
         </xpath>
     </template>
 
-    <!-- Login page: "Powered by Flag" instead of Odoo -->
-    <template id="flag_login_layout" inherit_id="web.login_layout" name="Flag: login footer">
+    <!-- 3D login page -->
+    <template id="flag_login_layout" inherit_id="web.login_layout" name="Flag: 3D login">
+        <!-- 3D scene behind the login card -->
+        <xpath expr="//div[hasclass('container')]" position="before">
+            <div class="flag_3d_scene" aria-hidden="true">
+                <div class="flag_3d_floor"/>
+                <div class="flag_3d_glow"/>
+                <div class="flag_3d_shape flag_3d_s1"><i/><i/><i/><i/><i/><i/></div>
+                <div class="flag_3d_shape flag_3d_s2"><i/><i/><i/><i/><i/><i/></div>
+                <div class="flag_3d_shape flag_3d_s3"><i/><i/><i/><i/><i/><i/></div>
+                <div class="flag_3d_shape flag_3d_s4"><i/><i/><i/><i/><i/><i/></div>
+                <div class="flag_3d_shape flag_3d_s5"><i/><i/><i/><i/><i/><i/></div>
+                <div class="flag_3d_shape flag_3d_s6"><i/><i/><i/><i/><i/><i/></div>
+            </div>
+        </xpath>
+        <!-- The card sits on the 3D stage -->
+        <xpath expr="//div[hasclass('container')]" position="attributes">
+            <attribute name="class">container py-5 flag_3d_stage</attribute>
+        </xpath>
+        <!-- Customer logo (from Settings > Companies) -->
+        <xpath expr="//img[@alt='Logo']" position="attributes">
+            <attribute name="class">flag_login_logo</attribute>
+            <attribute name="style"></attribute>
+        </xpath>
+        <!-- System brand in the footer -->
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <span class="flag_powered_by">Powered by <b>Flag</b></span>
+            <span class="flag_powered_by">
+                <img src="/flag_theme/static/src/img/flag_mark.png" alt=""/>
+                Powered by <b>The Flag Solutions</b>
+            </span>
         </xpath>
     </template>
 
     <!-- "Powered by Odoo" badge used in portal / frontend pages -->
     <template id="flag_brand_promotion_message" inherit_id="web.brand_promotion_message" name="Flag: brand promotion">
         <xpath expr="//t[@t-out]" position="replace">
-            <span class="flag_powered_by">Powered by <b>Flag</b></span>
+            <span class="flag_powered_by">Powered by <b>The Flag Solutions</b></span>
         </xpath>
     </template>
 </odoo>
