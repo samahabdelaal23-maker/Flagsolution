@@ -12,9 +12,34 @@
     </template>
 
     <!-- Glass login page -->
-    <template id="flag_login_layout" inherit_id="web.login_layout" name="Flag: glass login">
-        <!-- Soft moving lights behind the card -->
+    <template id="flag_login_layout" inherit_id="web.login_layout" name="Flag: split glass login">
+        <!-- LEFT: The Flag Solutions brand with the 3D assembling logo -->
         <xpath expr="//div[hasclass('container')]" position="before">
+            <div class="flag_split_left" aria-hidden="true">
+                <div class="flag_dust">
+                    <t t-foreach="range(24)" t-as="n">
+                        <span t-attf-style="--x: #{(n * 37) % 100}%; --d: #{(n * 7 % 90) / 10.0}s; --t: #{9 + (n % 6)}s; --s: #{2 + (n % 3)}px;"/>
+                    </t>
+                </div>
+                <div class="flag_mark_stage">
+                    <div class="flag_mark">
+                        <t t-foreach="range(1, 7)" t-as="p">
+                            <div t-attf-class="flag_piece flag_p#{p}">
+                                <t t-foreach="range(10)" t-as="l">
+                                    <i t-attf-style="--l: #{l};"/>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="flag_mark_shadow"/>
+                </div>
+                <div class="flag_brand_text">
+                    <div class="flag_brand_name">THE FLAG <span>SOLUTIONS</span></div>
+                    <div class="flag_brand_tag">One system for every part of your business</div>
+                    <div class="flag_brand_tag_ar">نظام واحد لكل أعمالك</div>
+                </div>
+            </div>
+            <!-- RIGHT: soft moving lights behind the glass card -->
             <div class="flag_glass_bg" aria-hidden="true">
                 <span class="flag_blob flag_blob_1"/>
                 <span class="flag_blob flag_blob_2"/>

@@ -1,7 +1,7 @@
 {
     'name': 'Flag Theme',
     'summary': 'The Flag Solutions backend: glass login, light top bar, sidebar menu, home screen, custom app icons',
-    'version': '18.0.3.0.1',
+    'version': '18.0.3.2.0',
     'category': 'Themes/Backend',
     'author': 'The Flag Solutions',
     'license': 'LGPL-3',
@@ -20,6 +20,7 @@
         'web.assets_backend': [
             'flag_theme/static/src/scss/backend.scss',
             'flag_theme/static/src/js/flag_branding.js',
+            'flag_theme/static/src/js/flag_settings_icons.js',
             'flag_theme/static/src/home/flag_home.js',
             'flag_theme/static/src/home/flag_home.xml',
             'flag_theme/static/src/home/flag_home.scss',
