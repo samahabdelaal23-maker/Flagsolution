@@ -11,14 +11,16 @@ from . import knowledge
 
 _logger = logging.getLogger(__name__)
 
-DEFAULT_MODELS = {'anthropic': 'claude-haiku-5-5', 'openai': 'gpt-4.1-mini', 'gemini': 'gemini-3.8-flash'}
+DEFAULT_MODELS = {'anthropic': 'claude-haiku-5-5', 'openai': 'gpt-4.1-mini', 'gemini': 'gemini-flash-lite-latest'}
+# tried in order when the chosen model is overloaded or too slow
+FALLBACK_MODELS = {'gemini': ['gemini-flash-lite-latest', 'gemini-flash-latest']}
 CHAT_URLS = {
     'openai': 'https://api.openai.com/v1/chat/completions',
     # Gemini offers an OpenAI-compatible endpoint, so the same code path is used
     'gemini': 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
 }
 MAX_STEPS = 6
-TIMEOUT = 60
+TIMEOUT = 45
 
 TOOLS = [
     {
@@ -172,12 +174,7 @@ class FlagAiAssistant(models.AbstractModel):
         msgs = [{'role': 'system', 'content': system}] + [
             {'role': m['role'], 'content': m['content']} for m in messages]
         for _i in range(MAX_STEPS):
-            body = {'model': model, 'messages': msgs, 'tools': tools}
-            if provider == 'gemini':
-                body['reasoning_effort'] = 'low'
-            resp = requests.post(CHAT_URLS[provider], timeout=TIMEOUT, headers={
-                'Authorization': 'Bearer %s' % key, 'Content-Type': 'application/json',
-            }, data=json.dumps(body))
+            resp, model = self._post_chat(provider, key, model, msgs, tools)   # keep the model that answered
             self._check_response(resp)
             msg = resp.json()['choices'][0]['message']
             calls = msg.get('tool_calls') or []
@@ -194,6 +191,31 @@ class FlagAiAssistant(models.AbstractModel):
         return _('Sorry, I could not finish the answer. Please ask in a simpler way.')
 
     @api.model
+    def _post_chat(self, provider, key, model, msgs, tools):
+        """Call the chat endpoint; on overload/timeout move on to the fallback models."""
+        candidates = [model] + [m for m in FALLBACK_MODELS.get(provider, []) if m != model]
+        resp = None
+        for i, name in enumerate(candidates):
+            body = {'model': name, 'messages': msgs, 'tools': tools}
+            if provider == 'gemini':
+                body['reasoning_effort'] = 'low'
+            last = i == len(candidates) - 1
+            try:
+                resp = requests.post(CHAT_URLS[provider], timeout=TIMEOUT, headers={
+                    'Authorization': 'Bearer %s' % key, 'Content-Type': 'application/json',
+                }, data=json.dumps(body))
+            except requests.Timeout:
+                _logger.warning('Flag Assistant: %s timed out', name)
+                if last:
+                    raise UserError(_('The AI service is very busy right now. Please try again in a minute.'))
+                continue
+            if resp.status_code in (429, 500, 503) and not last:
+                _logger.warning('Flag Assistant: %s returned %s, trying next model', name, resp.status_code)
+                continue
+            return resp, name
+        return resp, model
+
+    @api.model
     def _check_response(self, resp):
         if resp.status_code < 400:
             return
@@ -204,6 +226,8 @@ class FlagAiAssistant(models.AbstractModel):
             raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → Flag Assistant.'))
         if resp.status_code == 404:
             raise UserError(_('The AI model name is not valid. Ask your administrator to check Settings → Flag Assistant.'))
+        if resp.status_code in (500, 503):
+            raise UserError(_('The AI service is very busy right now. Please try again in a minute.'))
         if resp.status_code == 429:
             raise UserError(_('The assistant is busy or the AI credit has run out. Please try again later.'))
         raise UserError(_('The assistant is not available right now (error %s).', resp.status_code))
