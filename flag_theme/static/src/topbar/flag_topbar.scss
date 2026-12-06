@@ -1,0 +1,112 @@
+// FLAG — light top bar (desktop)
+$flag-primary: #5F6F66;
+$flag-accent:  #C2A35A;
+$bar-h: 56px;
+$bar-line: #e6e8e1;
+$bar-text: #3f4944;
+$bar-hover: #f1f3ee;
+
+@media (min-width: 768px) {
+    body.o_flag_has_sidebar .o_main_navbar {
+        --o-navbar-height: #{$bar-h};
+        --NavBar-entry-color: #{$bar-text};
+        --NavBar-entry-color--hover: #{darken($bar-text, 10%)};
+        height: $bar-h;
+        background: #fff !important;
+        border-bottom: 1px solid $bar-line !important;
+        box-shadow: 0 4px 18px rgba(30, 40, 35, .05);
+        color: $bar-text;
+        padding-right: 14px;
+
+        // page / app name on the left
+        .o_menu_brand {
+            color: #26302b !important;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding-left: 24px;
+            position: relative;
+            &::before {
+                content: "";
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                width: 4px;
+                height: 22px;
+                margin-top: -11px;
+                border-radius: 3px;
+                background: $flag-accent;
+            }
+            &:hover { background: transparent !important; }
+        }
+
+        // right side icons: rounded hover
+        .o_menu_systray {
+            align-items: center;
+            gap: 4px;
+            border-image: none !important;
+
+            .o_nav_entry, .dropdown-toggle, > div > button {
+                border-radius: 10px;
+                color: $bar-text;
+                &:hover { background: $bar-hover !important; color: #1f2723; }
+            }
+            .badge {
+                background: $flag-accent !important;
+                color: #fff;
+                text-shadow: none;
+            }
+        }
+
+        // company switcher as a pill
+        .o_switch_company_menu .dropdown-toggle {
+            border: 1px solid $bar-line;
+            border-radius: 20px !important;
+            padding: 0 14px !important;
+            height: 36px;
+            line-height: 34px !important;
+            font-weight: 600;
+        }
+
+        // avatar: round with a gold ring
+        .o_user_menu img.o_avatar,
+        .o_user_menu .o_user_avatar {
+            border-radius: 50% !important;
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px $flag-accent;
+        }
+    }
+
+    // keep the sidebar header aligned with the taller bar
+    .o_flag_sb_head { height: $bar-h !important; }
+}
+
+// search pill
+.o_flag_search_wrap { margin-right: 8px; }
+.o_flag_search_pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 260px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid $bar-line;
+    border-radius: 12px;
+    background: #f7f8f4;
+    color: #8a918c;
+    font-size: .9rem;
+    transition: border-color .15s, background .15s;
+    i { color: $flag-primary; }
+    span { flex: 1; text-align: left; }
+    kbd {
+        background: #fff;
+        color: #6b736e;
+        border: 1px solid $bar-line;
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: .72rem;
+        box-shadow: none;
+    }
+    &:hover { border-color: $flag-accent; background: #fff; }
+}
+@media (max-width: 1199px) {
+    .o_flag_search_pill { width: 180px; }
+}
