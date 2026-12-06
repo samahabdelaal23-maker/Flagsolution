@@ -374,3 +374,4 @@ body:has(.o_database_list) {
 // Beat other modules' card styles (white card body, dark headings)
 .card.o_database_list .card-body { background: transparent !important; color: #fff; }
 .card.o_database_list h3, .card.o_database_list .flag_login_title { color: #fff !important; }
+.card.o_database_list .form-control:-webkit-autofill, .card.o_database_list .form-control:-webkit-autofill:hover, .card.o_database_list .form-control:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #27302b inset !important; box-shadow: 0 0 0 1000px #27302b inset !important; -webkit-text-fill-color: #fff !important; }
