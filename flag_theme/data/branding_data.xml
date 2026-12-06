@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The system bot: "OdooBot" -> "Flag Assistant" -->
+    <record id="base.partner_root" model="res.partner">
+        <field name="name">Flag Assistant</field>
+        <field name="image_1920" type="base64" file="flag_theme/static/src/img/flag_mark.png"/>
+    </record>
+
+    <!-- Name of the installable web app (phone / desktop shortcut) -->
+    <record id="flag_web_app_name" model="ir.config_parameter">
+        <field name="key">web.web_app_name</field>
+        <field name="value">Flag</field>
+    </record>
+</odoo>

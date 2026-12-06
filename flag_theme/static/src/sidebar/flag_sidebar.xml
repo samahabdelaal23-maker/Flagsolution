@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Sidebar is rendered just before the top bar -->
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//NavBar" position="before">
+            <FlagSidebar/>
+        </xpath>
+    </t>
+
+    <t t-name="flag_theme.FlagSidebar">
+        <aside class="o_flag_sidebar d-print-none" t-att-class="{ 'is-collapsed': state.collapsed }">
+            <div class="o_flag_sb_head">
+                <img class="o_flag_sb_logo" src="/web/binary/company_logo" alt=""/>
+                <button class="o_flag_sb_toggle" t-on-click="toggleCollapse" title="Collapse menu">
+                    <i t-attf-class="fa {{ state.collapsed ? 'fa-angle-double-right' : 'fa-angle-double-left' }}"/>
+                </button>
+            </div>
+
+            <a href="#" class="o_flag_sb_item o_flag_sb_home" t-att-class="{ active: isHome }"
+               t-on-click.prevent="openHome" title="Home">
+                <i class="fa fa-th-large o_flag_sb_ico"/>
+                <span class="o_flag_sb_txt">Home</span>
+            </a>
+
+            <div class="o_flag_sb_scroll">
+                <!-- On the home screen: list of apps -->
+                <t t-if="isHome or !currentApp">
+                    <div class="o_flag_sb_title">Apps</div>
+                    <t t-foreach="apps" t-as="app" t-key="app.id">
+                        <a href="#" class="o_flag_sb_item" t-on-click.prevent="() => this.openApp(app)"
+                           t-att-title="app.name" t-att-data-menu-xmlid="app.xmlid">
+                            <img class="o_flag_sb_appicon" t-att-src="iconSrc(app)" alt=""/>
+                            <span class="o_flag_sb_txt" t-esc="app.name"/>
+                        </a>
+                    </t>
+                </t>
+                <!-- Inside an app: its menus, vertical -->
+                <t t-else="">
+                    <a href="#" class="o_flag_sb_app" t-on-click.prevent="() => this.openApp(currentApp)"
+                       t-att-title="currentApp.name">
+                        <img class="o_flag_sb_appicon" t-att-src="iconSrc(currentApp)" alt=""/>
+                        <span class="o_flag_sb_txt" t-esc="currentApp.name"/>
+                    </a>
+                    <nav class="o_flag_sb_menu">
+                        <t t-foreach="sections" t-as="section" t-key="section.id">
+                            <t t-call="flag_theme.FlagSidebar.Item">
+                                <t t-set="menu" t-value="section"/>
+                                <t t-set="level" t-value="0"/>
+                            </t>
+                        </t>
+                    </nav>
+                </t>
+            </div>
+
+            <div class="o_flag_sb_foot">
+                <img src="/flag_theme/static/src/img/flag_mark.png" alt=""/>
+                <span class="o_flag_sb_txt">The Flag Solutions</span>
+            </div>
+        </aside>
+    </t>
+
+    <t t-name="flag_theme.FlagSidebar.Item">
+        <a href="#" class="o_flag_sb_item"
+           t-att-class="{ active: state.activeId === menu.id, 'has-children': hasChildren(menu) }"
+           t-att-data-level="level"
+           t-att-data-menu-xmlid="menu.xmlid"
+           t-att-title="menu.name"
+           t-on-click.prevent="() => this.onMenuClick(menu)">
+            <span t-if="level === 0" class="o_flag_sb_ico o_flag_sb_letter" t-esc="(menu.name or '?')[0]"/>
+            <span class="o_flag_sb_txt" t-esc="menu.name"/>
+            <i t-if="hasChildren(menu)" t-attf-class="fa o_flag_sb_caret {{ isOpen(menu) ? 'fa-angle-down' : 'fa-angle-right' }}"/>
+        </a>
+        <div t-if="hasChildren(menu) and isOpen(menu)" class="o_flag_sb_sub">
+            <t t-foreach="menu.childrenTree" t-as="child" t-key="child.id">
+                <t t-call="flag_theme.FlagSidebar.Item">
+                    <t t-set="menu" t-value="child"/>
+                    <t t-set="level" t-value="level + 1"/>
+                </t>
+            </t>
+        </div>
+    </t>
+
+</templates>

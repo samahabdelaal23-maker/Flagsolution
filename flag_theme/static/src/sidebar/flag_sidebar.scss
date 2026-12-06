@@ -1,0 +1,202 @@
+// FLAG — vertical sidebar menu
+$flag-primary: #5F6F66;
+$flag-accent:  #C2A35A;
+$flag-gold-1:  #EBD9A0;
+$sb-w: 248px;
+$sb-w-min: 64px;
+
+// Room for the sidebar (desktop only)
+@media (min-width: 768px) {
+    body.o_flag_has_sidebar.o_web_client {
+        padding-left: $sb-w;
+        transition: padding-left .2s ease;
+    }
+    body.o_flag_has_sidebar.o_flag_sb_collapsed.o_web_client {
+        padding-left: $sb-w-min;
+    }
+
+    // The top bar keeps only the right-side icons (chat, activities, user)
+    body.o_flag_has_sidebar .o_main_navbar {
+        .o_navbar_apps_menu,
+        .o_menu_brand,
+        .o_menu_sections { display: none !important; }
+    }
+}
+
+.o_flag_sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: $sb-w;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, darken($flag-primary, 6%) 0%, darken($flag-primary, 16%) 100%);
+    border-right: 3px solid $flag-accent;
+    color: rgba(255, 255, 255, .85);
+    transition: width .2s ease;
+    overflow: hidden;
+
+    @media (max-width: 767.98px) { display: none; }
+
+    &.is-collapsed {
+        width: $sb-w-min;
+        .o_flag_sb_txt,
+        .o_flag_sb_caret,
+        .o_flag_sb_title,
+        .o_flag_sb_logo { display: none !important; }
+        .o_flag_sb_sub { display: none; }
+        .o_flag_sb_head { justify-content: center; }
+        .o_flag_sb_item, .o_flag_sb_app { justify-content: center; padding-left: 0; padding-right: 0; }
+    }
+}
+
+.o_flag_sb_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: var(--o-navbar-height, 46px);
+    padding: 0 10px 0 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    flex-shrink: 0;
+}
+.o_flag_sb_logo {
+    max-height: 32px;
+    max-width: 160px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+.o_flag_sb_toggle {
+    border: 0;
+    background: rgba(255, 255, 255, .08);
+    color: $flag-gold-1;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    &:hover { background: rgba(255, 255, 255, .16); }
+}
+
+.o_flag_sb_scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 4px 0 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, .2) transparent;
+}
+
+.o_flag_sb_title {
+    padding: 14px 18px 6px;
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba($flag-gold-1, .75);
+}
+
+.o_flag_sb_item,
+.o_flag_sb_app {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, .85);
+    text-decoration: none;
+    font-size: .92rem;
+    line-height: 1.25;
+    position: relative;
+
+    &:hover {
+        background: rgba(255, 255, 255, .08);
+        color: #fff;
+    }
+    &.active {
+        background: rgba($flag-accent, .18);
+        color: #fff;
+        &::before {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: 6px;
+            bottom: 6px;
+            width: 3px;
+            border-radius: 2px;
+            background: $flag-accent;
+        }
+    }
+}
+
+.o_flag_sb_home { margin-top: 10px; }
+
+.o_flag_sb_app {
+    margin-top: 10px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 0;
+    padding-bottom: 12px;
+}
+
+.o_flag_sb_ico {
+    width: 26px;
+    min-width: 26px;
+    text-align: center;
+    color: $flag-gold-1;
+    font-size: 1rem;
+}
+.o_flag_sb_letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba($flag-accent, .2);
+    font-weight: 700;
+    font-size: .8rem;
+    text-transform: uppercase;
+}
+.o_flag_sb_appicon {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 7px;
+}
+.o_flag_sb_txt {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.o_flag_sb_caret { opacity: .7; }
+
+// Sub-menus
+.o_flag_sb_sub {
+    margin-left: 22px;
+    border-left: 1px solid rgba($flag-accent, .3);
+    .o_flag_sb_item {
+        font-size: .87rem;
+        padding: 6px 10px;
+        color: rgba(255, 255, 255, .75);
+        &.active, &:hover { color: #fff; }
+    }
+}
+.o_flag_sb_item[data-level="1"].has-children > .o_flag_sb_txt { font-weight: 600; }
+
+.o_flag_sb_foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    font-size: .75rem;
+    color: rgba(255, 255, 255, .55);
+    flex-shrink: 0;
+    img { width: 22px; height: 22px; border-radius: 5px; }
+}
+.o_flag_sidebar.is-collapsed .o_flag_sb_foot { justify-content: center; padding: 10px 0; }

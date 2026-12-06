@@ -1,171 +1,209 @@
-// FLAG — 3D login page
+// FLAG — split-screen login with a 3D assembling logo
 $flag-primary: #5F6F66;
 $flag-accent:  #C2A35A;
-$flag-gold-1:  #E6D296;
-$flag-gold-2:  #B8954A;
+$flag-gold-1:  #EBD9A0;
+$flag-gold-2:  #B08A42;
 $flag-cream:   #F4F5EF;
+$split: 56%;
 
 body:has(.o_database_list) {
-    background: radial-gradient(ellipse at 50% 30%, lighten($flag-primary, 6%) 0%, darken($flag-primary, 14%) 55%, darken($flag-primary, 24%) 100%) !important;
+    background: $flag-cream !important;
     min-height: 100vh;
-    overflow: hidden;
+    overflow-x: hidden;
 }
 
-// ---------- 3D scene ----------
-.flag_3d_scene {
+// ================= LEFT: brand + 3D logo =================
+.flag_split_left {
     position: fixed;
-    inset: 0;
-    perspective: 1100px;
-    perspective-origin: 50% 35%;
-    pointer-events: none;
-    z-index: 0;
+    inset: 0 auto 0 0;
+    width: $split;
+    background:
+        radial-gradient(ellipse at 50% 42%, lighten($flag-primary, 8%) 0%, darken($flag-primary, 10%) 55%, darken($flag-primary, 22%) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
     overflow: hidden;
+    z-index: 0;
+    // gold edge between the two halves
+    box-shadow: inset -4px 0 0 $flag-accent;
 }
 
-// Moving grid floor
-.flag_3d_floor {
+// Floating gold dust
+.flag_dust span {
     position: absolute;
-    left: -50%;
-    width: 200%;
-    bottom: -38%;
-    height: 90%;
-    transform: rotateX(72deg);
-    transform-origin: 50% 100%;
-    background-image:
-        linear-gradient(rgba($flag-accent, .55) 1px, transparent 1px),
-        linear-gradient(90deg, rgba($flag-accent, .55) 1px, transparent 1px);
-    background-size: 70px 70px;
-    animation: flag-floor 6s linear infinite;
-    mask-image: linear-gradient(to top, #000 10%, transparent 85%);
-    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+    bottom: -10px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: $flag-gold-1;
+    box-shadow: 0 0 6px rgba($flag-gold-1, .9);
+    opacity: 0;
+    animation: flag-dust var(--t) linear var(--d) infinite;
 }
-@keyframes flag-floor {
-    from { background-position: 0 0, 0 0; }
-    to   { background-position: 0 70px, 0 0; }
+@keyframes flag-dust {
+    0%   { transform: translateY(0); opacity: 0; }
+    15%  { opacity: .8; }
+    100% { transform: translateY(-105vh); opacity: 0; }
 }
 
-.flag_3d_glow {
-    position: absolute;
-    left: 50%;
-    top: 46%;
-    width: 640px;
-    height: 640px;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba($flag-accent, .28) 0%, transparent 65%);
-    filter: blur(10px);
+// 3D stage
+.flag_mark_stage {
+    position: relative;
+    perspective: 1000px;
+    width: 300px;
+    height: 310px;
 }
 
-// Gold 3D bars (inspired by the logo pieces): 6 faces each
-.flag_3d_shape {
-    position: absolute;
-    width: var(--w, 140px);
-    height: var(--h, 34px);
+.flag_mark {
+    position: relative;
+    width: 300px;
+    height: 310px;
     transform-style: preserve-3d;
-    animation: flag-spin var(--t, 18s) linear infinite, flag-float 7s ease-in-out infinite alternate;
+    animation: flag-sway 7s ease-in-out 2.6s infinite alternate;
+    transform: rotateX(8deg) rotateY(-18deg);
+}
+@keyframes flag-sway {
+    from { transform: rotateX(8deg) rotateY(-22deg); }
+    to   { transform: rotateX(4deg) rotateY(22deg); }
+}
+
+.flag_mark_shadow {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: -46px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0, 0, 0, .45) 0%, transparent 70%);
+    animation: flag-fade-in 1s ease 1.6s backwards;
+}
+
+// Each logo piece = 10 stacked layers -> real thickness in 3D
+.flag_piece {
+    position: absolute;
+    transform-style: preserve-3d;
+    animation: flag-assemble 1.4s cubic-bezier(.16, .9, .3, 1) backwards;
 
     i {
         position: absolute;
-        display: block;
-        background: linear-gradient(135deg, $flag-gold-1 0%, $flag-accent 45%, $flag-gold-2 100%);
-        box-shadow: inset 0 0 12px rgba(255, 255, 255, .35);
-        border-radius: 3px;
-        backface-visibility: visible;
+        inset: 0;
+        clip-path: var(--shape);
+        transform: translateZ(calc(var(--l) * -1.6px));
+        background: linear-gradient(135deg, darken($flag-gold-2, 18%), darken($flag-gold-2, 8%));
     }
-    // front / back
-    i:nth-child(1), i:nth-child(2) { width: var(--w, 140px); height: var(--h, 34px); }
-    i:nth-child(1) { transform: translateZ(calc(var(--d, 18px) / 2)); }
-    i:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--d, 18px) / 2)); filter: brightness(.8); }
-    // left / right
-    i:nth-child(3), i:nth-child(4) {
-        width: var(--d, 18px); height: var(--h, 34px);
-        left: calc(50% - var(--d, 18px) / 2);
-        filter: brightness(.7);
+    // front face: polished gold + moving shine
+    i:first-child {
+        background:
+            linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .75) 48%, transparent 60%) no-repeat,
+            linear-gradient(135deg, $flag-gold-1 0%, $flag-accent 50%, $flag-gold-2 100%);
+        background-size: 250% 100%, 100% 100%;
+        background-position: 150% 0, 0 0;
+        animation: flag-shine 5s ease-in-out 2.4s infinite;
     }
-    i:nth-child(3) { transform: rotateY(-90deg) translateZ(calc(var(--w, 140px) / 2)); }
-    i:nth-child(4) { transform: rotateY(90deg) translateZ(calc(var(--w, 140px) / 2)); }
-    // top / bottom
-    i:nth-child(5), i:nth-child(6) {
-        width: var(--w, 140px); height: var(--d, 18px);
-        top: calc(50% - var(--d, 18px) / 2);
-        filter: brightness(1.1);
-    }
-    i:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--h, 34px) / 2)); }
-    i:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--h, 34px) / 2)); filter: brightness(.6); }
+}
+@keyframes flag-shine {
+    0%, 55% { background-position: 150% 0, 0 0; }
+    100%    { background-position: -60% 0, 0 0; }
 }
 
-.flag_3d_s1 { --w: 190px; --h: 40px; --d: 22px; --t: 22s; left: 8%;  top: 16%; }
-.flag_3d_s2 { --w: 120px; --h: 30px; --d: 18px; --t: 16s; left: 76%; top: 12%; animation-direction: reverse, alternate; }
-.flag_3d_s3 { --w: 70px;  --h: 70px; --d: 20px; --t: 20s; left: 84%; top: 58%; }
-.flag_3d_s4 { --w: 150px; --h: 32px; --d: 20px; --t: 26s; left: 12%; top: 66%; animation-direction: reverse, alternate; }
-.flag_3d_s5 { --w: 60px;  --h: 60px; --d: 16px; --t: 14s; left: 30%; top: 8%; }
-.flag_3d_s6 { --w: 110px; --h: 26px; --d: 16px; --t: 19s; left: 62%; top: 80%; }
+// Shapes taken from the logo (px, inside a 300x310 box)
+.flag_p1 { left: 0;     top: 0;     width: 252px; height: 66px;  --shape: path("M0 0 H252 Q228 50 196 66 H0 Z");           --fx: -420px; --fy: -260px; --fz: 600px;  --rot: -70deg; animation-delay: .10s; }
+.flag_p2 { left: 232px; top: 2px;   width: 64px;  height: 102px; --shape: path("M64 0 V102 H0 V58 Q28 22 64 0 Z");           --fx: 380px;  --fy: -300px; --fz: 400px;  --rot: 80deg;  animation-delay: .30s; }
+.flag_p3 { left: 0;     top: 110px; width: 172px; height: 66px;  --shape: path("M0 0 H172 Q142 50 98 66 H0 Z");            --fx: -500px; --fy: 40px;   --fz: -500px; --rot: 60deg;  animation-delay: .50s; }
+.flag_p4 { left: 126px; top: 134px; width: 170px; height: 64px;  --shape: path("M170 0 V64 H0 Q42 6 120 0 Z");             --fx: 520px;  --fy: 80px;   --fz: -400px; --rot: -60deg; animation-delay: .70s; }
+.flag_p5 { left: 0;     top: 206px; width: 66px;  height: 102px; --shape: path("M0 0 H66 V58 Q42 84 14 102 H0 Z");         --fx: -360px; --fy: 320px;  --fz: 500px;  --rot: -80deg; animation-delay: .90s; }
+.flag_p6 { left: 44px;  top: 240px; width: 252px; height: 68px;  --shape: path("M252 0 V68 H0 Q52 4 150 0 Z");             --fx: 420px;  --fy: 340px;  --fz: 650px;  --rot: 70deg;  animation-delay: 1.1s; }
 
-@keyframes flag-spin {
-    from { transform: rotateX(20deg) rotateY(0deg) rotateZ(-8deg); }
-    to   { transform: rotateX(20deg) rotateY(360deg) rotateZ(-8deg); }
-}
-@keyframes flag-float {
-    from { translate: 0 -14px; }
-    to   { translate: 0 14px; }
+@keyframes flag-assemble {
+    from {
+        opacity: 0;
+        transform: translate3d(var(--fx), var(--fy), var(--fz)) rotateY(var(--rot)) rotateX(40deg);
+    }
+    60% { opacity: 1; }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateY(0) rotateX(0);
+    }
 }
 
-// ---------- Card on the 3D stage ----------
-.flag_3d_stage {
+// Brand text
+.flag_brand_text {
+    text-align: center;
+    color: #fff;
+    animation: flag-fade-in 1s ease 1.8s backwards;
+}
+.flag_brand_name {
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    span { font-weight: 300; color: $flag-gold-1; }
+}
+.flag_brand_tag    { margin-top: 6px; opacity: .85; letter-spacing: .04em; }
+.flag_brand_tag_ar { margin-top: 2px; opacity: .7; font-size: .95rem; }
+
+@keyframes flag-fade-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+// ================= RIGHT: login form =================
+.flag_split_right {
     position: relative;
     z-index: 1;
-    perspective: 1200px;
+    margin-left: $split !important;
+    width: 100% - $split !important;
+    max-width: none !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .o_database_list {
-    background: rgba($flag-cream, .94) !important;
-    backdrop-filter: blur(6px);
-    border-radius: 18px !important;
-    border-top: 5px solid $flag-accent !important;
+    background: transparent !important;
     max-width: 380px !important;
-    margin-top: 6vh;
-    transform-style: preserve-3d;
-    transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -6deg));
-    transition: transform .25s ease-out;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, .6) inset,
-        0 2px 0 darken($flag-accent, 10%),
-        0 4px 0 darken($flag-accent, 18%),
-        0 6px 0 darken($flag-accent, 24%),
-        0 30px 50px rgba(0, 0, 0, .45),
-        0 60px 90px rgba(0, 0, 0, .3);
-    animation: flag-card-in .9s cubic-bezier(.2, .8, .2, 1) backwards;
+    width: 100%;
+    animation: flag-fade-in .8s ease .3s backwards;
 
-    .card-body { transform: translateZ(30px); }
+    .card-body { padding: 0; }
 
     .flag_login_logo {
-        max-width: 100%;
-        max-height: 110px;
+        max-width: 220px;
+        max-height: 90px;
         width: auto;
-        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .15));
+    }
+
+    .flag_welcome {
+        margin: 0;
+        font-weight: 700;
+        color: darken($flag-primary, 12%);
+    }
+    .flag_welcome_sub {
+        color: #8a8f88;
+        margin-bottom: 22px;
     }
 
     .form-control {
         border-radius: 10px;
+        padding: 11px 14px;
         border-color: rgba($flag-primary, .25);
+        background: #fff;
         &:focus { border-color: $flag-accent; box-shadow: 0 0 0 3px rgba($flag-accent, .25); }
     }
 
     .btn-primary {
-        background: linear-gradient(180deg, lighten($flag-primary, 6%), $flag-primary);
+        background: linear-gradient(135deg, $flag-primary, darken($flag-primary, 8%));
         border: 0;
         border-radius: 10px;
-        box-shadow: 0 4px 0 darken($flag-primary, 12%), 0 8px 14px rgba(0, 0, 0, .25);
-        transition: transform .1s, box-shadow .1s;
-        &:hover { background: linear-gradient(180deg, lighten($flag-primary, 9%), lighten($flag-primary, 2%)); }
-        &:active { transform: translateY(3px); box-shadow: 0 1px 0 darken($flag-primary, 12%), 0 3px 6px rgba(0, 0, 0, .25); }
+        padding: 11px;
+        box-shadow: 0 8px 18px rgba($flag-primary, .35);
+        &:hover { background: linear-gradient(135deg, lighten($flag-primary, 4%), $flag-primary); }
     }
 
     a { color: $flag-primary; }
-}
-
-@keyframes flag-card-in {
-    from { opacity: 0; translate: 0 50px; scale: .9; }
-    to   { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 .flag_powered_by {
@@ -177,13 +215,28 @@ body:has(.o_database_list) {
     b { color: $flag-primary; }
 }
 
-// Phones: no tilt, lighter scene
-@media (max-width: 767px) {
-    .o_database_list { transform: none; animation: none; }
-    .flag_3d_s2, .flag_3d_s3, .flag_3d_s6 { display: none; }
+// ================= Small screens: stack =================
+@media (max-width: 991px) {
+    .flag_split_left {
+        position: relative;
+        width: 100%;
+        height: 44vh;
+        min-height: 300px;
+        gap: 18px;
+        box-shadow: inset 0 -4px 0 $flag-accent;
+    }
+    .flag_mark_stage, .flag_mark { transform-origin: center; }
+    .flag_mark_stage { transform: scale(.55); margin: -60px 0; }
+    .flag_brand_name { font-size: 1.4rem; }
+    .flag_brand_tag, .flag_brand_tag_ar { display: none; }
+    .flag_split_right {
+        margin-left: 0 !important;
+        width: 100% !important;
+        min-height: auto;
+    }
 }
 
-// Respect "reduce motion" system setting
 @media (prefers-reduced-motion: reduce) {
-    .flag_3d_floor, .flag_3d_shape, .o_database_list { animation: none !important; }
+    .flag_piece, .flag_piece i, .flag_mark, .flag_dust span,
+    .flag_brand_text, .o_database_list, .flag_mark_shadow { animation: none !important; }
 }

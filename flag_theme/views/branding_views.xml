@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Hide the "About" block (Odoo edition / version) in Settings -->
+    <record id="flag_res_config_settings_hide_about" model="ir.ui.view">
+        <field name="name">res.config.settings.flag.hide.about</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='about']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Emails: "Powered by The Flag Solutions" -->
+    <template id="flag_mail_notification_layout" inherit_id="mail.mail_notification_layout" name="Flag: email footer">
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <span>The Flag Solutions</span>
+        </xpath>
+    </template>
+    <template id="flag_mail_notification_light" inherit_id="mail.mail_notification_light" name="Flag: light email footer">
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <span>The Flag Solutions</span>
+        </xpath>
+    </template>
+</odoo>

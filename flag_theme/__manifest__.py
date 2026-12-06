@@ -1,13 +1,15 @@
 {
     'name': 'Flag Theme',
-    'summary': 'Rebrands Odoo as The Flag Solutions: colors, logo, login page and a new home screen',
-    'version': '18.0.1.2.0',
+    'summary': 'The Flag Solutions backend: 3D login, sidebar menu, home screen, custom app icons',
+    'version': '18.0.2.0.0',
     'category': 'Themes/Backend',
-    'author': 'Flag',
+    'author': 'The Flag Solutions',
     'license': 'LGPL-3',
-    'depends': ['web'],
+    'depends': ['web', 'mail', 'base_setup'],
     'data': [
         'views/webclient_templates.xml',
+        'views/branding_views.xml',
+        'data/branding_data.xml',
     ],
     'assets': {
         # Brand colors: loaded before Odoo's own variables so they win
@@ -21,10 +23,12 @@
             'flag_theme/static/src/home/flag_home.js',
             'flag_theme/static/src/home/flag_home.xml',
             'flag_theme/static/src/home/flag_home.scss',
+            'flag_theme/static/src/sidebar/flag_sidebar.js',
+            'flag_theme/static/src/sidebar/flag_sidebar.xml',
+            'flag_theme/static/src/sidebar/flag_sidebar.scss',
         ],
         'web.assets_frontend': [
             'flag_theme/static/src/scss/login.scss',
-            'flag_theme/static/src/js/login_tilt.js',
         ],
     },
     'installable': True,

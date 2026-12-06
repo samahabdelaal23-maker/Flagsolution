@@ -11,29 +11,45 @@
         </xpath>
     </template>
 
-    <!-- 3D login page -->
+    <!-- Split-screen login: 3D assembling logo on the left, form on the right -->
     <template id="flag_login_layout" inherit_id="web.login_layout" name="Flag: 3D login">
-        <!-- 3D scene behind the login card -->
         <xpath expr="//div[hasclass('container')]" position="before">
-            <div class="flag_3d_scene" aria-hidden="true">
-                <div class="flag_3d_floor"/>
-                <div class="flag_3d_glow"/>
-                <div class="flag_3d_shape flag_3d_s1"><i/><i/><i/><i/><i/><i/></div>
-                <div class="flag_3d_shape flag_3d_s2"><i/><i/><i/><i/><i/><i/></div>
-                <div class="flag_3d_shape flag_3d_s3"><i/><i/><i/><i/><i/><i/></div>
-                <div class="flag_3d_shape flag_3d_s4"><i/><i/><i/><i/><i/><i/></div>
-                <div class="flag_3d_shape flag_3d_s5"><i/><i/><i/><i/><i/><i/></div>
-                <div class="flag_3d_shape flag_3d_s6"><i/><i/><i/><i/><i/><i/></div>
+            <div class="flag_split_left" aria-hidden="true">
+                <div class="flag_dust">
+                    <t t-foreach="range(24)" t-as="n">
+                        <span t-attf-style="--x: #{(n * 37) % 100}%; --d: #{(n * 0.7) % 9}s; --t: #{9 + (n % 6)}s; --s: #{2 + (n % 3)}px;"/>
+                    </t>
+                </div>
+                <div class="flag_mark_stage">
+                    <div class="flag_mark">
+                        <t t-foreach="range(1, 7)" t-as="p">
+                            <div t-attf-class="flag_piece flag_p#{p}">
+                                <t t-foreach="range(10)" t-as="l">
+                                    <i t-attf-style="--l: #{l};"/>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="flag_mark_shadow"/>
+                </div>
+                <div class="flag_brand_text">
+                    <div class="flag_brand_name">THE FLAG <span>SOLUTIONS</span></div>
+                    <div class="flag_brand_tag">One system for every part of your business</div>
+                    <div class="flag_brand_tag_ar">نظام واحد لكل أعمالك</div>
+                </div>
             </div>
         </xpath>
-        <!-- The card sits on the 3D stage -->
         <xpath expr="//div[hasclass('container')]" position="attributes">
-            <attribute name="class">container py-5 flag_3d_stage</attribute>
+            <attribute name="class">container py-5 flag_split_right</attribute>
         </xpath>
         <!-- Customer logo (from Settings > Companies) -->
         <xpath expr="//img[@alt='Logo']" position="attributes">
             <attribute name="class">flag_login_logo</attribute>
             <attribute name="style"></attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('card-body')]/div[1]" position="after">
+            <h4 class="flag_welcome">Welcome back</h4>
+            <p class="flag_welcome_sub">Sign in to continue</p>
         </xpath>
         <!-- System brand in the footer -->
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
