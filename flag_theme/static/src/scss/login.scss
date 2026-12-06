@@ -221,3 +221,8 @@ body:has(.o_database_list) {
 @media (prefers-reduced-motion: reduce) {
     .flag_blob, .card.o_database_list { animation: none !important; }
 }
+
+// Safety net: hide leftovers of older versions of this page
+// (in case the module files are newer than the installed version)
+.flag_split_left, .flag_3d_scene, .flag_welcome, .flag_welcome_sub { display: none !important; }
+.flag_powered_by img { width: 18px !important; height: 18px !important; border-radius: 4px; }

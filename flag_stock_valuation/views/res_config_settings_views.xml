@@ -11,6 +11,10 @@
                          help="Post journal entries automatically for receipts and deliveries, using the interim Stock Input / Stock Output accounts of each product category.">
                     <field name="group_stock_accounting_automatic" string="Automatic Accounting"/>
                 </setting>
+                <setting id="flag_anglo_saxon" invisible="not group_stock_accounting_automatic"
+                         help="Book the cost of goods sold when the customer invoice is posted. This empties the Stock Output account.">
+                    <field name="flag_anglo_saxon_accounting"/>
+                </setting>
             </xpath>
         </field>
     </record>
