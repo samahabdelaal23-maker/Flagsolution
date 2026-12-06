@@ -1,0 +1,28 @@
+// FLAG — login page
+$flag-primary: #1B2A4A;
+$flag-accent:  #C8102E;
+
+body:has(.o_database_list) {
+    background: linear-gradient(135deg, $flag-primary 0%, darken($flag-primary, 8%) 100%) !important;
+    min-height: 100vh;
+}
+
+.o_database_list {
+    background: #fff !important;
+    border-radius: 12px !important;
+    border-top: 5px solid $flag-accent !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    max-width: 360px !important;
+    margin-top: 8vh;
+
+    .btn-primary {
+        background-color: $flag-primary;
+        border-color: $flag-primary;
+        &:hover { background-color: darken($flag-primary, 8%); }
+    }
+}
+
+.flag_powered_by {
+    color: #888;
+    b { color: $flag-primary; }
+}

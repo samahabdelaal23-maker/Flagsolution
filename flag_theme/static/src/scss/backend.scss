@@ -1,0 +1,17 @@
+// FLAG — backend look
+$flag-accent: #C8102E;
+
+// Thin accent line under the top bar
+.o_main_navbar {
+    border-bottom: 3px solid $flag-accent;
+}
+
+// Softer, rounded buttons
+.btn {
+    border-radius: 6px;
+}
+
+// Selected tab / active item uses the accent
+.nav-tabs .nav-link.active {
+    border-top: 2px solid $flag-accent;
+}

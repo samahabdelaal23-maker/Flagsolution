@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Page title + favicon -->
+    <template id="flag_layout" inherit_id="web.layout" name="Flag: title and favicon">
+        <xpath expr="//title" position="replace">
+            <title t-esc="title or 'Flag'"/>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/flag_theme/static/src/img/favicon.png'</attribute>
+            <attribute name="type">image/png</attribute>
+        </xpath>
+    </template>
+
+    <!-- Login page: "Powered by Flag" instead of Odoo -->
+    <template id="flag_login_layout" inherit_id="web.login_layout" name="Flag: login footer">
+        <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
+            <span class="flag_powered_by">Powered by <b>Flag</b></span>
+        </xpath>
+    </template>
+
+    <!-- "Powered by Odoo" badge used in portal / frontend pages -->
+    <template id="flag_brand_promotion_message" inherit_id="web.brand_promotion_message" name="Flag: brand promotion">
+        <xpath expr="//t[@t-out]" position="replace">
+            <span class="flag_powered_by">Powered by <b>Flag</b></span>
+        </xpath>
+    </template>
+</odoo>
