@@ -370,3 +370,7 @@ body:has(.o_database_list) {
     .flag_piece, .flag_piece i, .flag_mark, .flag_dust span, .flag_blob,
     .flag_brand_text, .card.o_database_list, .flag_mark_shadow { animation: none !important; }
 }
+
+// Beat other modules' card styles (white card body, dark headings)
+.card.o_database_list .card-body { background: transparent !important; color: #fff; }
+.card.o_database_list h3, .card.o_database_list .flag_login_title { color: #fff !important; }
