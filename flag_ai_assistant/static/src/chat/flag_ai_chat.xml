@@ -19,9 +19,6 @@
                     <t t-if="!state.messages.length">
                         <div class="o_flag_ai_welcome">
                             <div class="o_flag_ai_welcome_title">أهلاً 👋 اسألني عن أي حاجة في السيستم</div>
-                            <button class="o_flag_ai_chip" t-on-click="() => this.send('ألاقي استلام البضاعة فين؟')">ألاقي استلام البضاعة فين؟</button>
-                            <button class="o_flag_ai_chip" t-on-click="() => this.send('How do I register a payment for a vendor bill?')">How do I register a vendor bill payment?</button>
-                            <button class="o_flag_ai_chip" t-on-click="() => this.send('الشاشة اللي أنا فيها دي بتعمل إيه؟')">الشاشة اللي أنا فيها دي بتعمل إيه؟</button>
                         </div>
                     </t>
                     <t t-foreach="state.messages" t-as="m" t-key="m_index">
