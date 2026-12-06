@@ -4,8 +4,10 @@ $flag-accent:  #C2A35A;
 $flag-cream:   #F4F5EF;
 
 .o_flag_home {
-    min-height: 100%;
-    overflow: auto;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
     background: $flag-cream;
 }
 
