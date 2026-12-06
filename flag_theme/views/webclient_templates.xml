@@ -51,6 +51,8 @@
             <h4 class="flag_welcome">Welcome back</h4>
             <p class="flag_welcome_sub">Sign in to continue</p>
         </xpath>
+        <!-- No "Manage Databases" link -->
+        <xpath expr="//a[@href='/web/database/manager']" position="replace"/>
         <!-- System brand in the footer -->
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
             <span class="flag_powered_by">

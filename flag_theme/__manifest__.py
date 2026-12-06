@@ -1,7 +1,7 @@
 {
     'name': 'Flag Theme',
     'summary': 'The Flag Solutions backend: 3D login, sidebar menu, home screen, custom app icons',
-    'version': '18.0.2.0.1',
+    'version': '18.0.2.1.0',
     'category': 'Themes/Backend',
     'author': 'The Flag Solutions',
     'license': 'LGPL-3',

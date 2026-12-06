@@ -33,7 +33,17 @@ export class FlagSidebar extends Component {
         return !ctrl || ctrl.action?.tag === "flag_home";
     }
     get currentApp() {
-        return this.menuService.getCurrentApp();
+        const app = this.menuService.getCurrentApp();
+        if (app) {
+            return app;
+        }
+        // Opened from a direct link: find the app from the current action
+        const actionId = this.actionService.currentController?.action?.id;
+        if (!actionId) {
+            return undefined;
+        }
+        const menu = this.menuService.getAll().find((m) => m.actionID === actionId);
+        return menu ? this.menuService.getMenu(menu.appID) : undefined;
     }
     get apps() {
         return this.menuService.getApps();

@@ -78,8 +78,19 @@ def _letter_icon(app_name):
     return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
+# Bump this when the icon set changes: it changes the menus hash, so browsers
+# download the menus again instead of showing old cached icons.
+ICONS_VERSION = '2'
+
+
 class IrUiMenu(models.Model):
     _inherit = 'ir.ui.menu'
+
+    def load_menus(self, debug):
+        menus = dict(super().load_menus(debug))
+        if menus.get('root'):
+            menus['root'] = dict(menus['root'], flag_icons=ICONS_VERSION)
+        return menus
 
     def load_web_menus(self, debug):
         """Replace every app icon with The Flag Solutions icon set."""

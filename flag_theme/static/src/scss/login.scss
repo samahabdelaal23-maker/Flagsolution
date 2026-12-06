@@ -160,21 +160,30 @@ body:has(.o_database_list) {
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 32px 40px !important;
 }
 
-.o_database_list {
+.card.o_database_list,
+.card.o_database_list.bg-100 {
     background: transparent !important;
     max-width: 380px !important;
     width: 100%;
+    margin: 0 auto;
     animation: flag-fade-in .8s ease .3s backwards;
 
     .card-body { padding: 0; }
+    .card-body > div:first-child { border-bottom: 0 !important; padding-bottom: 6px !important; margin-bottom: 18px !important; }
 
     .flag_login_logo {
-        max-width: 220px;
-        max-height: 90px;
+        max-width: 200px;
+        max-height: 70px;
         width: auto;
     }
+
+    label { font-weight: 500; color: #4a524e; }
+
+    // "Log in as superuser" and secondary links: quieter
+    .btn-link, .o_login_auth a, .justify-content-between a { font-size: .85rem; color: #8a8f88 !important; }
 
     .flag_welcome {
         margin: 0;

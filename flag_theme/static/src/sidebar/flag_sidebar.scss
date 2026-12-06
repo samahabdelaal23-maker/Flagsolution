@@ -16,10 +16,16 @@ $sb-w-min: 64px;
     }
 
     // The top bar keeps only the right-side icons (chat, activities, user)
+    // Top bar: app name on the left, icons on the right (menus live in the sidebar)
     body.o_flag_has_sidebar .o_main_navbar {
         .o_navbar_apps_menu,
-        .o_menu_brand,
         .o_menu_sections { display: none !important; }
+        .o_menu_brand {
+            padding-left: 20px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: .02em;
+        }
     }
 }
 
