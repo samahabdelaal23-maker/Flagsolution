@@ -1,7 +1,7 @@
 {
     'name': 'Flag Assistant',
     'summary': 'In-app AI help chat: tells users where to find things and how features work',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.1.0',
     'category': 'Productivity',
     'author': 'The Flag Solutions',
     'license': 'LGPL-3',
