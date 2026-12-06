@@ -81,8 +81,7 @@ class FlagAiAssistant(models.AbstractModel):
             out.append({
                 'path': ' → '.join(reversed(names)),
                 'path_en': ' → '.join(reversed(names_en)),
-                'link': ('/odoo/action-%s' % act.id
-                         if act and act._name in ('ir.actions.act_window', 'ir.actions.client') else ''),
+                'link': '/odoo/action-%s' % act.id if act else '',
             })
         return out
 
