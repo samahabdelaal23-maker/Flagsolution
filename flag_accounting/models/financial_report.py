@@ -178,6 +178,8 @@ class FlagFinancialReport(models.AbstractModel):
 
 
 MENU_LINKS = [
+    ('account.menu_finance', 'flag_accounting.action_flag_overview', None),
+    ('account.menu_board_journal_1', 'flag_accounting.action_flag_overview', None),
     ('account.menu_action_account_form', 'flag_accounting.action_flag_coa', None),
     ('accounting_pdf_reports.menu_account_report_bs', 'flag_accounting.action_flag_report_bs', 'Balance Sheet'),
     ('accounting_pdf_reports.menu_account_report_pl', 'flag_accounting.action_flag_report_pl', 'Profit and Loss'),
