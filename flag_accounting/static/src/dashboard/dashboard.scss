@@ -1,0 +1,78 @@
+// The Flag Solutions: Accounting dashboard cards
+$fj-green: #5F6F66;
+$fj-gold: #C2A35A;
+$fj-ink: #26302B;
+
+.o_account_kanban.o_kanban_view .o_kanban_renderer,
+.o_kanban_view.o_account_kanban .o_kanban_renderer {
+    background-color: #F4F4EF;
+    background-image: radial-gradient(rgba($fj-green, .10) 1px, transparent 1px);
+    background-size: 22px 22px;
+    padding: 14px !important;
+    gap: 16px;
+
+    .o_kanban_record {
+        border: 0 !important;
+        border-radius: 18px !important;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(30, 40, 35, .07);
+        padding: 18px 20px 14px !important;
+        margin: 0 !important;
+        transition: transform .15s, box-shadow .15s;
+        overflow: hidden;
+        position: relative;
+        &::before {
+            // thin brand line on top of every card
+            content: "";
+            position: absolute; left: 0; right: 0; top: 0; height: 4px;
+            background: linear-gradient(90deg, $fj-green, $fj-gold);
+        }
+        &:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(30, 40, 35, .12); }
+        // the coloured left bar Odoo uses for highlight colours
+        &.oe_kanban_color_0, &[class*="o_kanban_color_"] { border-left: 0 !important; }
+        .o_kanban_card_header, a.fs-4, span.fs-4 { color: $fj-ink !important; }
+        a.fs-4 { font-size: 1.15rem !important; text-decoration: none; &:hover { color: $fj-green !important; } }
+
+        .o_fj_icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 11px; margin-right: 10px;
+            color: #fff; font-size: 15px; align-self: center;
+            background: $fj-green;
+            &.o_fj_sale { background: #4F8A63; }
+            &.o_fj_purchase { background: #B4614B; }
+            &.o_fj_bank { background: #4F7896; }
+            &.o_fj_cash { background: $fj-gold; }
+            &.o_fj_credit { background: #7B67A6; }
+            &.o_fj_general { background: #7D8580; }
+        }
+        .o_fj_hint { display: block; margin-top: 6px; color: #8A908C; font-size: 12.5px; }
+
+        // main buttons
+        .btn-primary {
+            background: $fj-green; border-color: $fj-green; border-radius: 999px;
+            padding: 6px 16px; font-weight: 600; box-shadow: 0 3px 10px rgba($fj-green, .25);
+            &:hover { background: darken($fj-green, 8%); border-color: darken($fj-green, 8%); }
+        }
+        .btn-secondary, .btn-link {
+            border-radius: 999px;
+        }
+        .btn-link { color: $fj-green; }
+
+        // figures on the right
+        .col-auto.text-end, .text-end {
+            font-variant-numeric: tabular-nums;
+        }
+        .o_kanban_primary_left + div, .row .col-auto.text-end span {
+            font-weight: 600;
+        }
+        a:not(.btn):not(.fs-4) { color: $fj-green; }
+        .text-warning { color: #B4614B !important; }
+
+        // chart area
+        .o_dashboard_graph {
+            margin-top: 8px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba($fj-gold, .05), transparent);
+        }
+    }
+}
