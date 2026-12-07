@@ -103,6 +103,16 @@ class FlagFinancialReport(models.AbstractModel):
                     continue
                 values[acc.id] = {'opening': op, 'debit': debit, 'credit': credit, 'closing': op + bal}
 
+        # every account of the report is listed (zero ones are hidden on screen unless asked for)
+        wanted = {
+            'bs': ('asset', 'liability', 'equity'),
+            'pl': ('income', 'expense'),
+        }.get(kind)
+        for acc in Account.search(Account._check_company_domain(company) + [('deprecated', '=', False)]):
+            if acc.id in values or (wanted and acc.internal_group not in wanted):
+                continue
+            cols = [k for k, _l in COLUMNS[kind]]
+            values[acc.id] = {k: 0.0 for k in cols}
         accounts = Account.browse(list(values))
         groups = self.env['account.group'].search([('company_id', '=', company.root_id.id)],
                                                   order='code_prefix_start')
