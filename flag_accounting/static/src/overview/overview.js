@@ -1,5 +1,5 @@
 /** @odoo-module **/
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, markup, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { formatMonetary } from "@web/views/fields/formatters";
@@ -49,17 +49,21 @@ export class FlagAccountingOverview extends Component {
     async openKpi(what) {
         const act = await this.orm.call("flag.accounting.dashboard", "flag_open", [what]);
         if (act) {
-            this.action.doAction(act, { onClose: () => this.load() });
+            this.run(act, true);
         }
     }
+    run(act, reload) {
+        if (act && typeof act.help === "string") {
+            act.help = markup(act.help); // help text comes as HTML from the server
+        }
+        return this.action.doAction(act, reload ? { onClose: () => this.load() } : {});
+    }
     async openJournal(j) {
-        const act = await this.orm.call("account.journal", "open_action", [[j.id]]);
-        this.action.doAction(act);
+        this.run(await this.orm.call("account.journal", "open_action", [[j.id]]));
     }
     async newInJournal(j, ev) {
         ev.stopPropagation();
-        const act = await this.orm.call("account.journal", "action_create_new", [[j.id]]);
-        this.action.doAction(act, { onClose: () => this.load() });
+        this.run(await this.orm.call("account.journal", "action_create_new", [[j.id]]), true);
     }
     openMove(id) {
         this.action.doAction({
