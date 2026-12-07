@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_flag_coa" model="ir.actions.client">
+        <field name="name">Chart of Accounts</field>
+        <field name="tag">flag_chart_of_accounts</field>
+        <field name="path">chart-of-accounts</field>
+    </record>
+
+    <record id="action_flag_report_bs" model="ir.actions.client">
+        <field name="name">Balance Sheet</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'bs'}</field>
+        <field name="path">balance-sheet</field>
+    </record>
+    <record id="action_flag_report_pl" model="ir.actions.client">
+        <field name="name">Profit and Loss</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'pl'}</field>
+        <field name="path">profit-and-loss</field>
+    </record>
+    <record id="action_flag_report_tb" model="ir.actions.client">
+        <field name="name">Trial Balance</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'tb'}</field>
+        <field name="path">trial-balance</field>
+    </record>
+    <record id="action_flag_report_gl" model="ir.actions.client">
+        <field name="name">General Ledger</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'gl'}</field>
+        <field name="path">general-ledger</field>
+    </record>
+
+    <!-- point the existing menus to the new screens (restored on uninstall) -->
+    <function model="flag.financial.report" name="_flag_link_menus"/>
+</odoo>
