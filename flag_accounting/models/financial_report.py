@@ -1,41 +1,124 @@
 from datetime import date, timedelta
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.misc import format_amount, format_date, formatLang
 
-# Which account families belong to each report and how their sign is shown
-# (debit-nature sections keep debit - credit, credit-nature sections are flipped).
-SECTIONS = {
-    'bs': [('asset', 'Assets', 1), ('liability', 'Liabilities', -1), ('equity', 'Equity', -1)],
-    'pl': [('income', 'Revenue', -1), ('expense', 'Expenses', 1)],
-    'tb': None,
-    'gl': None,
-}
-COLUMNS = {
-    'bs': [('balance', 'Balance')],
-    'pl': [('balance', 'Amount')],
-    'tb': [('opening', 'Opening'), ('debit', 'Debit'), ('credit', 'Credit'), ('closing', 'Closing')],
-    'gl': [('opening', 'Opening'), ('debit', 'Debit'), ('credit', 'Credit'), ('closing', 'Closing')],
-}
 TITLES = {
     'bs': 'Balance Sheet',
     'pl': 'Profit and Loss',
     'tb': 'Trial Balance',
     'gl': 'General Ledger',
 }
-GL_LINE_LIMIT = 1000
+GL_LINE_LIMIT = 2000
+
+# Standard layout of the balance sheet. Each entry:
+# (id, label, kind, content) - kind is 'header', 'section', 'leaf', 'total' or 'grand'.
+# A leaf lists account types; sign -1 shows credit balances as positive.
+BS_LAYOUT = [
+    ('assets', 'ASSETS', 'header', None),
+    ('current_assets', 'Current Assets', 'section', None),
+    ('bank_cash', 'Bank and Cash Accounts', 'leaf', (['asset_cash'], 1, 'current_assets')),
+    ('receivables', 'Receivables', 'leaf', (['asset_receivable'], 1, 'current_assets')),
+    ('current', 'Current Assets', 'leaf', (['asset_current'], 1, 'current_assets')),
+    ('prepayments', 'Prepayments', 'leaf', (['asset_prepayments'], 1, 'current_assets')),
+    ('total_current_assets', 'Total Current Assets', 'total', ['bank_cash', 'receivables', 'current', 'prepayments']),
+    ('fixed_assets', 'Plus Fixed Assets', 'leaf', (['asset_fixed'], 1, 'assets')),
+    ('non_current_assets', 'Plus Non-current Assets', 'leaf', (['asset_non_current'], 1, 'assets')),
+    ('total_assets', 'Total ASSETS', 'grand', ['total_current_assets', 'fixed_assets', 'non_current_assets']),
+
+    ('liabilities', 'LIABILITIES', 'header', None),
+    ('current_liabilities', 'Current Liabilities', 'section', None),
+    ('cur_liab', 'Current Liabilities', 'leaf',
+     (['liability_current', 'liability_credit_card'], -1, 'current_liabilities')),
+    ('payables', 'Payables', 'leaf', (['liability_payable'], -1, 'current_liabilities')),
+    ('total_current_liabilities', 'Total Current Liabilities', 'total', ['cur_liab', 'payables']),
+    ('non_current_liabilities', 'Plus Non-current Liabilities', 'leaf',
+     (['liability_non_current'], -1, 'liabilities')),
+    ('total_liabilities', 'Total LIABILITIES', 'grand', ['total_current_liabilities', 'non_current_liabilities']),
+
+    ('equity', 'EQUITY', 'header', None),
+    ('unallocated', 'Unallocated Earnings', 'section', None),
+    ('current_earnings', 'Current Year Unallocated Earnings', 'leaf', ('current_earnings', -1, 'unallocated')),
+    ('previous_earnings', 'Previous Years Unallocated Earnings', 'leaf', ('previous_earnings', -1, 'unallocated')),
+    ('total_unallocated', 'Total Unallocated Earnings', 'total', ['current_earnings', 'previous_earnings']),
+    ('retained', 'Retained Earnings', 'leaf', (['equity'], -1, 'equity')),
+    ('total_equity', 'Total EQUITY', 'grand', ['total_unallocated', 'retained']),
+
+    ('liab_equity', 'LIABILITIES + EQUITY', 'grand', ['total_liabilities', 'total_equity']),
+]
+
+PL_LAYOUT = [
+    ('revenue', 'Revenue', 'header', None),
+    ('operating_income', 'Operating Income', 'leaf', (['income'], -1, 'revenue')),
+    ('cost_of_revenue', 'Cost of Revenue', 'leaf', (['expense_direct_cost'], 1, 'revenue')),
+    ('gross_profit', 'Gross Profit', 'total', [('operating_income', 1), ('cost_of_revenue', -1)]),
+    ('expenses', 'Expenses', 'header', None),
+    ('operating_expenses', 'Less Operating Expenses', 'leaf', (['expense'], 1, 'expenses')),
+    ('operating_result', 'Operating Income', 'total', [('gross_profit', 1), ('operating_expenses', -1)]),
+    ('other_income', 'Plus Other Income', 'leaf', (['income_other'], -1, 'expenses')),
+    ('other_expenses', 'Less Other Expenses', 'leaf', (['expense_depreciation'], 1, 'expenses')),
+    ('net_profit', 'NET PROFIT', 'grand',
+     [('operating_result', 1), ('other_income', 1), ('other_expenses', -1)]),
+]
 
 
 class FlagFinancialReport(models.AbstractModel):
     _name = 'flag.financial.report'
     _description = 'Flag on-screen financial reports'
 
+    # ---------------------------------------------------------------- options
     @api.model
-    def _base_domain(self, include_draft):
+    def _check_rights(self):
+        if not self.env.user.has_group('account.group_account_readonly') and \
+                not self.env.user.has_group('account.group_account_invoice'):
+            raise UserError(_('You are not allowed to see accounting reports.'))
+
+    @api.model
+    def flag_default_options(self, kind):
+        today = fields.Date.context_today(self)
+        return {
+            'kind': kind,
+            'date_from': str(date(today.year, 1, 1)),
+            'date_to': str(today),
+            'preset': 'year',
+            'comparison': 'none',  # none / previous_period / previous_year
+            'journal_ids': [],     # empty = all journals
+            'include_draft': False,
+            'hide_zero': True,
+        }
+
+    @api.model
+    def flag_filters(self):
         company = self.env.company
-        states = ['posted', 'draft'] if include_draft else ['posted']
+        journals = self.env['account.journal'].search([('company_id', 'in', company._accessible_branches().ids
+                                                        if hasattr(company, '_accessible_branches')
+                                                        else company.ids)], order='sequence, name')
+        return {
+            'journals': [{'id': j.id, 'name': j.name, 'code': j.code, 'type': j.type} for j in journals],
+            'presets': self.flag_date_presets(),
+        }
+
+    @api.model
+    def _normalize(self, kind, options):
+        opts = self.flag_default_options(kind)
+        opts.update({k: v for k, v in (options or {}).items() if v is not None})
+        opts['kind'] = kind
+        opts['date_to'] = fields.Date.to_date(opts['date_to'])
+        opts['date_from'] = fields.Date.to_date(opts['date_from']) or date(opts['date_to'].year, 1, 1)
+        return opts
+
+    @api.model
+    def _base_domain(self, opts):
+        company = self.env.company
         companies = company._accessible_branches() if hasattr(company, '_accessible_branches') else company
-        return [('company_id', 'in', companies.ids or company.ids), ('parent_state', 'in', states)]
+        states = ['posted', 'draft'] if opts.get('include_draft') else ['posted']
+        dom = [('company_id', 'in', companies.ids or company.ids), ('parent_state', 'in', states)]
+        if opts.get('journal_ids'):
+            dom.append(('journal_id', 'in', opts['journal_ids']))
+        return dom
 
     @api.model
     def _sums(self, domain):
@@ -43,122 +126,305 @@ class FlagFinancialReport(models.AbstractModel):
             domain, ['account_id'], ['debit:sum', 'credit:sum', 'balance:sum'])
         return {acc.id: (debit, credit, balance) for acc, debit, credit, balance in rows}
 
-    @api.model
-    def flag_report_data(self, kind, date_from=False, date_to=False, include_draft=False):
-        if kind not in COLUMNS:
-            raise UserError(_('Unknown report.'))
-        if not self.env.user.has_group('account.group_account_readonly') and \
-                not self.env.user.has_group('account.group_account_invoice'):
-            raise UserError(_('You are not allowed to see accounting reports.'))
-        today = fields.Date.context_today(self)
-        date_to = fields.Date.to_date(date_to) or today
-        date_from = fields.Date.to_date(date_from) or date(date_to.year, 1, 1)
-        base = self._base_domain(include_draft)
-        Account = self.env['account.account']
+    def _fiscal_year_start(self, d):
         company = self.env.company
+        if hasattr(company, 'compute_fiscalyear_dates'):
+            return company.compute_fiscalyear_dates(d)['date_from']
+        return date(d.year, 1, 1)
 
-        values = {}  # account id -> {col: value}
-        extra = []   # virtual rows (e.g. unallocated earnings)
-        if kind == 'bs':
-            sums = self._sums(base + [('date', '<=', date_to)])
-            accounts = Account.browse(list(sums)).filtered(
-                lambda a: a.internal_group in ('asset', 'liability', 'equity'))
-            for acc in accounts:
-                values[acc.id] = {'balance': sums[acc.id][2]}
-            # profit not yet moved to equity
-            pl = self._sums(base + [('date', '<=', date_to),
-                                    ('account_id.internal_group', 'in', ('income', 'expense'))])
-            earnings = sum(v[2] for v in pl.values())
-            if earnings:
-                target = Account.search(Account._check_company_domain(company)
-                                        + [('account_type', '=', 'equity_unaffected')], limit=1)
-                extra.append({
-                    'id': 'earnings',
-                    'code': '',
-                    'name': _('Profit / loss not yet closed'),
-                    'group_id': target.group_id.id or False,
-                    'section': 'equity',
-                    'values': {'balance': earnings},
-                })
-        elif kind == 'pl':
-            sums = self._sums(base + [('date', '>=', date_from), ('date', '<=', date_to)])
-            accounts = Account.browse(list(sums)).filtered(lambda a: a.internal_group in ('income', 'expense'))
-            for acc in accounts:
-                values[acc.id] = {'balance': sums[acc.id][2]}
-        else:  # tb / gl
-            opening = self._sums(base + [('date', '<', date_from)])
-            period = self._sums(base + [('date', '>=', date_from), ('date', '<=', date_to)])
-            # income / expense start every year at zero
-            year_start = date(date_from.year, 1, 1)
-            pl_opening = self._sums(base + [('date', '>=', year_start), ('date', '<', date_from),
-                                            ('account_id.internal_group', 'in', ('income', 'expense'))])
-            accounts = Account.browse(list(set(opening) | set(period)))
-            for acc in accounts:
-                if acc.internal_group in ('income', 'expense'):
-                    op = pl_opening.get(acc.id, (0, 0, 0))[2]
+    @api.model
+    def _periods(self, opts):
+        """Main period first, then the comparison period if any."""
+        kind = opts['kind']
+        d_from, d_to = opts['date_from'], opts['date_to']
+        periods = [(d_from, d_to)]
+        comp = opts.get('comparison')
+        if kind in ('bs', 'pl') and comp in ('previous_period', 'previous_year'):
+            if comp == 'previous_year':
+                periods.append((d_from - relativedelta(years=1), d_to - relativedelta(years=1)))
+            else:
+                months = (d_to.year - d_from.year) * 12 + d_to.month - d_from.month + 1
+                if kind == 'bs' or d_from.day != 1:
+                    length = (d_to - d_from).days + 1
+                    periods.append((d_from - timedelta(days=length), d_from - timedelta(days=1)))
                 else:
-                    op = opening.get(acc.id, (0, 0, 0))[2]
-                debit, credit, bal = period.get(acc.id, (0, 0, 0))
-                if not (op or debit or credit):
-                    continue
-                values[acc.id] = {'opening': op, 'debit': debit, 'credit': credit, 'closing': op + bal}
+                    start = d_from - relativedelta(months=months)
+                    periods.append((start, d_from - timedelta(days=1)))
+        return periods
 
-        # every account of the report is listed (zero ones are hidden on screen unless asked for)
-        wanted = {
-            'bs': ('asset', 'liability', 'equity'),
-            'pl': ('income', 'expense'),
-        }.get(kind)
-        for acc in Account.search(Account._check_company_domain(company) + [('deprecated', '=', False)]):
-            if acc.id in values or (wanted and acc.internal_group not in wanted):
-                continue
-            cols = [k for k, _l in COLUMNS[kind]]
-            values[acc.id] = {k: 0.0 for k in cols}
-        accounts = Account.browse(list(values))
-        groups = self.env['account.group'].search([('company_id', '=', company.root_id.id)],
-                                                  order='code_prefix_start')
+    def _period_label(self, kind, d_from, d_to):
+        if kind == 'bs':
+            return _('As of %s', format_date(self.env, d_to))
+        return '%s - %s' % (format_date(self.env, d_from), format_date(self.env, d_to))
+
+    # ------------------------------------------------------------- the lines
+    @api.model
+    def flag_report(self, kind, options=None):
+        self._check_rights()
+        if kind not in TITLES:
+            raise UserError(_('Unknown report.'))
+        opts = self._normalize(kind, options)
+        periods = self._periods(opts)
+        if kind == 'bs':
+            lines = self._lines_structured(opts, periods, BS_LAYOUT)
+        elif kind == 'pl':
+            lines = self._lines_structured(opts, periods, PL_LAYOUT)
+        elif kind == 'tb':
+            lines = self._lines_tb(opts)
+        else:
+            lines = self._lines_gl(opts)
+        if kind in ('bs', 'pl'):
+            columns = [{'label': self._period_label(kind, f, t), 'sub': _('Balance')} for f, t in periods]
+            if len(periods) > 1:
+                columns.append({'label': '%', 'sub': _('Variation')})
+        elif kind == 'tb':
+            columns = [{'label': _('Initial Balance'), 'sub': ''}, {'label': _('Debit'), 'sub': ''},
+                       {'label': _('Credit'), 'sub': ''}, {'label': _('End Balance'), 'sub': ''}]
+        else:
+            columns = [{'label': _('Date'), 'sub': '', 'text': True}, {'label': _('Communication'), 'sub': '', 'text': True},
+                       {'label': _('Partner'), 'sub': '', 'text': True}, {'label': _('Debit'), 'sub': ''},
+                       {'label': _('Credit'), 'sub': ''}, {'label': _('Balance'), 'sub': ''}]
+        draft_count = self.env['account.move'].search_count([
+            ('company_id', '=', self.env.company.id), ('state', '=', 'draft'),
+            ('date', '<=', opts['date_to'])] + ([] if kind == 'bs' else [('date', '>=', opts['date_from'])]))
         return {
             'kind': kind,
-            'title': _(TITLES[kind]),  # noqa: translation of a constant
-            'company': company.name,
-            'currency_id': company.currency_id.id,
-            'date_from': fields.Date.to_string(date_from),
-            'date_to': fields.Date.to_string(date_to),
-            'columns': [{'key': k, 'label': _(label)} for k, label in COLUMNS[kind]],  # noqa
-            'sections': [{'key': k, 'label': _(label), 'sign': s} for k, label, s in (SECTIONS[kind] or [])],  # noqa
-            'groups': [{'id': g.id, 'code': g.code_prefix_start or '', 'name': g.name,
-                        'parent_id': g.parent_id.id or False} for g in groups],
-            'accounts': [{
-                'id': a.id,
-                'code': a.code or '',
-                'name': a.name,
-                'group_id': a.group_id.id or False,
-                'section': a.internal_group,
-                'values': values[a.id],
-            } for a in accounts.sorted('code')] + extra,
+            'title': _(TITLES[kind]),  # noqa
+            'company': self.env.company.name,
+            'currency_id': self.env.company.currency_id.id,
+            'options': dict(opts, date_from=str(opts['date_from']), date_to=str(opts['date_to'])),
+            'columns': columns,
+            'lines': lines,
+            'unposted': draft_count,
+            'period_label': self._period_label(kind, opts['date_from'], opts['date_to']),
+        }
+
+    def _money(self, v):
+        return format_amount(self.env, v or 0.0, self.env.company.currency_id)
+
+    def _num(self, v):
+        """Amount without the currency sign, like the standard reports."""
+        cur = self.env.company.currency_id
+        return formatLang(self.env, cur.round(v or 0.0) + 0.0, digits=cur.decimal_places)
+
+    def _type_values(self, opts, d_from, d_to, kind):
+        """Balances per account for one period, plus the two earnings figures."""
+        base = self._base_domain(opts)
+        if kind == 'bs':
+            sums = self._sums(base + [('date', '<=', d_to)])
+            fy_start = self._fiscal_year_start(d_to)
+            pl_now = self._sums(base + [('date', '>=', fy_start), ('date', '<=', d_to),
+                                        ('account_id.internal_group', 'in', ('income', 'expense'))])
+            pl_before = self._sums(base + [('date', '<', fy_start),
+                                           ('account_id.internal_group', 'in', ('income', 'expense'))])
+            unaffected = self._sums(base + [('date', '<=', d_to),
+                                            ('account_id.account_type', '=', 'equity_unaffected')])
+            extra = {
+                'current_earnings': sum(v[2] for v in pl_now.values()),
+                'previous_earnings': sum(v[2] for v in pl_before.values()) + sum(v[2] for v in unaffected.values()),
+            }
+        else:
+            sums = self._sums(base + [('date', '>=', d_from), ('date', '<=', d_to)])
+            extra = {}
+        return {k: v[2] for k, v in sums.items()}, extra
+
+    def _lines_structured(self, opts, periods, layout):
+        kind = opts['kind']
+        Account = self.env['account.account']
+        per_period = [self._type_values(opts, f, t, kind) for f, t in periods]
+        all_ids = set()
+        for bal, _e in per_period:
+            all_ids |= set(bal)
+        accounts = Account.browse(list(all_ids)).sorted(lambda a: a.code or '')
+        lines, values = [], {}
+        hide_zero = opts.get('hide_zero')
+        current_header = None
+        for lid, label, lkind, content in layout:
+            line = {'id': lid, 'name': _(label), 'kind': lkind, 'level': 0, 'parent_id': False,  # noqa
+                    'unfoldable': False}
+            if lkind == 'header':
+                current_header = lid
+                line['values'] = []
+                lines.append(line)
+                continue
+            if lkind == 'section':
+                line.update(level=1, parent_id=current_header, values=[])
+                lines.append(line)
+                continue
+            if lkind in ('total', 'grand'):
+                vals = []
+                for p in range(len(periods)):
+                    total = 0.0
+                    for item in content:
+                        ref, sign = item if isinstance(item, tuple) else (item, 1)
+                        total += sign * values.get(ref, [0.0] * len(periods))[p]
+                    vals.append(total)
+                values[lid] = vals
+                line.update(level=1 if lkind == 'total' else 0, values=self._fmt_values(vals))
+                lines.append(line)
+                continue
+            # leaf
+            types, sign, parent = content
+            level = 2 if parent != current_header else 1
+            children = []
+            vals = [0.0] * len(periods)
+            if isinstance(types, str):  # earnings
+                for p, (_bal, extra) in enumerate(per_period):
+                    vals[p] = sign * extra.get(types, 0.0)
+            else:
+                for acc in accounts.filtered(lambda a: a.account_type in types):
+                    acc_vals = [sign * bal.get(acc.id, 0.0) for bal, _e in per_period]
+                    for p in range(len(periods)):
+                        vals[p] += acc_vals[p]
+                    if hide_zero and not any(round(v, 2) for v in acc_vals):
+                        continue
+                    children.append({
+                        'id': 'acc_%s_%s' % (lid, acc.id), 'account_id': acc.id,
+                        'name': '%s %s' % (acc.code or '', acc.name), 'kind': 'account',
+                        'level': level + 1, 'parent_id': lid, 'unfoldable': False,
+                        'values': self._fmt_values(acc_vals),
+                    })
+            values[lid] = vals
+            line.update(level=level, parent_id=parent, unfoldable=bool(children), values=self._fmt_values(vals))
+            lines.append(line)
+            lines.extend(children)
+        return lines
+
+    def _fmt_values(self, vals):
+        out = [{'raw': round(v, 6), 'text': self._num(v)} for v in vals]
+        if len(vals) == 2:
+            cur, prev = vals
+            pct = ((cur - prev) / abs(prev) * 100.0) if prev else None
+            out.append({'raw': pct or 0.0, 'text': ('%.1f%%' % pct) if pct is not None else 'n/a',
+                        'pct': True, 'good': pct is not None and pct >= 0})
+        return out
+
+    def _account_rows(self, opts):
+        """Initial balance, period debit / credit and end balance per account."""
+        base = self._base_domain(opts)
+        d_from, d_to = opts['date_from'], opts['date_to']
+        fy_start = self._fiscal_year_start(d_from)
+        opening = self._sums(base + [('date', '<', d_from),
+                                     ('account_id.internal_group', 'not in', ('income', 'expense'))])
+        pl_opening = self._sums(base + [('date', '>=', fy_start), ('date', '<', d_from),
+                                        ('account_id.internal_group', 'in', ('income', 'expense'))])
+        period = self._sums(base + [('date', '>=', d_from), ('date', '<=', d_to)])
+        Account = self.env['account.account']
+        accounts = Account.browse(list(set(opening) | set(pl_opening) | set(period))).sorted(
+            lambda a: a.code or '')
+        rows = []
+        for acc in accounts:
+            op = (pl_opening if acc.internal_group in ('income', 'expense') else opening).get(acc.id, (0, 0, 0))[2]
+            debit, credit, bal = period.get(acc.id, (0, 0, 0))
+            if opts.get('hide_zero') and not (round(op, 2) or round(debit, 2) or round(credit, 2)):
+                continue
+            rows.append((acc, op, debit, credit, op + bal))
+        return rows
+
+    def _lines_tb(self, opts):
+        lines = []
+        totals = [0.0] * 4
+        for acc, op, debit, credit, end in self._account_rows(opts):
+            vals = [op, debit, credit, end]
+            totals = [a + b for a, b in zip(totals, vals)]
+            lines.append({'id': 'acc_%s' % acc.id, 'account_id': acc.id, 'name': '%s %s' % (acc.code or '', acc.name),
+                          'kind': 'account', 'level': 0, 'parent_id': False, 'unfoldable': False,
+                          'values': [{'raw': v, 'text': self._num(v)} for v in vals]})
+        lines.append({'id': 'total', 'name': _('Total'), 'kind': 'grand', 'level': 0, 'parent_id': False,
+                      'unfoldable': False, 'values': [{'raw': v, 'text': self._num(v)} for v in totals]})
+        return lines
+
+    def _lines_gl(self, opts):
+        lines = []
+        tot_d = tot_c = tot_b = 0.0
+        for acc, op, debit, credit, end in self._account_rows(opts):
+            tot_d += debit
+            tot_c += credit
+            tot_b += end
+            lines.append({
+                'id': 'acc_%s' % acc.id, 'account_id': acc.id, 'name': '%s %s' % (acc.code or '', acc.name),
+                'kind': 'account', 'level': 0, 'parent_id': False, 'unfoldable': True, 'opening': op,
+                'values': [{'text': ''}, {'text': ''}, {'text': ''},
+                           {'raw': debit, 'text': self._num(debit)}, {'raw': credit, 'text': self._num(credit)},
+                           {'raw': end, 'text': self._num(end)}],
+            })
+        lines.append({'id': 'total', 'name': _('Total'), 'kind': 'grand', 'level': 0, 'parent_id': False,
+                      'unfoldable': False,
+                      'values': [{'text': ''}, {'text': ''}, {'text': ''}, {'raw': tot_d, 'text': self._num(tot_d)},
+                                 {'raw': tot_c, 'text': self._num(tot_c)}, {'raw': tot_b, 'text': self._num(tot_b)}]})
+        return lines
+
+    @api.model
+    def flag_gl_lines(self, account_id, options=None):
+        """Journal items of one account, with the initial balance first."""
+        self._check_rights()
+        opts = self._normalize('gl', options)
+        account = self.env['account.account'].browse(account_id)
+        base = self._base_domain(opts)
+        fy_start = self._fiscal_year_start(opts['date_from'])
+        dom_open = base + [('account_id', '=', account_id), ('date', '<', opts['date_from'])]
+        if account.internal_group in ('income', 'expense'):
+            dom_open.append(('date', '>=', fy_start))
+        opening = sum(self._sums(dom_open).get(account_id, (0, 0, 0))[2:3])
+        items = self.env['account.move.line'].search(
+            base + [('account_id', '=', account_id), ('date', '>=', opts['date_from']),
+                    ('date', '<=', opts['date_to'])],
+            order='date, move_name, id', limit=GL_LINE_LIMIT + 1)
+        running = opening
+        rows = [{
+            'id': 'init_%s' % account_id, 'name': _('Initial Balance'), 'kind': 'initial', 'level': 1,
+            'parent_id': 'acc_%s' % account_id, 'unfoldable': False,
+            'values': [{'text': ''}, {'text': ''}, {'text': ''}, {'text': ''}, {'text': ''},
+                       {'raw': opening, 'text': self._num(opening)}],
+        }]
+        for l in items[:GL_LINE_LIMIT]:
+            running += l.balance
+            comm = ' - '.join(filter(None, [l.move_name, l.name if l.name != l.move_name else '']))
+            rows.append({
+                'id': 'aml_%s' % l.id, 'move_id': l.move_id.id, 'name': l.move_name or '', 'kind': 'move',
+                'level': 1, 'parent_id': 'acc_%s' % account_id, 'unfoldable': False,
+                'values': [{'text': format_date(self.env, l.date)}, {'text': comm or ''},
+                           {'text': l.partner_id.display_name or ''},
+                           {'raw': l.debit, 'text': self._num(l.debit) if l.debit else ''},
+                           {'raw': l.credit, 'text': self._num(l.credit) if l.credit else ''},
+                           {'raw': running, 'text': self._num(running)}],
+            })
+        return {'lines': rows, 'more': len(items) > GL_LINE_LIMIT}
+
+    @api.model
+    def flag_full_lines(self, kind, options=None):
+        """Everything unfolded, for PDF and Excel."""
+        data = self.flag_report(kind, options)
+        if kind == 'gl':
+            full = []
+            for line in data['lines']:
+                full.append(line)
+                if line.get('kind') == 'account' and line.get('account_id'):
+                    full.extend(self.flag_gl_lines(line['account_id'], data['options'])['lines'])
+            data['lines'] = full
+        return data
+
+    @api.model
+    def flag_open_account(self, account_id, options=None):
+        opts = self._normalize((options or {}).get('kind') or 'gl', options)
+        dom = self._base_domain(opts) + [('account_id', '=', account_id), ('date', '<=', opts['date_to'])]
+        if opts['kind'] != 'bs':
+            dom.append(('date', '>=', opts['date_from']))
+        account = self.env['account.account'].browse(account_id)
+        return {
+            'type': 'ir.actions.act_window', 'name': '%s %s' % (account.code or '', account.name),
+            'res_model': 'account.move.line', 'views': [[False, 'list'], [False, 'form']], 'domain': dom,
+            'context': {'search_default_group_by_move': 0},
         }
 
     @api.model
-    def flag_report_lines(self, account_id, date_from, date_to, include_draft=False):
-        """Journal items of one account for the General Ledger."""
-        base = self._base_domain(include_draft)
-        lines = self.env['account.move.line'].search(
-            base + [('account_id', '=', account_id), ('date', '>=', date_from), ('date', '<=', date_to)],
-            order='date, move_name, id', limit=GL_LINE_LIMIT + 1)
-        return {
-            'more': len(lines) > GL_LINE_LIMIT,
-            'lines': [{
-                'id': l.id,
-                'move_id': l.move_id.id,
-                'date': fields.Date.to_string(l.date),
-                'move': l.move_name or l.move_id.display_name,
-                'journal': l.journal_id.code,
-                'partner': l.partner_id.display_name or '',
-                'label': l.name or l.move_id.ref or '',
-                'debit': l.debit,
-                'credit': l.credit,
-                'balance': l.balance,
-            } for l in lines[:GL_LINE_LIMIT]],
-        }
+    def flag_open_unposted(self, options=None):
+        opts = self._normalize((options or {}).get('kind') or 'bs', options)
+        dom = [('company_id', '=', self.env.company.id), ('state', '=', 'draft'), ('date', '<=', opts['date_to'])]
+        if opts['kind'] != 'bs':
+            dom.append(('date', '>=', opts['date_from']))
+        return {'type': 'ir.actions.act_window', 'name': _('Unposted entries'), 'res_model': 'account.move',
+                'views': [[False, 'list'], [False, 'form']], 'domain': dom}
 
     @api.model
     def flag_date_presets(self):
@@ -167,6 +433,7 @@ class FlagFinancialReport(models.AbstractModel):
         month_start = today.replace(day=1)
         last_month_end = month_start - timedelta(days=1)
         return [
+            {'key': 'today', 'label': _('Today'), 'from': str(date(today.year, 1, 1)), 'to': str(today)},
             {'key': 'month', 'label': _('This month'), 'from': str(month_start), 'to': str(today)},
             {'key': 'last_month', 'label': _('Last month'), 'from': str(last_month_end.replace(day=1)),
              'to': str(last_month_end)},
@@ -175,6 +442,18 @@ class FlagFinancialReport(models.AbstractModel):
             {'key': 'last_year', 'label': _('Last year'), 'from': str(date(today.year - 1, 1, 1)),
              'to': str(date(today.year - 1, 12, 31))},
         ]
+
+
+class FlagFinancialReportPdf(models.AbstractModel):
+    _name = 'report.flag_accounting.report_financial_pdf'
+    _description = 'Flag financial report (PDF)'
+
+    @api.model
+    def _get_report_values(self, docids, data=None):
+        data = data or {}
+        kind = data.get('kind') or 'bs'
+        report = self.env['flag.financial.report'].flag_full_lines(kind, data.get('options') or {})
+        return {'doc_ids': docids, 'report': report, 'company': self.env.company}
 
 
 MENU_LINKS = [
