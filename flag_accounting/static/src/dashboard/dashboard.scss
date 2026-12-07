@@ -15,6 +15,11 @@ $fj-ink: #26302B;
     align-content: start;
     overflow-x: hidden;
 
+    // Odoo's empty filler cards: hide them so only real journals show
+    .o_kanban_ghost,
+    .o_kanban_record:empty,
+    .o_kanban_record.o_kanban_ghost { display: none !important; }
+
     .o_kanban_record {
         border: 0 !important;
         border-radius: 18px !important;
