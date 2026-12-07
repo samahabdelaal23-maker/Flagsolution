@@ -1,118 +1,55 @@
-// The Flag Solutions: on-screen financial reports
-$fr-green: #5F6F66;
-$fr-gold: #C2A35A;
-$fr-ink: #26302B;
-
+// The Flag Solutions: financial reports, standard layout
 .o_action_manager:has(> .o_flag_report_screen) { position: relative; }
 
 .o_flag_report_screen {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    background: #F4F4EF;
-    color: $fr-ink;
+    position: absolute; inset: 0; display: flex; flex-direction: column; background: #F6F7F9;
 
-    .o_fr_bar {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
-        padding: 10px 18px; background: #fff; border-bottom: 1px solid #E4E6E0;
-    }
-    .o_fr_presets { display: flex; flex-wrap: wrap; gap: 6px; }
-    .o_fr_chip {
-        border: 1px solid #DADDD7; background: #fff; color: #4B524E;
-        border-radius: 999px; padding: 4px 12px; font-size: 12.5px;
-        &:hover { border-color: $fr-green; }
-        &.o_fr_on { background: $fr-green; border-color: $fr-green; color: #fff; }
-    }
-    .o_fr_dates {
-        display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #6B716D;
-        input { height: 30px; border: 1px solid #DADDD7; border-radius: 7px; padding: 0 8px; font-size: 12.5px; }
-    }
-    .o_fr_opts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-    .o_fr_check { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: #4B524E; cursor: pointer; margin: 0 4px; }
-    .o_fr_btn {
-        height: 32px; border: 1px solid #DADDD7; background: #fff; color: $fr-ink; border-radius: 8px; font-size: 12.5px;
-        &:hover { border-color: $fr-green; color: $fr-green; }
-        &.o_fr_primary { background: $fr-green; border-color: $fr-green; color: #fff; &:hover { background: darken($fr-green, 8%); color: #fff; } }
-    }
-    .o_fr_scroll { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 18px; }
-}
+    .o_fr_panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+        background: #fff; padding: 10px 16px; border-bottom: 1px solid #E3E6EA; z-index: 3; }
+    .o_fr_left { display: flex; align-items: center; gap: 6px;
+        .o_fr_title { font-size: 18px; margin-left: 8px; }
+        .o_fr_spin { color: #8E959B; margin-left: 6px; } }
+    .o_fr_filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .o_fr_dd { position: relative; }
+    .o_fr_menu { position: absolute; top: calc(100% + 4px); left: 0; min-width: 230px; background: #fff; border: 1px solid #DEE2E6;
+        border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); padding: 6px 0; z-index: 10;
+        &.o_fr_menu_scroll { max-height: 360px; overflow-y: auto; } }
+    .o_fr_item { display: block; padding: 6px 16px 6px 30px; color: #374151; cursor: pointer; position: relative; white-space: nowrap;
+        &:hover { background: #F3F4F6; color: #111; }
+        small { color: #9CA3AF; margin-left: 6px; }
+        &.selected::before { content: "\f00c"; font-family: FontAwesome; position: absolute; left: 10px; color: var(--primary, #714B67); } }
+    .o_fr_sep { border-top: 1px solid #EEE; margin: 6px 0; }
+    .o_fr_range { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; padding: 4px 16px 8px;
+        label { color: #6B7280; font-size: 12px; } }
+    .o_fr_backdrop { position: fixed; inset: 0; z-index: 2; }
 
-// the report sheet (also used when printing)
-.o_flag_report {
-    max-width: 1100px; margin: 0 auto;
-    background: #fff; border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(30, 40, 35, .06);
-    padding: 22px 26px 26px;
-    color: $fr-ink;
+    .o_fr_scroll { flex: 1; overflow: auto; }
+    .o_fr_banner { background: #D8ECF1; color: #1E4E5C; text-align: center; padding: 14px 16px; font-size: 14px;
+        a { font-weight: 600; color: #134552; } }
+    .o_fr_sheet { max-width: 1240px; margin: 24px auto 40px; background: #fff; border: 1px solid #E3E6EA; border-radius: 4px; padding: 28px 30px; }
 
-    .o_fr_head {
-        display: flex; justify-content: space-between; align-items: flex-start;
-        border-bottom: 3px solid $fr-gold; padding-bottom: 12px; margin-bottom: 10px;
-        h1 { font-size: 22px; font-weight: 700; margin: 0; color: darken($fr-green, 12%); }
-        .o_fr_meta { color: #8A908C; font-size: 13px; margin-top: 2px; }
-    }
-    .o_fr_spin { color: $fr-gold; font-size: 18px; }
-
-    .o_fr_table {
-        width: 100%; border-collapse: collapse; font-size: 13px;
-        th {
-            font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: #8A908C; font-weight: 600;
-            padding: 8px 10px; border-bottom: 1px solid #E4E6E0; text-align: left;
-        }
-        td { padding: 6px 10px; border-bottom: 1px solid #F1F2ED; }
-        .o_fr_num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 150px; }
-    }
-    .o_fr_caret { width: 12px; color: #A3A8A5; margin-right: 4px; }
-    .o_fr_code { font-family: SFMono-Regular, Menlo, Consolas, monospace; margin-right: 8px; color: #6B716D; }
-    .o_fr_group { cursor: pointer; font-weight: 600; &:hover { background: #FAFAF6; } }
-    .o_fr_lvl0 {
-        background: rgba($fr-green, .08); font-size: 14px;
-        td:first-child { box-shadow: inset 4px 0 0 $fr-green; }
-        .o_fr_code { color: darken($fr-green, 10%); }
-        &:hover { background: rgba($fr-green, .12); }
-    }
-    .o_fr_lvl1 .o_fr_code { color: darken($fr-gold, 18%); }
-    .o_fr_account { cursor: pointer; &:hover { background: rgba($fr-gold, .08); } }
-    .o_fr_neg { color: #B4614B; }
-    .o_fr_line {
-        cursor: pointer; font-size: 12.5px; color: #4B524E; background: #FCFCFA;
-        &:hover { background: rgba($fr-gold, .08); }
-        .o_fr_date { color: #8A908C; margin-right: 8px; }
-        .o_fr_move { font-weight: 600; margin-right: 8px; }
-        .o_fr_partner { color: $fr-green; margin-right: 8px; }
-        .o_fr_label { color: #6B716D; }
-        .o_fr_running { color: $fr-ink; font-weight: 600; }
-    }
-    .o_fr_note td { color: #8A908C; font-style: italic; font-size: 12.5px; }
-    .o_fr_total td { font-weight: 700; border-top: 2px solid $fr-ink; border-bottom: 0; padding-top: 9px; }
-
-    .o_fr_summary {
-        margin: 16px 0 0 auto; max-width: 460px;
-        border-top: 2px solid $fr-ink; padding-top: 8px;
-    }
-    .o_fr_sum {
-        display: flex; justify-content: space-between; padding: 5px 10px; font-size: 13.5px;
-        &.o_fr_strong { font-weight: 700; font-size: 14.5px; }
-        &.o_fr_warn { color: #B4614B; font-weight: 700; }
-        &.o_fr_profit { background: rgba($fr-green, .1); border-radius: 8px; color: darken($fr-green, 12%); margin-top: 4px; }
-        &.o_fr_loss { background: rgba(#B4614B, .1); border-radius: 8px; color: #9B4A37; margin-top: 4px; }
-        .o_fr_num { font-variant-numeric: tabular-nums; }
-    }
-    .o_fr_empty {
-        text-align: center; padding: 40px; color: #8A908C;
-        > .fa { font-size: 30px; color: $fr-gold; margin-bottom: 8px; }
-    }
-}
-
-// printing (the report is copied into a blank page)
-body.o_flag_report_print {
-    background: #fff;
-    overflow: visible !important;
-    height: auto !important;
-    .o_flag_report { box-shadow: none; max-width: none; padding: 0; border-radius: 0; }
-    .o_fr_spin { display: none; }
-    .o_fr_caret { display: none; }
-    @media print {
-        @page { margin: 14mm; }
-        tr { break-inside: avoid; }
-    }
+    .o_fr_table { width: 100%; border-collapse: collapse; font-size: 14px;
+        thead th { padding: 0 10px 12px; vertical-align: bottom; }
+        .o_fr_col { text-align: right; min-width: 150px; width: 1%; white-space: nowrap;
+            .o_fr_colhead { border: 1px solid #DEE2E6; padding: 8px 14px; text-align: center; font-weight: 600; }
+            .o_fr_colsub { padding-top: 10px; font-weight: 600; text-align: right; padding-right: 4px; }
+            &.o_fr_text { text-align: left; min-width: 100px; .o_fr_colhead { text-align: left; } } }
+        td { padding: 9px 10px; border-bottom: 1px solid #EDEFF2; }
+        .o_fr_val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;
+            &.o_fr_text { text-align: left; white-space: normal; color: #4B5563; }
+            &.o_fr_zero { color: #C2C7CC; }
+            &.o_fr_neg { color: #B42318; }
+            &.o_fr_up { color: #15803D; } &.o_fr_down { color: #B42318; } }
+        .o_fr_caret { width: 14px; color: #9CA3AF; margin-left: -18px; margin-right: 4px; }
+        .o_fr_click { cursor: pointer; &:hover td { background: #F8F9FA; } }
+        .k_header td { background: #DDDDE1; font-weight: 700; text-transform: uppercase; border-bottom: 0; padding-top: 11px; padding-bottom: 11px; }
+        .k_section td { font-weight: 700; }
+        .k_total td { font-weight: 700; }
+        .k_grand td { font-weight: 700; border-top: 2px solid #9CA3AF; background: #FAFAFB; }
+        .k_account td { color: #4B5563; font-size: 13px; }
+        .o_fr_gl .k_account td { color: #111827; font-size: 14px; font-weight: 500; }
+        .k_initial td { font-style: italic; color: #6B7280; font-size: 13px; }
+        .k_move td { font-size: 13px; color: #374151; }
+        .k_more td { color: #9CA3AF; font-size: 12px; font-style: italic; }
+        .o_fr_empty { text-align: center; color: #9CA3AF; padding: 40px; } }
 }
