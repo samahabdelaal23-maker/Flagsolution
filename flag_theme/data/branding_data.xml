@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- The system bot: "OdooBot" -> "Flag Assistant" -->
-    <record id="base.partner_root" model="res.partner">
-        <field name="name">Flag Assistant</field>
-        <field name="image_1920" type="base64" file="flag_theme/static/src/img/flag_mark.png"/>
-    </record>
+    <!-- The system bot: name, logo and old messages (re-applied on every theme upgrade,
+         because installing other apps can put the vendor name back) -->
+    <function model="res.partner" name="_flag_apply_branding"/>
 
     <!-- Name of the installable web app (phone / desktop shortcut) -->
     <record id="flag_web_app_name" model="ir.config_parameter">
