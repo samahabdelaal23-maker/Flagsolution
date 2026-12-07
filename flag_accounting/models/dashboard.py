@@ -19,7 +19,7 @@ class FlagAccountingDashboard(models.AbstractModel):
     def _balance(self, domain):
         Line = self.env['account.move.line']
         res = Line._read_group(domain, [], ['balance:sum'])
-        return res[0][0] or 0.0 if res else 0.0
+        return (res[0][0] or 0.0) + 0.0 if res else 0.0
 
     @api.model
     def flag_overview_data(self):
@@ -49,7 +49,7 @@ class FlagAccountingDashboard(models.AbstractModel):
             dom = base_line + [('date', '>=', d_from), ('date', '<=', d_to)]
             income = -self._balance(dom + [('account_id.internal_group', '=', 'income')])
             expense = self._balance(dom + [('account_id.internal_group', '=', 'expense')])
-            return income, expense
+            return income + 0.0, expense + 0.0
         m_income, m_expense = pl(month_start, today)
 
         months = []
