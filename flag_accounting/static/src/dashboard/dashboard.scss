@@ -9,7 +9,10 @@ $fj-ink: #26302B;
     background-image: radial-gradient(rgba($fj-green, .10) 1px, transparent 1px);
     background-size: 22px 22px;
     padding: 14px !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 520px)"}, 1fr));
     gap: 16px;
+    align-content: start;
 
     .o_kanban_record {
         border: 0 !important;
@@ -27,6 +30,7 @@ $fj-ink: #26302B;
             position: absolute; left: 0; right: 0; top: 0; height: 4px;
             background: linear-gradient(90deg, $fj-green, $fj-gold);
         }
+        &::after { display: none !important; }   // Odoo's coloured left bar
         &:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(30, 40, 35, .12); }
         // the coloured left bar Odoo uses for highlight colours
         &.oe_kanban_color_0, &[class*="o_kanban_color_"] { border-left: 0 !important; }
