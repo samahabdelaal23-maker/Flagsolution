@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="flag_accounting.FinancialReport">
+        <div class="o_action o_flag_report_screen">
+            <!-- filters -->
+            <div class="o_fr_bar">
+                <div class="o_fr_presets">
+                    <t t-foreach="presets" t-as="p" t-key="p.key">
+                        <button t-attf-class="o_fr_chip {{state.preset === p.key ? 'o_fr_on' : ''}}" t-on-click="() => this.applyPreset(p)" t-esc="p.label"/>
+                    </t>
+                </div>
+                <div class="o_fr_dates">
+                    <t t-if="kind !== 'bs'">
+                        <label>From</label>
+                        <input type="date" t-model="state.dateFrom" t-on-change="onDateChange"/>
+                    </t>
+                    <label><t t-if="kind === 'bs'">As of</t><t t-else="">To</t></label>
+                    <input type="date" t-model="state.dateTo" t-on-change="onDateChange"/>
+                </div>
+                <div class="o_fr_opts">
+                    <label class="o_fr_check"><input type="checkbox" t-att-checked="state.includeDraft" t-on-change="toggleDraft"/> Include drafts</label>
+                    <label class="o_fr_check"><input type="checkbox" t-model="state.hideZero"/> Hide zero</label>
+                    <button class="btn o_fr_btn" t-on-click="expandAll" title="Expand all"><i class="fa fa-plus-square-o"/></button>
+                    <button class="btn o_fr_btn" t-on-click="collapseAll" title="Collapse all"><i class="fa fa-minus-square-o"/></button>
+                    <button class="btn o_fr_btn" t-on-click="exportCsv"><i class="fa fa-file-excel-o"/> Export</button>
+                    <button class="btn o_fr_btn o_fr_primary" t-on-click="printReport"><i class="fa fa-print"/> Print</button>
+                </div>
+            </div>
+
+            <div class="o_fr_scroll">
+                <div class="o_flag_report" t-ref="report">
+                    <div class="o_fr_head" t-if="data">
+                        <div>
+                            <h1 t-esc="data.title"/>
+                            <div class="o_fr_meta">
+                                <t t-esc="data.company"/> ·
+                                <t t-if="kind === 'bs'">As of <t t-esc="data.date_to"/></t>
+                                <t t-else=""><t t-esc="data.date_from"/> → <t t-esc="data.date_to"/></t>
+                                <t t-if="state.includeDraft"> · including drafts</t>
+                            </div>
+                        </div>
+                        <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin o_fr_spin"/>
+                    </div>
+
+                    <table class="o_fr_table" t-if="data">
+                        <thead>
+                            <tr>
+                                <th class="o_fr_name">Account</th>
+                                <t t-foreach="data.columns" t-as="c" t-key="c.key">
+                                    <th class="o_fr_num" t-esc="c.label"/>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="r" t-key="r.key">
+                                <tr t-if="r.kind === 'group'" t-attf-class="o_fr_group o_fr_lvl{{r.level}}" t-on-click="() => this.toggleRow(r)">
+                                    <td class="o_fr_name" t-attf-style="padding-left: {{10 + r.level * 20}}px">
+                                        <i t-attf-class="fa {{r.open ? 'fa-caret-down' : 'fa-caret-right'}} o_fr_caret"/>
+                                        <span class="o_fr_code" t-if="r.group.code" t-esc="r.group.code"/>
+                                        <t t-esc="r.group.name"/>
+                                    </td>
+                                    <t t-foreach="data.columns" t-as="c" t-key="c.key">
+                                        <td class="o_fr_num" t-esc="money(r.values[c.key])"/>
+                                    </t>
+                                </tr>
+                                <tr t-elif="r.kind === 'account'" t-attf-class="o_fr_account {{kind === 'gl' ? 'o_fr_expandable' : ''}}" t-on-click="() => this.toggleRow(r)">
+                                    <td class="o_fr_name" t-attf-style="padding-left: {{24 + r.level * 20}}px">
+                                        <i t-if="kind === 'gl'" t-attf-class="fa {{r.open ? 'fa-caret-down' : 'fa-caret-right'}} o_fr_caret"/>
+                                        <span class="o_fr_code" t-if="r.account.code" t-esc="r.account.code"/>
+                                        <t t-esc="r.account.name"/>
+                                    </td>
+                                    <t t-foreach="data.columns" t-as="c" t-key="c.key">
+                                        <td t-attf-class="o_fr_num {{r.values[c.key] &lt; 0 ? 'o_fr_neg' : ''}}" t-esc="money(r.values[c.key])"/>
+                                    </t>
+                                </tr>
+                                <tr t-elif="r.kind === 'line'" class="o_fr_line" t-on-click="() => this.toggleRow(r)">
+                                    <td class="o_fr_name" t-attf-style="padding-left: {{24 + r.level * 20}}px">
+                                        <span class="o_fr_date" t-esc="r.line.date"/>
+                                        <span class="o_fr_move" t-esc="r.line.move"/>
+                                        <span class="o_fr_partner" t-if="r.line.partner" t-esc="r.line.partner"/>
+                                        <span class="o_fr_label" t-esc="r.line.label"/>
+                                    </td>
+                                    <td class="o_fr_num"/>
+                                    <td class="o_fr_num" t-esc="money(r.line.debit)"/>
+                                    <td class="o_fr_num" t-esc="money(r.line.credit)"/>
+                                    <td class="o_fr_num o_fr_running" t-esc="fmt(r.running)"/>
+                                </tr>
+                                <tr t-else="" class="o_fr_note">
+                                    <td t-att-colspan="data.columns.length + 1" t-attf-style="padding-left: {{24 + r.level * 20}}px" t-esc="r.text"/>
+                                </tr>
+                            </t>
+                            <tr t-if="grandTotal" class="o_fr_total">
+                                <td class="o_fr_name">Total</td>
+                                <t t-foreach="data.columns" t-as="c" t-key="c.key">
+                                    <td class="o_fr_num" t-esc="fmt(grandTotal[c.key] || 0)"/>
+                                </t>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div t-if="data and !rows.length" class="o_fr_empty">
+                        <i class="fa fa-file-text-o"/>
+                        <div>No posted entries for this period yet.</div>
+                    </div>
+
+                    <div class="o_fr_summary" t-if="summary.length">
+                        <t t-foreach="summary" t-as="s" t-key="s_index">
+                            <div t-attf-class="o_fr_sum {{s.strong ? 'o_fr_strong' : ''}} {{s.warn ? 'o_fr_warn' : ''}} {{s.profit ? (s.value &gt;= 0 ? 'o_fr_profit' : 'o_fr_loss') : ''}}">
+                                <span t-esc="s.label"/>
+                                <span class="o_fr_num" t-esc="fmt(s.value)"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
