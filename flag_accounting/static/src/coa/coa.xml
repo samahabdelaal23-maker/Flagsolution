@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="flag_accounting.ChartOfAccounts">
+        <div class="o_action o_flag_coa">
+            <div class="o_fc_head">
+                <div class="o_fc_title">
+                    <h1>Chart of Accounts</h1>
+                    <span class="o_fc_sub"><t t-esc="data.company"/> · <t t-esc="data.accounts.length"/> accounts</span>
+                </div>
+                <div class="o_fc_tools">
+                    <div class="o_fc_search">
+                        <i class="fa fa-search"/>
+                        <input type="text" placeholder="Search code or name…" t-model="state.search"/>
+                    </div>
+                    <label class="o_fc_check"><input type="checkbox" t-model="state.showDeprecated"/> Deprecated</label>
+                    <button class="btn o_fc_btn" t-on-click="expandAll"><i class="fa fa-plus-square-o"/> Expand all</button>
+                    <button class="btn o_fc_btn" t-on-click="collapseAll"><i class="fa fa-minus-square-o"/> Collapse all</button>
+                    <button class="btn o_fc_btn" t-on-click="openClassic"><i class="fa fa-list"/> Classic list</button>
+                </div>
+            </div>
+
+            <div class="o_fc_table_wrap">
+                <table class="o_fc_table">
+                    <thead>
+                        <tr>
+                            <th class="o_fc_col_code">Code</th>
+                            <th>Name</th>
+                            <th class="o_fc_col_type">Type</th>
+                            <th class="o_fc_col_bal">Balance</th>
+                            <th class="o_fc_col_act"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="rows" t-as="row" t-key="row.key">
+                            <tr t-if="row.kind === 'group'"
+                                t-attf-class="o_fc_group o_fc_lvl{{row.level}}"
+                                t-on-click="() => this.toggle(row)">
+                                <td class="o_fc_col_code" t-attf-style="padding-left: {{12 + row.level * 22}}px">
+                                    <i t-attf-class="fa {{row.open ? 'fa-caret-down' : 'fa-caret-right'}} o_fc_caret"/>
+                                    <span class="o_fc_code" t-esc="row.group.code"/>
+                                </td>
+                                <td>
+                                    <span class="o_fc_gname" t-esc="row.group.name"/>
+                                    <span class="o_fc_count" t-esc="row.count"/>
+                                </td>
+                                <td class="o_fc_col_type"/>
+                                <td t-attf-class="o_fc_col_bal {{row.total === 0 ? 'o_fc_zero' : ''}}" t-esc="money(row.total)"/>
+                                <td class="o_fc_col_act">
+                                    <t t-if="data.can_edit and row.group.id">
+                                        <button t-if="row.canAddAccount" class="o_fc_act o_fc_act_main" title="New account in this group"
+                                                t-on-click.stop="() => this.addAccount(row)"><i class="fa fa-plus"/> Account</button>
+                                        <button t-if="row.canAddGroup" class="o_fc_act" title="New sub-group"
+                                                t-on-click.stop="() => this.addGroup(row)"><i class="fa fa-plus"/> Group</button>
+                                        <button class="o_fc_act o_fc_icon" title="Edit group"
+                                                t-on-click.stop="() => this.editGroup(row)"><i class="fa fa-pencil"/></button>
+                                    </t>
+                                </td>
+                            </tr>
+                            <tr t-else="" t-attf-class="o_fc_account {{row.account.deprecated ? 'o_fc_dep' : ''}}"
+                                t-on-click="() => this.openAccount(row.account)">
+                                <td class="o_fc_col_code" t-attf-style="padding-left: {{30 + row.level * 22}}px">
+                                    <span class="o_fc_code" t-esc="row.account.code"/>
+                                </td>
+                                <td>
+                                    <t t-esc="row.account.name"/>
+                                    <i t-if="row.account.reconcile" class="fa fa-link o_fc_rec" title="Allows reconciliation"/>
+                                    <span t-if="row.account.deprecated" class="o_fc_badge">Deprecated</span>
+                                </td>
+                                <td class="o_fc_col_type" t-esc="row.account.type_label"/>
+                                <td t-attf-class="o_fc_col_bal {{row.account.balance === 0 ? 'o_fc_zero' : ''}}" t-esc="money(row.account.balance)"/>
+                                <td class="o_fc_col_act"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <div t-if="!rows.length" class="o_fc_empty">No account matches your search.</div>
+            </div>
+        </div>
+    </t>
+</templates>
