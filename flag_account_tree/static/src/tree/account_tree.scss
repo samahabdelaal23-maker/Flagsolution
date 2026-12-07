@@ -10,7 +10,7 @@ $ft-ink: #26302B;
     height: 100%;
     background: $ft-cream;
     color: $ft-ink;
-    overflow: hidden;
+    overflow-y: auto;   // header, cards and tree scroll together
 
     // ------------------------------------------------------------ header
     .o_ft_head {
@@ -19,7 +19,7 @@ $ft-ink: #26302B;
         align-items: center;
         justify-content: space-between;
         gap: 14px;
-        padding: 18px 24px 10px;
+        padding: 14px 24px 8px;
     }
     .o_ft_title {
         display: flex;
@@ -71,9 +71,9 @@ $ft-ink: #26302B;
     // ----------------------------------------------------------- summary
     .o_ft_summary {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-        gap: 12px;
-        padding: 6px 24px 14px;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px;
+        padding: 4px 24px 12px;
     }
     .o_ft_card {
         display: flex; align-items: center; gap: 12px;
@@ -82,7 +82,7 @@ $ft-ink: #26302B;
         border: 1px solid rgba(0, 0, 0, 0.05);
         border-left: 4px solid var(--c);
         border-radius: 14px;
-        padding: 12px 14px;
+        padding: 8px 12px;
         box-shadow: 0 2px 8px rgba(30, 40, 35, 0.05);
         transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
         &:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(30, 40, 35, 0.1); }
@@ -91,20 +91,20 @@ $ft-ink: #26302B;
     }
     .o_ft_card_icon {
         flex: 0 0 auto;
-        width: 38px; height: 38px; border-radius: 12px;
+        width: 32px; height: 32px; border-radius: 10px;
         display: flex; align-items: center; justify-content: center;
-        color: #fff; background: var(--c); font-size: 16px;
+        color: #fff; background: var(--c); font-size: 14px;
     }
     .o_ft_card_body { display: flex; flex-direction: column; min-width: 0; }
     .o_ft_card_label { font-size: 12px; font-weight: 600; color: lighten($ft-ink, 30%); text-transform: uppercase; letter-spacing: 0.04em; }
-    .o_ft_card_total { font-size: 16px; font-weight: 700; color: $ft-ink; white-space: nowrap; }
+    .o_ft_card_total { font-size: 14px; font-weight: 700; color: $ft-ink; white-space: nowrap; }
     .o_ft_card_count { font-size: 11.5px; color: lighten($ft-ink, 45%); }
 
     // -------------------------------------------------------------- tree
     .o_ft_scroll {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: auto;
+        flex: 0 0 auto;
+        overflow-x: auto;
+        overflow-y: hidden;
         border-top: 1px solid rgba($ft-green, 0.12);
         background-color: $ft-cream;
         background-image: radial-gradient(rgba($ft-green, 0.13) 1px, transparent 1px);
