@@ -13,6 +13,7 @@ $fj-ink: #26302B;
     grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 520px)"}, 1fr));
     gap: 16px;
     align-content: start;
+    overflow-x: hidden;
 
     .o_kanban_record {
         border: 0 !important;
@@ -21,6 +22,10 @@ $fj-ink: #26302B;
         box-shadow: 0 4px 16px rgba(30, 40, 35, .07);
         padding: 18px 20px 14px !important;
         margin: 0 !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: none !important;
         transition: transform .15s, box-shadow .15s;
         overflow: hidden;
         position: relative;
