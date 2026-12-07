@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="action_flag_overview" model="ir.actions.client">
+        <field name="name">Finance Overview</field>
+        <field name="tag">flag_accounting_overview</field>
+        <field name="path">finance</field>
+    </record>
+
     <record id="action_flag_coa" model="ir.actions.client">
         <field name="name">Chart of Accounts</field>
         <field name="tag">flag_chart_of_accounts</field>
