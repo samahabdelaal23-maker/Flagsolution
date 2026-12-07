@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_flag_account_tree" model="ir.actions.client">
+        <field name="name">Chart of Accounts</field>
+        <field name="tag">flag_account_tree</field>
+        <field name="path">account-tree</field>
+    </record>
+
+    <!-- Accounting > Configuration > Chart of Accounts now opens the tree -->
+    <record id="account.menu_action_account_form" model="ir.ui.menu">
+        <field name="action" ref="action_flag_account_tree"/>
+    </record>
+</odoo>
