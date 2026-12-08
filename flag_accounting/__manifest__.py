@@ -1,7 +1,7 @@
 {
     'name': 'Flag Accounting',
     'summary': 'Grouped chart of accounts with automatic codes, on-screen financial reports and a new accounting dashboard',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Accounting/Accounting',
     'author': 'The Flag Solutions',
     'license': 'LGPL-3',
@@ -9,6 +9,7 @@
     'data': [
         'views/flag_accounting_views.xml',
         'views/dashboard_views.xml',
+        'views/report_pdf.xml',
     ],
     'assets': {
         'web.assets_backend': [
