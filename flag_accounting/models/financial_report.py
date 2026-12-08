@@ -196,8 +196,9 @@ class FlagFinancialReport(models.AbstractModel):
             if len(periods) > 1:
                 columns.append({'label': '%', 'sub': _('Variation')})
         elif kind == 'tb':
-            columns = [{'label': _('Initial Balance'), 'sub': ''}, {'label': _('Debit'), 'sub': ''},
-                       {'label': _('Credit'), 'sub': ''}, {'label': _('End Balance'), 'sub': ''}]
+            columns = [{'label': _('Initial Debit'), 'sub': ''}, {'label': _('Initial Credit'), 'sub': ''},
+                       {'label': _('Debit'), 'sub': ''}, {'label': _('Credit'), 'sub': ''},
+                       {'label': _('End Debit'), 'sub': ''}, {'label': _('End Credit'), 'sub': ''}]
         elif kind == 'partner_ledger':
             columns = [{'label': _('Date'), 'sub': '', 'text': True}, {'label': _('JRNL'), 'sub': '', 'text': True},
                        {'label': _('Account'), 'sub': '', 'text': True}, {'label': _('Ref'), 'sub': '', 'text': True},
@@ -345,18 +346,23 @@ class FlagFinancialReport(models.AbstractModel):
             lambda a: a.code or '')
         rows = []
         for acc in accounts:
-            op = (pl_opening if acc.internal_group in ('income', 'expense') else opening).get(acc.id, (0, 0, 0))[2]
+            op_d, op_c, op = (pl_opening if acc.internal_group in ('income', 'expense') else opening).get(
+                acc.id, (0, 0, 0))
             debit, credit, bal = period.get(acc.id, (0, 0, 0))
             if opts.get('hide_zero') and not (round(op, 2) or round(debit, 2) or round(credit, 2)):
                 continue
-            rows.append((acc, op, debit, credit, op + bal))
+            rows.append((acc, op, debit, credit, op + bal, op_d, op_c))
         return rows
+
+    def _dc(self, v):
+        """A net balance as (debit, credit) columns."""
+        return (v, 0.0) if v >= 0 else (0.0, -v)
 
     def _lines_tb(self, opts):
         lines = []
-        totals = [0.0] * 4
-        for acc, op, debit, credit, end in self._account_rows(opts):
-            vals = [op, debit, credit, end]
+        totals = [0.0] * 6
+        for acc, op, debit, credit, end, _od, _oc in self._account_rows(opts):
+            vals = list(self._dc(op)) + [debit, credit] + list(self._dc(end))
             totals = [a + b for a, b in zip(totals, vals)]
             lines.append({'id': 'acc_%s' % acc.id, 'account_id': acc.id, 'name': '%s %s' % (acc.code or '', acc.name),
                           'kind': 'account', 'level': 0, 'parent_id': False, 'unfoldable': False,
@@ -368,7 +374,9 @@ class FlagFinancialReport(models.AbstractModel):
     def _lines_gl(self, opts):
         lines = []
         tot_d = tot_c = tot_b = 0.0
-        for acc, op, debit, credit, end in self._account_rows(opts):
+        for acc, op, debit, credit, end, op_d, op_c in self._account_rows(opts):
+            debit += op_d
+            credit += op_c
             tot_d += debit
             tot_c += credit
             tot_b += end
@@ -397,7 +405,7 @@ class FlagFinancialReport(models.AbstractModel):
         dom_open = base + [('account_id', '=', account_id), ('date', '<', opts['date_from'])]
         if account.internal_group in ('income', 'expense'):
             dom_open.append(('date', '>=', fy_start))
-        opening = sum(self._sums(dom_open).get(account_id, (0, 0, 0))[2:3])
+        op_d, op_c, opening = self._sums(dom_open).get(account_id, (0, 0, 0))
         items = self.env['account.move.line'].search(
             base + [('account_id', '=', account_id), ('date', '>=', opts['date_from']),
                     ('date', '<=', opts['date_to'])],
@@ -406,7 +414,8 @@ class FlagFinancialReport(models.AbstractModel):
         rows = [{
             'id': 'init_%s' % account_id, 'name': _('Initial Balance'), 'kind': 'initial', 'level': 1,
             'parent_id': 'acc_%s' % account_id, 'unfoldable': False,
-            'values': [{'text': ''}, {'text': ''}, {'text': ''}, {'text': ''}, {'text': ''},
+            'values': [{'text': ''}, {'text': ''}, {'text': ''},
+                       {'raw': op_d, 'text': self._num(op_d)}, {'raw': op_c, 'text': self._num(op_c)},
                        {'raw': opening, 'text': self._num(opening)}],
         }]
         for l in items[:GL_LINE_LIMIT]:
@@ -479,9 +488,11 @@ class FlagFinancialReport(models.AbstractModel):
         lines = []
         tot_d = tot_c = tot_b = 0.0
         for pid, partner in sorted(partners.items(), key=lambda x: (x[1].display_name or '~').lower()):
-            op = opening.get(pid, (0, 0, 0))[2]
+            op_d, op_c, op = opening.get(pid, (0, 0, 0))[:3]
             debit, credit, bal = period.get(pid, (0, 0, 0))[:3]
             end = op + bal
+            debit += op_d
+            credit += op_c
             if opts.get('hide_zero') and not (round(op, 2) or round(debit, 2) or round(credit, 2)):
                 continue
             tot_d += debit
@@ -507,7 +518,10 @@ class FlagFinancialReport(models.AbstractModel):
         self._check_rights()
         opts = self._normalize('partner_ledger', options)
         dom = self._partner_domain(opts) + [('partner_id', '=', partner_id or False)]
-        opening = sum(v[2] for v in self._by_partner(dom + [('date', '<', opts['date_from'])]).values())
+        op_rows = self._by_partner(dom + [('date', '<', opts['date_from'])]).values()
+        op_d = sum(v[0] for v in op_rows)
+        op_c = sum(v[1] for v in op_rows)
+        opening = sum(v[2] for v in op_rows)
         items = self.env['account.move.line'].search(
             dom + [('date', '>=', opts['date_from']), ('date', '<=', opts['date_to'])],
             order='date, move_name, id', limit=GL_LINE_LIMIT + 1)
@@ -516,7 +530,9 @@ class FlagFinancialReport(models.AbstractModel):
         rows = [{
             'id': 'pinit_%s' % (partner_id or 0), 'name': _('Initial Balance'), 'kind': 'initial', 'level': 1,
             'parent_id': parent, 'unfoldable': False,
-            'values': [{'text': ''}] * 7 + [{'raw': opening, 'text': self._num(opening)}],
+            'values': [{'text': ''}] * 5 + [{'raw': op_d, 'text': self._num(op_d)},
+                                            {'raw': op_c, 'text': self._num(op_c)},
+                                            {'raw': opening, 'text': self._num(opening)}],
         }]
         for l in items[:GL_LINE_LIMIT]:
             running += l.balance
