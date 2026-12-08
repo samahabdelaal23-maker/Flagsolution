@@ -1,0 +1,138 @@
+// The Flag Solutions: CRM look
+$fc-ink: #1F2925;
+$fc-green: #4E6359;
+$fc-gold: #C2A35A;
+$fc-cream: #F3F2EC;
+$fc-line: #E6E3D8;
+$fc-stage: #4E6359, #3E6A8A, #C2A35A, #7A5C8E, #B5523B, #2F7D74;
+
+// ---------------------------------------------------------------- board
+.o_kanban_renderer.o_flag_crm_board {
+    background-color: $fc-cream !important;
+    background-image: radial-gradient(rgba($fc-green, .09) 1px, transparent 1px);
+    background-size: 20px 20px;
+    padding: 14px 10px !important;
+    gap: 12px;
+
+    .o_kanban_group {
+        background: rgba(255, 255, 255, .55) !important;
+        border: 1px solid $fc-line !important;
+        border-radius: 18px !important;
+        padding: 0 10px 10px !important;
+        margin: 0 !important;
+        min-width: 290px;
+        &.o_column_folded { min-width: 46px; }
+    }
+    @for $i from 1 through 6 {
+        .o_kanban_group:nth-child(6n + #{$i}) {
+            --fc-stage: #{nth($fc-stage, $i)};
+        }
+    }
+    .o_kanban_header {
+        padding: 12px 4px 8px !important;
+        background: transparent !important;
+        .o_kanban_header_title { align-items: center; }
+        .o_column_title {
+            font-size: 13px !important; font-weight: 700 !important; letter-spacing: .05em; text-transform: uppercase;
+            color: $fc-ink;
+            &::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+                background: var(--fc-stage, #{$fc-green}); margin-right: 8px; vertical-align: 0; }
+        }
+        .o_kanban_quick_add { color: var(--fc-stage, #{$fc-green}) !important;
+            border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+            background: #fff; border: 1px solid $fc-line;
+            &:hover { background: var(--fc-stage, #{$fc-green}); color: #fff !important; } }
+    }
+    .o_kanban_counter {
+        flex-direction: column-reverse; align-items: stretch !important; gap: 6px; margin: 4px 0 6px !important;
+        .o_kanban_counter_side, .o_animated_number { text-align: left !important; font-size: 20px !important;
+            font-weight: 700 !important; color: $fc-ink !important; }
+        .progress { height: 6px !important; border-radius: 6px; background: #E9E6DB !important; overflow: hidden; }
+    }
+
+    .o_kanban_record {
+        border: 1px solid $fc-line !important;
+        border-radius: 14px !important;
+        margin: 0 0 10px !important;
+        padding: 0 !important;
+        box-shadow: 0 1px 2px rgba(31, 41, 37, .05);
+        transition: transform .12s, box-shadow .12s;
+        overflow: hidden;
+        &::after { display: none !important; }
+        &:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(31, 41, 37, .10); }
+        .oe_kanban_card, > div:first-child { border-left: 4px solid var(--fc-stage, #{$fc-green}) !important; }
+        .o_kanban_record_details, .oe_kanban_card { padding: 12px 14px !important; }
+        .fs-5 { font-size: 15px !important; color: $fc-ink; }
+        .o_fc_amount { display: inline-flex; margin: 6px 0 4px;
+            .o_field_monetary span, > * { background: #F6EEDA; color: #7A5A12; font-weight: 600; border-radius: 20px;
+                padding: 1px 10px; font-size: 13px; } }
+        .o_fc_partner { color: #6E7873; font-size: 13px;
+            &::before { content: "\f007"; font-family: FontAwesome; margin-right: 6px; color: #A4ABA7; } }
+        footer { border-top: 1px dashed $fc-line; margin-top: 8px; padding-top: 8px !important; }
+        .o_priority_star.fa-star { color: $fc-gold !important; }
+    }
+    .o_kanban_quick_create {
+        border: 2px dashed $fc-gold !important; border-radius: 14px !important; background: #FFFDF7 !important;
+        box-shadow: 0 10px 24px rgba(194, 163, 90, .18) !important; padding: 14px !important;
+        &::before { content: "New opportunity"; display: block; font-weight: 700; font-size: 12px; letter-spacing: .06em;
+            text-transform: uppercase; color: #8A6A1E; margin-bottom: 8px; }
+        .o_form_label { font-size: 12px; color: #6E7873; text-transform: uppercase; letter-spacing: .04em; }
+        .o_kanban_add { background: $fc-ink !important; border-color: $fc-ink !important; border-radius: 10px; }
+        .o_kanban_edit, .o_kanban_cancel { border-radius: 10px; }
+    }
+    .o_column_folded { background: rgba(255, 255, 255, .4) !important; }
+}
+
+// Lead mining is an outside paid service: not offered here
+.o_button_generate_leads { display: none !important; }
+
+// ---------------------------------------------------------- opportunity
+.o_form_view.o_flag_crm_form, .o_flag_crm_form {
+    .o_form_statusbar {
+        background: #fff;
+        .o_statusbar_status {
+            .o_arrow_button {
+                border-radius: 20px !important; margin: 0 3px !important; border: 1px solid $fc-line !important;
+                background: #F7F6F1 !important; color: #5D6661 !important; padding: 4px 14px !important; font-weight: 500;
+                &::before, &::after { display: none !important; }
+                &.o_arrow_button_current { background: $fc-ink !important; color: #fff !important; border-color: $fc-ink !important; }
+                &:hover:not(.o_arrow_button_current) { border-color: $fc-gold !important; }
+            }
+        }
+        .o_statusbar_buttons .btn-primary, .o_statusbar_buttons .oe_highlight {
+            background: $fc-green !important; border-color: $fc-green !important; border-radius: 10px; }
+    }
+    .o_form_sheet_bg { background: $fc-cream; }
+    .o_form_sheet { border-radius: 18px !important; border: 1px solid $fc-line !important; box-shadow: 0 6px 24px rgba(31, 41, 37, .06) !important; }
+    .o_fc_hero {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;
+        margin: 0 0 18px; padding: 14px; border-radius: 14px;
+        background: linear-gradient(120deg, $fc-ink, #34443C); color: #fff;
+        .o_fc_hero_item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .o_fc_hero_label { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #B9C2BD; }
+        .o_fc_hero_value, .o_fc_hero_value * { font-size: 18px; font-weight: 700; color: $fc-gold !important; }
+        .o_field_widget { color: #fff; }
+        .o_progressbar { .o_progress { background: rgba(255, 255, 255, .18) !important; height: 8px; border-radius: 8px; }
+            .bg-primary { background: $fc-gold !important; } .o_progressbar_value { color: #fff; font-weight: 600; } }
+        .o_avatar + span, .o_m2o_avatar span { color: #fff; }
+        a { color: #fff; }
+    }
+    .oe_title h1 { color: $fc-ink; }
+    .o_notebook .nav-tabs {
+        border-bottom: 0; gap: 6px; margin-bottom: 12px;
+        .nav-link { border: 1px solid $fc-line !important; border-radius: 20px !important; padding: 5px 16px; color: #5D6661;
+            background: #F7F6F1;
+            &.active { background: $fc-ink !important; color: #fff !important; border-color: $fc-ink !important; } }
+    }
+    .oe_stat_button { border-radius: 12px; }
+}
+
+// ---------------------------------------------------------------- lists
+.o_list_renderer.o_flag_crm_list, .o_flag_crm_list {
+    .o_list_table {
+        thead th { background: #F7F6F1 !important; color: #5D6661; font-weight: 600; text-transform: uppercase;
+            font-size: 12px; letter-spacing: .04em; border-bottom: 2px solid $fc-gold !important; }
+        tbody tr.o_data_row:hover td { background: #FAF9F5 !important; }
+        .badge { border-radius: 20px; }
+    }
+}
