@@ -11,8 +11,18 @@ TITLES = {
     'pl': 'Profit and Loss',
     'tb': 'Trial Balance',
     'gl': 'General Ledger',
+    'partner_ledger': 'Partner Ledger',
+    'aged': 'Aged Partner Balance',
+    'aged_rec': 'Aged Receivable',
+    'aged_pay': 'Aged Payable',
 }
 GL_LINE_LIMIT = 2000
+PARTNER_TYPES = {
+    'customer': ['asset_receivable'],
+    'vendor': ['liability_payable'],
+    'all': ['asset_receivable', 'liability_payable'],
+}
+AGED_BUCKETS = ['At Date', '1-30', '31-60', '61-90', '91-120', 'Older']
 
 # Standard layout of the balance sheet. Each entry:
 # (id, label, kind, content) - kind is 'header', 'section', 'leaf', 'total' or 'grand'.
@@ -88,6 +98,8 @@ class FlagFinancialReport(models.AbstractModel):
             'journal_ids': [],     # empty = all journals
             'include_draft': False,
             'hide_zero': True,
+            'partner_ids': [],     # empty = all partners
+            'partner_type': {'aged_rec': 'customer', 'aged_pay': 'vendor'}.get(kind, 'all'),
         }
 
     @api.model
@@ -118,6 +130,8 @@ class FlagFinancialReport(models.AbstractModel):
         dom = [('company_id', 'in', companies.ids or company.ids), ('parent_state', 'in', states)]
         if opts.get('journal_ids'):
             dom.append(('journal_id', 'in', opts['journal_ids']))
+        if opts.get('partner_ids'):
+            dom.append(('partner_id', 'in', opts['partner_ids']))
         return dom
 
     @api.model
@@ -171,8 +185,12 @@ class FlagFinancialReport(models.AbstractModel):
             lines = self._lines_structured(opts, periods, PL_LAYOUT)
         elif kind == 'tb':
             lines = self._lines_tb(opts)
-        else:
+        elif kind == 'gl':
             lines = self._lines_gl(opts)
+        elif kind == 'partner_ledger':
+            lines = self._lines_partner_ledger(opts)
+        else:
+            lines = self._lines_aged(opts)
         if kind in ('bs', 'pl'):
             columns = [{'label': self._period_label(kind, f, t), 'sub': _('Balance')} for f, t in periods]
             if len(periods) > 1:
@@ -180,13 +198,26 @@ class FlagFinancialReport(models.AbstractModel):
         elif kind == 'tb':
             columns = [{'label': _('Initial Balance'), 'sub': ''}, {'label': _('Debit'), 'sub': ''},
                        {'label': _('Credit'), 'sub': ''}, {'label': _('End Balance'), 'sub': ''}]
+        elif kind == 'partner_ledger':
+            columns = [{'label': _('Date'), 'sub': '', 'text': True}, {'label': _('JRNL'), 'sub': '', 'text': True},
+                       {'label': _('Account'), 'sub': '', 'text': True}, {'label': _('Ref'), 'sub': '', 'text': True},
+                       {'label': _('Due Date'), 'sub': '', 'text': True}, {'label': _('Debit'), 'sub': ''},
+                       {'label': _('Credit'), 'sub': ''}, {'label': _('Balance'), 'sub': ''}]
+        elif kind in ('aged', 'aged_rec', 'aged_pay'):
+            columns = [{'label': _('Invoice Date'), 'sub': '', 'text': True}, {'label': _('Due Date'), 'sub': '', 'text': True}] + \
+                [{'label': _(b), 'sub': ''} for b in AGED_BUCKETS] + [{'label': _('Total'), 'sub': ''}]  # noqa
         else:
             columns = [{'label': _('Date'), 'sub': '', 'text': True}, {'label': _('Communication'), 'sub': '', 'text': True},
                        {'label': _('Partner'), 'sub': '', 'text': True}, {'label': _('Debit'), 'sub': ''},
                        {'label': _('Credit'), 'sub': ''}, {'label': _('Balance'), 'sub': ''}]
         draft_count = self.env['account.move'].search_count([
             ('company_id', '=', self.env.company.id), ('state', '=', 'draft'),
-            ('date', '<=', opts['date_to'])] + ([] if kind == 'bs' else [('date', '>=', opts['date_from'])]))
+            ('date', '<=', opts['date_to'])] + ([] if kind in ('bs', 'aged', 'aged_rec', 'aged_pay')
+                                               else [('date', '>=', opts['date_from'])]))
+        if kind in ('aged', 'aged_rec', 'aged_pay'):
+            period_label = _('As of %s', format_date(self.env, opts['date_to']))
+        else:
+            period_label = self._period_label(kind, opts['date_from'], opts['date_to'])
         return {
             'kind': kind,
             'title': _(TITLES[kind]),  # noqa
@@ -196,7 +227,7 @@ class FlagFinancialReport(models.AbstractModel):
             'columns': columns,
             'lines': lines,
             'unposted': draft_count,
-            'period_label': self._period_label(kind, opts['date_from'], opts['date_to']),
+            'period_label': period_label,
         }
 
     def _money(self, v):
@@ -344,6 +375,7 @@ class FlagFinancialReport(models.AbstractModel):
             lines.append({
                 'id': 'acc_%s' % acc.id, 'account_id': acc.id, 'name': '%s %s' % (acc.code or '', acc.name),
                 'kind': 'account', 'level': 0, 'parent_id': False, 'unfoldable': True, 'opening': op,
+                'lazy': 'gl', 'lazy_id': acc.id,
                 'values': [{'text': ''}, {'text': ''}, {'text': ''},
                            {'raw': debit, 'text': self._num(debit)}, {'raw': credit, 'text': self._num(credit)},
                            {'raw': end, 'text': self._num(end)}],
@@ -395,14 +427,163 @@ class FlagFinancialReport(models.AbstractModel):
     def flag_full_lines(self, kind, options=None):
         """Everything unfolded, for PDF and Excel."""
         data = self.flag_report(kind, options)
-        if kind == 'gl':
+        if kind in ('gl', 'partner_ledger'):
             full = []
             for line in data['lines']:
                 full.append(line)
-                if line.get('kind') == 'account' and line.get('account_id'):
-                    full.extend(self.flag_gl_lines(line['account_id'], data['options'])['lines'])
+                if line.get('lazy') == 'gl':
+                    full.extend(self.flag_gl_lines(line['lazy_id'], data['options'])['lines'])
+                elif line.get('lazy') == 'partner':
+                    full.extend(self.flag_partner_lines(line['lazy_id'], data['options'])['lines'])
             data['lines'] = full
         return data
+
+    # --------------------------------------------------------- partner reports
+    @api.model
+    def flag_partner_search(self, term='', partner_type='all', limit=40):
+        Partner = self.env['res.partner']
+        dom = [('parent_id', '=', False)]
+        if partner_type == 'customer':
+            dom.append(('customer_rank', '>', 0))
+        elif partner_type == 'vendor':
+            dom.append(('supplier_rank', '>', 0))
+        else:
+            dom += ['|', ('customer_rank', '>', 0), ('supplier_rank', '>', 0)]
+        if term:
+            dom.append(('name', 'ilike', term))
+        partners = Partner.search(dom, order='name', limit=limit)
+        if not partners and not term:
+            partners = Partner.search([('parent_id', '=', False), ('is_company', '=', True)], order='name', limit=limit)
+        return [{'id': p.id, 'name': p.display_name} for p in partners]
+
+    @api.model
+    def flag_partner_names(self, ids):
+        return [{'id': p.id, 'name': p.display_name} for p in self.env['res.partner'].browse(ids).exists()]
+
+    def _partner_domain(self, opts):
+        types = PARTNER_TYPES.get(opts.get('partner_type') or 'all', PARTNER_TYPES['all'])
+        return self._base_domain(opts) + [('account_id.account_type', 'in', types)]
+
+    def _by_partner(self, domain):
+        rows = self.env['account.move.line']._read_group(
+            domain, ['partner_id'], ['debit:sum', 'credit:sum', 'balance:sum'])
+        return {(p.id or 0): (d, c, b, p) for p, d, c, b in rows}
+
+    def _lines_partner_ledger(self, opts):
+        dom = self._partner_domain(opts)
+        opening = self._by_partner(dom + [('date', '<', opts['date_from'])])
+        period = self._by_partner(dom + [('date', '>=', opts['date_from']), ('date', '<=', opts['date_to'])])
+        partners = {}
+        for pid, vals in list(opening.items()) + list(period.items()):
+            partners[pid] = vals[3]
+        lines = []
+        tot_d = tot_c = tot_b = 0.0
+        for pid, partner in sorted(partners.items(), key=lambda x: (x[1].display_name or '~').lower()):
+            op = opening.get(pid, (0, 0, 0))[2]
+            debit, credit, bal = period.get(pid, (0, 0, 0))[:3]
+            end = op + bal
+            if opts.get('hide_zero') and not (round(op, 2) or round(debit, 2) or round(credit, 2)):
+                continue
+            tot_d += debit
+            tot_c += credit
+            tot_b += end
+            blank = [{'text': ''}] * 5
+            lines.append({
+                'id': 'partner_%s' % pid, 'name': partner.display_name if pid else _('Unknown Partner'),
+                'kind': 'account', 'level': 0, 'parent_id': False, 'unfoldable': True,
+                'lazy': 'partner', 'lazy_id': pid,
+                'values': blank + [{'raw': debit, 'text': self._num(debit)}, {'raw': credit, 'text': self._num(credit)},
+                                   {'raw': end, 'text': self._num(end)}],
+            })
+        lines.append({'id': 'total', 'name': _('Total'), 'kind': 'grand', 'level': 0, 'parent_id': False,
+                      'unfoldable': False,
+                      'values': [{'text': ''}] * 5 + [{'raw': tot_d, 'text': self._num(tot_d)},
+                                                      {'raw': tot_c, 'text': self._num(tot_c)},
+                                                      {'raw': tot_b, 'text': self._num(tot_b)}]})
+        return lines
+
+    @api.model
+    def flag_partner_lines(self, partner_id, options=None):
+        self._check_rights()
+        opts = self._normalize('partner_ledger', options)
+        dom = self._partner_domain(opts) + [('partner_id', '=', partner_id or False)]
+        opening = sum(v[2] for v in self._by_partner(dom + [('date', '<', opts['date_from'])]).values())
+        items = self.env['account.move.line'].search(
+            dom + [('date', '>=', opts['date_from']), ('date', '<=', opts['date_to'])],
+            order='date, move_name, id', limit=GL_LINE_LIMIT + 1)
+        parent = 'partner_%s' % (partner_id or 0)
+        running = opening
+        rows = [{
+            'id': 'pinit_%s' % (partner_id or 0), 'name': _('Initial Balance'), 'kind': 'initial', 'level': 1,
+            'parent_id': parent, 'unfoldable': False,
+            'values': [{'text': ''}] * 7 + [{'raw': opening, 'text': self._num(opening)}],
+        }]
+        for l in items[:GL_LINE_LIMIT]:
+            running += l.balance
+            rows.append({
+                'id': 'paml_%s' % l.id, 'move_id': l.move_id.id, 'name': l.move_name or '', 'kind': 'move',
+                'level': 1, 'parent_id': parent, 'unfoldable': False,
+                'values': [{'text': format_date(self.env, l.date)}, {'text': l.journal_id.code or ''},
+                           {'text': l.account_id.code or ''}, {'text': l.ref or l.name or ''},
+                           {'text': format_date(self.env, l.date_maturity) if l.date_maturity else ''},
+                           {'raw': l.debit, 'text': self._num(l.debit) if l.debit else ''},
+                           {'raw': l.credit, 'text': self._num(l.credit) if l.credit else ''},
+                           {'raw': running, 'text': self._num(running)}],
+            })
+        return {'lines': rows, 'more': len(items) > GL_LINE_LIMIT}
+
+    def _lines_aged(self, opts):
+        kind = opts['kind']
+        ptype = {'aged_rec': 'customer', 'aged_pay': 'vendor'}.get(kind) or opts.get('partner_type') or 'all'
+        opts = dict(opts, partner_type=ptype)
+        sign = -1 if kind == 'aged_pay' else 1
+        d_to = opts['date_to']
+        dom = self._partner_domain(opts) + [('date', '<=', d_to), ('reconciled', '=', False),
+                                            ('amount_residual', '!=', 0)]
+        items = self.env['account.move.line'].search(dom, order='partner_id, date_maturity, id')
+        nb = len(AGED_BUCKETS)
+        partners = {}
+        for l in items:
+            due = l.date_maturity or l.date
+            days = (d_to - due).days
+            idx = 0 if days <= 0 else 1 if days <= 30 else 2 if days <= 60 else 3 if days <= 90 \
+                else 4 if days <= 120 else 5
+            amount = sign * l.amount_residual
+            pid = l.partner_id.id or 0
+            entry = partners.setdefault(pid, {'partner': l.partner_id, 'vals': [0.0] * nb, 'lines': []})
+            entry['vals'][idx] += amount
+            row = [0.0] * nb
+            row[idx] = amount
+            entry['lines'].append((l, row))
+        lines = []
+        totals = [0.0] * nb
+        for pid, entry in sorted(partners.items(), key=lambda x: (x[1]['partner'].display_name or '~').lower()):
+            vals = entry['vals']
+            totals = [a + b for a, b in zip(totals, vals)]
+            parent = 'apartner_%s' % pid
+            lines.append({
+                'id': parent, 'name': entry['partner'].display_name if pid else _('Unknown Partner'),
+                'kind': 'account', 'level': 0, 'parent_id': False, 'unfoldable': True,
+                'values': [{'text': ''}, {'text': ''}] + self._aged_vals(vals),
+            })
+            for l, row in entry['lines']:
+                lines.append({
+                    'id': 'aaml_%s' % l.id, 'move_id': l.move_id.id, 'kind': 'move', 'level': 1,
+                    'parent_id': parent, 'unfoldable': False,
+                    'name': ' - '.join(filter(None, [l.move_name, l.ref if l.ref != l.move_name else ''])),
+                    'values': [{'text': format_date(self.env, l.move_id.invoice_date or l.date)},
+                               {'text': format_date(self.env, l.date_maturity) if l.date_maturity else ''}]
+                    + self._aged_vals(row, blank_zero=True),
+                })
+        lines.append({'id': 'total', 'name': _('Total'), 'kind': 'grand', 'level': 0, 'parent_id': False,
+                      'unfoldable': False, 'values': [{'text': ''}, {'text': ''}] + self._aged_vals(totals)})
+        return lines
+
+    def _aged_vals(self, vals, blank_zero=False):
+        out = [{'raw': v, 'text': '' if (blank_zero and not v) else self._num(v)} for v in vals]
+        total = sum(vals)
+        out.append({'raw': total, 'text': self._num(total)})
+        return out
 
     @api.model
     def flag_open_account(self, account_id, options=None):
@@ -466,6 +647,12 @@ MENU_LINKS = [
     ('accounting_pdf_reports.menu_general_ledger', 'flag_accounting.action_flag_report_gl', 'General Ledger'),
 ]
 BACKUP_KEY = 'flag_accounting.menu_backup'
+PARTNER_MENUS = [
+    ('Partner Ledger', 'flag_accounting.action_flag_report_partner_ledger'),
+    ('Aged Partner Balance', 'flag_accounting.action_flag_report_aged'),
+    ('Aged Receivable', 'flag_accounting.action_flag_report_aged_rec'),
+    ('Aged Payable', 'flag_accounting.action_flag_report_aged_pay'),
+]
 
 
 class FlagFinancialReportMenus(models.AbstractModel):
@@ -494,6 +681,14 @@ class FlagFinancialReportMenus(models.AbstractModel):
                         'sequence': 1 + seq,
                     })
                     backup['created_%s' % own.id] = ''
+        # partner reports of the accounting reports module, found by name under "Partner Reports"
+        Menu = self.env['ir.ui.menu'].sudo()
+        for name, action_xmlid in PARTNER_MENUS:
+            action = self.env.ref(action_xmlid)
+            for menu in Menu.search([('name', '=', name), ('parent_id.name', '=', 'Partner Reports')]):
+                if str(menu.id) not in backup and menu.action and menu.action != action:
+                    backup[str(menu.id)] = '%s,%s' % (menu.action._name, menu.action.id)
+                menu.action = action
         params.set_param(BACKUP_KEY, json.dumps(backup))
 
     @api.model
