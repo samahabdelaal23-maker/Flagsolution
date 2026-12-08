@@ -37,6 +37,31 @@
         <field name="path">general-ledger</field>
     </record>
 
+    <record id="action_flag_report_partner_ledger" model="ir.actions.client">
+        <field name="name">Partner Ledger</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'partner_ledger'}</field>
+        <field name="path">partner-ledger</field>
+    </record>
+    <record id="action_flag_report_aged" model="ir.actions.client">
+        <field name="name">Aged Partner Balance</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'aged'}</field>
+        <field name="path">aged-partner-balance</field>
+    </record>
+    <record id="action_flag_report_aged_rec" model="ir.actions.client">
+        <field name="name">Aged Receivable</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'aged_rec'}</field>
+        <field name="path">aged-receivable</field>
+    </record>
+    <record id="action_flag_report_aged_pay" model="ir.actions.client">
+        <field name="name">Aged Payable</field>
+        <field name="tag">flag_financial_report</field>
+        <field name="context">{'flag_report': 'aged_pay'}</field>
+        <field name="path">aged-payable</field>
+    </record>
+
     <!-- point the existing menus to the new screens (restored on uninstall) -->
     <function model="flag.financial.report" name="_flag_link_menus"/>
 </odoo>
