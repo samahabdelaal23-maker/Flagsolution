@@ -25,7 +25,11 @@ export class FlagFinancialReport extends Component {
             unfolded: {},
             glLines: {},
             filters: { journals: [], presets: [] },
+            partnerTerm: "",
+            partnerResults: [],
+            partnerNames: {},
         });
+        this.partnerTimer = null;
         onWillStart(async () => {
             const [opts, filters] = await Promise.all([
                 this.orm.call("flag.financial.report", "flag_default_options", [this.kind]),
@@ -43,7 +47,7 @@ export class FlagFinancialReport extends Component {
         this.state.glLines = {};
         for (const id of Object.keys(this.state.unfolded)) {
             const line = this.state.data.lines.find((l) => l.id === id);
-            if (line && this.kind === "gl" && line.account_id) {
+            if (line && line.lazy) {
                 await this.fetchGl(line);
             }
         }
@@ -54,11 +58,11 @@ export class FlagFinancialReport extends Component {
     get rows() {
         const out = [];
         for (const line of this.state.data?.lines || []) {
-            if (line.kind === "account" && line.parent_id && !this.state.unfolded[line.parent_id]) {
+            if ((line.kind === "account" || line.kind === "move") && line.parent_id && !this.state.unfolded[line.parent_id]) {
                 continue;
             }
             out.push(line);
-            if (this.kind === "gl" && line.account_id && this.state.unfolded[line.id]) {
+            if (line.lazy && this.state.unfolded[line.id]) {
                 const gl = this.state.glLines[line.id];
                 if (gl) {
                     out.push(...gl.lines);
@@ -85,11 +89,11 @@ export class FlagFinancialReport extends Component {
                 delete this.state.unfolded[line.id];
             } else {
                 this.state.unfolded[line.id] = true;
-                if (this.kind === "gl" && line.account_id && !this.state.glLines[line.id]) {
+                if (line.lazy && !this.state.glLines[line.id]) {
                     await this.fetchGl(line);
                 }
             }
-        } else if (line.kind === "account" && line.account_id) {
+        } else if (line.kind === "account" && line.account_id && !line.lazy) {
             this.openAccount(line.account_id);
         } else if (line.kind === "move" && line.move_id) {
             this.action.doAction({
@@ -99,8 +103,9 @@ export class FlagFinancialReport extends Component {
         }
     }
     async fetchGl(line) {
-        this.state.glLines[line.id] = await this.orm.call("flag.financial.report", "flag_gl_lines", [
-            line.account_id, this.state.options,
+        const method = line.lazy === "partner" ? "flag_partner_lines" : "flag_gl_lines";
+        this.state.glLines[line.id] = await this.orm.call("flag.financial.report", method, [
+            line.lazy_id, this.state.options,
         ]);
     }
     async unfoldAll() {
@@ -112,8 +117,8 @@ export class FlagFinancialReport extends Component {
                 this.state.unfolded[l.id] = true;
             }
         }
-        if (!fold && this.kind === "gl") {
-            await Promise.all(this.state.data.lines.filter((l) => l.account_id && !this.state.glLines[l.id]).map((l) => this.fetchGl(l)));
+        if (!fold) {
+            await Promise.all(this.state.data.lines.filter((l) => l.lazy && !this.state.glLines[l.id]).map((l) => this.fetchGl(l)));
         }
     }
     async openAccount(accountId) {
@@ -139,12 +144,18 @@ export class FlagFinancialReport extends Component {
         const [y, m, day] = d.split("-");
         return `${m}/${day}/${y}`;
     }
+    get isAsOf() {
+        return ["bs", "aged", "aged_rec", "aged_pay"].includes(this.kind);
+    }
+    get isPartnerReport() {
+        return ["partner_ledger", "aged", "aged_rec", "aged_pay"].includes(this.kind);
+    }
     get dateLabel() {
         const o = this.state.options;
         if (!o) {
             return "";
         }
-        if (this.kind === "bs") {
+        if (this.isAsOf) {
             return _t("As of %s", this.fmtDate(o.date_to));
         }
         const preset = this.state.filters.presets.find((p) => p.key === o.preset);
@@ -194,6 +205,65 @@ export class FlagFinancialReport extends Component {
         this.state.options.journal_ids = [];
         await this.load();
     }
+    // partners
+    get partnerLabel() {
+        const ids = this.state.options?.partner_ids || [];
+        if (!ids.length) {
+            const t = this.state.options?.partner_type;
+            return t === "customer" ? _t("All Customers") : t === "vendor" ? _t("All Vendors") : _t("All Partners");
+        }
+        if (ids.length > 2) {
+            return _t("%s Partners", ids.length);
+        }
+        return ids.map((id) => this.state.partnerNames[id] || "...").join(", ");
+    }
+    get canChooseType() {
+        return this.kind === "partner_ledger" || this.kind === "aged";
+    }
+    async openPartnerMenu() {
+        this.toggleMenu("partners");
+        if (this.state.menu === "partners") {
+            await this.searchPartners();
+        }
+    }
+    onPartnerInput(ev) {
+        this.state.partnerTerm = ev.target.value;
+        clearTimeout(this.partnerTimer);
+        this.partnerTimer = setTimeout(() => this.searchPartners(), 250);
+    }
+    async searchPartners() {
+        this.state.partnerResults = await this.orm.call("flag.financial.report", "flag_partner_search", [
+            this.state.partnerTerm, this.state.options.partner_type,
+        ]);
+        for (const p of this.state.partnerResults) {
+            this.state.partnerNames[p.id] = p.name;
+        }
+    }
+    async togglePartner(p) {
+        const ids = this.state.options.partner_ids;
+        const i = ids.indexOf(p.id);
+        if (i >= 0) {
+            ids.splice(i, 1);
+        } else {
+            ids.push(p.id);
+            this.state.partnerNames[p.id] = p.name;
+        }
+        this.state.unfolded = {};
+        await this.load();
+    }
+    async allPartners() {
+        this.state.options.partner_ids = [];
+        await this.load();
+    }
+    async setPartnerType(t) {
+        this.state.options.partner_type = t;
+        this.state.options.partner_ids = [];
+        await Promise.all([this.load(), this.searchPartners()]);
+    }
+    get selectedPartners() {
+        return (this.state.options?.partner_ids || []).map((id) => ({ id, name: this.state.partnerNames[id] || "..." }));
+    }
+
     async toggleOption(name) {
         this.state.options[name] = !this.state.options[name];
         await this.load();

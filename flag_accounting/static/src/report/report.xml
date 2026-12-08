@@ -14,7 +14,7 @@
             <div class="o_fr_dd">
                 <button class="btn btn-secondary" t-on-click="() => this.toggleMenu('date')"><i class="fa fa-calendar" title="Dates"/> <t t-esc="dateLabel"/></button>
                 <div class="o_fr_menu" t-if="state.menu === 'date'">
-                    <t t-if="kind !== 'bs'">
+                    <t t-if="!isAsOf">
                         <a t-foreach="state.filters.presets" t-as="p" t-key="p.key" t-attf-class="o_fr_item {{ state.options.preset === p.key ? 'selected' : '' }}" t-on-click="() => this.setPreset(p)" t-esc="p.label"/>
                         <div class="o_fr_sep"/>
                         <div class="o_fr_range">
@@ -40,6 +40,27 @@
                     <a t-attf-class="o_fr_item {{ state.options.comparison === 'none' ? 'selected' : '' }}" t-on-click="() => this.setComparison('none')">No comparison</a>
                     <a t-attf-class="o_fr_item {{ state.options.comparison === 'previous_period' ? 'selected' : '' }}" t-on-click="() => this.setComparison('previous_period')">Previous Period</a>
                     <a t-attf-class="o_fr_item {{ state.options.comparison === 'previous_year' ? 'selected' : '' }}" t-on-click="() => this.setComparison('previous_year')">Same Period Last Year</a>
+                </div>
+            </div>
+            <!-- partners -->
+            <div class="o_fr_dd" t-if="isPartnerReport">
+                <button class="btn btn-secondary" t-on-click="openPartnerMenu"><i class="fa fa-users" title="Partners"/> <t t-esc="partnerLabel"/></button>
+                <div class="o_fr_menu o_fr_partners" t-if="state.menu === 'partners'">
+                    <div class="o_fr_ptypes" t-if="canChooseType">
+                        <a t-attf-class="{{ state.options.partner_type === 'all' ? 'on' : '' }}" t-on-click="() => this.setPartnerType('all')">All</a>
+                        <a t-attf-class="{{ state.options.partner_type === 'customer' ? 'on' : '' }}" t-on-click="() => this.setPartnerType('customer')">Customers</a>
+                        <a t-attf-class="{{ state.options.partner_type === 'vendor' ? 'on' : '' }}" t-on-click="() => this.setPartnerType('vendor')">Vendors</a>
+                    </div>
+                    <div class="o_fr_psearch"><input class="o_input" placeholder="Search a name" t-att-value="state.partnerTerm" t-on-input="onPartnerInput"/></div>
+                    <div class="o_fr_chips" t-if="selectedPartners.length">
+                        <span t-foreach="selectedPartners" t-as="p" t-key="p.id" class="o_fr_chip"><t t-esc="p.name"/> <i class="fa fa-times" title="Remove" t-on-click="() => this.togglePartner(p)"/></span>
+                        <a class="o_fr_clear" t-on-click="allPartners">Clear</a>
+                    </div>
+                    <div class="o_fr_sep"/>
+                    <div class="o_fr_plist">
+                        <a t-foreach="state.partnerResults" t-as="p" t-key="p.id" t-attf-class="o_fr_item {{ state.options.partner_ids.includes(p.id) ? 'selected' : '' }}" t-on-click="() => this.togglePartner(p)" t-esc="p.name"/>
+                        <div t-if="!state.partnerResults.length" class="o_fr_none">No match</div>
+                    </div>
                 </div>
             </div>
             <!-- journals -->

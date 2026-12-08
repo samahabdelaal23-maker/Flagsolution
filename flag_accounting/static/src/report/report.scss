@@ -21,6 +21,17 @@
     .o_fr_sep { border-top: 1px solid #EEE; margin: 6px 0; }
     .o_fr_range { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; padding: 4px 16px 8px;
         label { color: #6B7280; font-size: 12px; } }
+    .o_fr_partners { width: 300px; padding-top: 8px;
+        .o_fr_ptypes { display: flex; margin: 0 12px 8px; border: 1px solid #DEE2E6; border-radius: 6px; overflow: hidden;
+            a { flex: 1; text-align: center; padding: 5px 0; cursor: pointer; color: #374151; font-size: 13px;
+                &.on { background: var(--primary, #714B67); color: #fff; } } }
+        .o_fr_psearch { padding: 0 12px; input { width: 100%; } }
+        .o_fr_chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px 0; align-items: center; }
+        .o_fr_chip { background: #EEF0F3; border-radius: 12px; padding: 2px 8px; font-size: 12px;
+            i { cursor: pointer; margin-left: 4px; color: #6B7280; } }
+        .o_fr_clear { font-size: 12px; cursor: pointer; margin-left: 4px; }
+        .o_fr_plist { max-height: 300px; overflow-y: auto; }
+        .o_fr_none { padding: 8px 16px; color: #9CA3AF; font-size: 13px; } }
     .o_fr_backdrop { position: fixed; inset: 0; z-index: 2; }
 
     .o_fr_scroll { flex: 1; overflow: auto; }
