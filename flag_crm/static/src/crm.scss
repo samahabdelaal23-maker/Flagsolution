@@ -7,7 +7,7 @@ $fc-line: #E6E3D8;
 $fc-stage: #4E6359, #3E6A8A, #C2A35A, #7A5C8E, #B5523B, #2F7D74;
 
 // ---------------------------------------------------------------- board
-.o_kanban_renderer.o_flag_crm_board {
+.o_flag_crm_board .o_kanban_renderer {
     background-color: $fc-cream !important;
     background-image: radial-gradient(rgba($fc-green, .09) 1px, transparent 1px);
     background-size: 20px 20px;
