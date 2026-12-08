@@ -497,9 +497,11 @@ class FlagAppDashboard(models.AbstractModel):
             child = Menu.search([('parent_id', '=', root.id), ('action', '=', ref)], limit=1)
             if not child:
                 first = Menu.search([('parent_id', '=', root.id)], order='sequence', limit=1)
-                child = Menu.create({'name': 'Overview', 'parent_id': root.id, 'action': ref,
+                child = Menu.create({'name': 'Dashboard', 'parent_id': root.id, 'action': ref,
                                      'sequence': (first.sequence or 0) - 1})
                 backup['created_%s' % child.id] = ''
+            elif child.name != 'Dashboard':
+                child.name = 'Dashboard'
             if str(root.id) not in backup:
                 backup[str(root.id)] = '%s,%s' % (root.action._name, root.action.id) if root.action else ''
             root.action = ref
