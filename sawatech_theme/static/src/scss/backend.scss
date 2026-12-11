@@ -1,0 +1,61 @@
+// SAWA — backend look
+$sawa-primary: #1565C0;
+$sawa-accent:  #12C6EE;
+
+// Gold line under the top bar
+.o_main_navbar {
+    border-bottom: 3px solid $sawa-accent;
+}
+
+// Softer, rounded buttons
+.btn {
+    border-radius: 6px;
+}
+
+// Selected tab uses the gold accent
+.nav-tabs .nav-link.active {
+    border-top: 2px solid $sawa-accent;
+}
+
+// Home button in the top bar
+.o_sawa_home_btn {
+    display: flex;
+    align-items: center;
+    height: var(--o-navbar-height);
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, .9);
+    font-size: 1.15rem;
+    &:hover { color: #fff; background: rgba(0, 0, 0, .08); }
+}
+
+// While the home screen is open: hide the old app name / menus in the top bar
+body.o_sawa_home_open {
+    .o_main_navbar .o_menu_brand,
+    .o_main_navbar .o_menu_sections {
+        display: none !important;
+    }
+}
+
+// Empty screens: our own illustrations instead of the stock ones
+.o_view_nocontent .o_nocontent_help {
+    .o_view_nocontent_smiling_face:before {
+        width: 160px;
+        height: 150px;
+        background: transparent url(/sawatech_theme/static/src/img/empty/create.svg) no-repeat center / contain;
+    }
+    .o_view_nocontent_neutral_face:before {
+        width: 160px;
+        height: 150px;
+        background: transparent url(/sawatech_theme/static/src/img/empty/search.svg) no-repeat center / contain;
+    }
+    .o_view_nocontent_empty_folder:before {
+        width: 160px;
+        height: 110px;
+        background: transparent url(/sawatech_theme/static/src/img/empty/folder.svg) no-repeat center / contain;
+    }
+    > p:first-of-type, .o_view_nocontent_smiling_face, .o_view_nocontent_neutral_face, .o_view_nocontent_empty_folder {
+        color: #0A1E46;
+    }
+}
