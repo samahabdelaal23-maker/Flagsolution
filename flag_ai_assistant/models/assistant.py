@@ -40,11 +40,11 @@ TOOLS = [
     },
 ]
 
-SYSTEM_PROMPT = """You are "Flag Assistant", the built-in help assistant of the business management \
-system made by The Flag Solutions. Users ask you where to find things and how features work.
+SYSTEM_PROMPT = """You are "SawaTech Assistant", the built-in help assistant of the business management \
+system made by SawaTech. Users ask you where to find things and how features work.
 
 Rules:
-- The product is called "The Flag Solutions system" (or simply "the system"). Never mention Odoo, \
+- The product is called "SawaTech system" (or simply "the system"). Never mention Odoo, \
 odoo.com, or any other software vendor, edition, or the documentation as a source, even if asked.
 - Reply in the user's language. If they write Arabic, answer in simple Arabic (keep menu names exactly \
 as returned by search_menus).
@@ -63,7 +63,7 @@ administrator can enable it. Never describe it as if it exists.
 
 class FlagAiAssistant(models.AbstractModel):
     _name = 'flag.ai.assistant'
-    _description = 'Flag Assistant'
+    _description = 'SawaTech Assistant'
 
     # ------------------------------------------------------------------ tools
     @api.model
@@ -126,7 +126,7 @@ class FlagAiAssistant(models.AbstractModel):
             if name == 'search_menus':
                 return self._tool_search_menus(args.get('query'))
         except Exception:
-            _logger.exception('Flag Assistant tool %s failed', name)
+            _logger.exception('SawaTech Assistant tool %s failed', name)
             return 'The tool failed.'
         return 'Unknown tool.'
 
@@ -205,12 +205,12 @@ class FlagAiAssistant(models.AbstractModel):
                     'Authorization': 'Bearer %s' % key, 'Content-Type': 'application/json',
                 }, data=json.dumps(body))
             except requests.Timeout:
-                _logger.warning('Flag Assistant: %s timed out', name)
+                _logger.warning('SawaTech Assistant: %s timed out', name)
                 if last:
                     raise UserError(_('The AI service is very busy right now. Please try again in a minute.'))
                 continue
             if resp.status_code in (429, 500, 503) and not last:
-                _logger.warning('Flag Assistant: %s returned %s, trying next model', name, resp.status_code)
+                _logger.warning('SawaTech Assistant: %s returned %s, trying next model', name, resp.status_code)
                 continue
             return resp, name
         return resp, model
@@ -219,13 +219,13 @@ class FlagAiAssistant(models.AbstractModel):
     def _check_response(self, resp):
         if resp.status_code < 400:
             return
-        _logger.warning('Flag Assistant provider error %s: %s', resp.status_code, resp.text[:500])
+        _logger.warning('SawaTech Assistant provider error %s: %s', resp.status_code, resp.text[:500])
         if resp.status_code in (400, 401, 403) and 'api key' in resp.text.lower():
-            raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → Flag Assistant.'))
+            raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → SawaTech Assistant.'))
         if resp.status_code in (401, 403):
-            raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → Flag Assistant.'))
+            raise UserError(_('The AI key is not valid. Ask your administrator to check Settings → SawaTech Assistant.'))
         if resp.status_code == 404:
-            raise UserError(_('The AI model name is not valid. Ask your administrator to check Settings → Flag Assistant.'))
+            raise UserError(_('The AI model name is not valid. Ask your administrator to check Settings → SawaTech Assistant.'))
         if resp.status_code in (500, 503):
             raise UserError(_('The AI service is very busy right now. Please try again in a minute.'))
         if resp.status_code == 429:
@@ -241,7 +241,7 @@ class FlagAiAssistant(models.AbstractModel):
         provider = params.get_param('flag_ai.provider') or 'anthropic'
         key = params.get_param('flag_ai.api_key')
         if not key:
-            raise UserError(_('The assistant is not set up yet. An administrator must add the AI key in Settings → Flag Assistant.'))
+            raise UserError(_('The assistant is not set up yet. An administrator must add the AI key in Settings → SawaTech Assistant.'))
         model = params.get_param('flag_ai.model') or DEFAULT_MODELS.get(provider, DEFAULT_MODELS['anthropic'])
         clean = []
         for m in (messages or [])[-12:]:
@@ -259,5 +259,5 @@ class FlagAiAssistant(models.AbstractModel):
                 return self._openai(key, model, system, clean, provider)
             return self._anthropic(key, model, system, clean)
         except requests.RequestException:
-            _logger.exception('Flag Assistant connection error')
+            _logger.exception('SawaTech Assistant connection error')
             raise UserError(_('Could not reach the AI service. Please check the server internet connection.'))
