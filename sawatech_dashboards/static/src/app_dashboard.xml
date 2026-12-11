@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="sawatech_dashboards.AppDashboard">
+<div class="o_sawa_appdash">
+    <div t-if="state.loading" class="o_fd_loading"><i class="fa fa-circle-o-notch fa-spin" title="Loading"/></div>
+    <div t-elif="state.data.missing" class="o_fd_loading o_fd_missing">This app is not installed.</div>
+    <div t-else="" class="o_fd_inner">
+        <t t-set="d" t-value="state.data"/>
+        <header class="o_fd_head">
+            <div>
+                <div class="o_fd_hello" t-esc="greeting"/>
+                <h1><t t-esc="d.title"/> <span>· <t t-esc="d.company"/></span></h1>
+            </div>
+            <div class="o_fd_quick">
+                <button t-foreach="d.quick" t-as="q" t-key="q.xmlid" t-attf-class="o_fd_btn {{ q_first ? 'o_fd_btn_main' : '' }}" t-on-click="() => this.quick(q)" t-esc="q.label"/>
+                <button class="o_fd_btn o_fd_icon" t-on-click="() => this.load()" title="Refresh"><i class="fa fa-refresh" title="Refresh"/></button>
+            </div>
+        </header>
+
+        <section class="o_fd_kpis">
+            <div t-foreach="d.kpis" t-as="k" t-key="k.index" t-attf-class="o_fd_kpi tone_{{ k.tone }}" t-on-click="() => this.openKpi(k)">
+                <div class="o_fd_kpi_top"><span t-esc="k.label"/><i t-attf-class="fa {{ k.icon }}" t-att-title="k.label"/></div>
+                <div class="o_fd_kpi_val" t-esc="k.value"/>
+                <div class="o_fd_kpi_sub">Open the list <i class="fa fa-angle-right" title="Open"/></div>
+            </div>
+        </section>
+
+        <section class="o_fd_mid">
+            <div class="o_fd_panel o_fd_chart" t-if="d.chart">
+                <div class="o_fd_panel_head"><h2 t-esc="d.chart.label"/><span class="o_fd_note">Last 6 months</span></div>
+                <div class="o_fd_bars">
+                    <div class="o_fd_month" t-foreach="d.chart.points" t-as="p" t-key="p_index">
+                        <div class="o_fd_col">
+                            <em t-if="p.value" t-esc="p.display"/>
+                            <div t-attf-class="o_fd_bar {{ p_last ? 'is_now' : '' }}" t-att-style="'height:' + barHeight(p.value)" t-att-title="p.display"/>
+                        </div>
+                        <span t-esc="p.label"/>
+                    </div>
+                </div>
+            </div>
+            <div class="o_fd_panel o_fd_recent" t-if="d.recent">
+                <div class="o_fd_panel_head"><h2 t-esc="d.recent.label"/></div>
+                <div t-if="!d.recent.rows.length" class="o_fd_empty">Nothing here yet. New records will show here.</div>
+                <div class="o_fd_rec" t-foreach="d.recent.rows" t-as="r" t-key="r.id" t-on-click="() => this.openRecord(r)">
+                    <span class="o_fd_avatar" t-esc="(r.title || '?').toString().trim().charAt(0).toUpperCase()"/>
+                    <div class="o_fd_rec_main"><b t-esc="r.title"/><small t-esc="r.sub"/></div>
+                    <div class="o_fd_rec_amt">
+                        <span t-if="r.value" t-esc="r.value"/>
+                        <em t-if="r.badge" t-esc="r.badge"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+</t>
+</templates>
