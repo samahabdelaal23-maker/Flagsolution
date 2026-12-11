@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_crm" model="ir.actions.client">
+        <field name="name">Sales Pipeline</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'crm'}</field>
+        <field name="path">crm-overview</field>
+    </record>
+    <record id="action_sale" model="ir.actions.client">
+        <field name="name">Sales Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'sale'}</field>
+        <field name="path">sale-overview</field>
+    </record>
+    <record id="action_purchase" model="ir.actions.client">
+        <field name="name">Purchase Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'purchase'}</field>
+        <field name="path">purchase-overview</field>
+    </record>
+    <record id="action_stock" model="ir.actions.client">
+        <field name="name">Inventory Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'stock'}</field>
+        <field name="path">stock-overview</field>
+    </record>
+    <record id="action_mrp" model="ir.actions.client">
+        <field name="name">Manufacturing Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'mrp'}</field>
+        <field name="path">mrp-overview</field>
+    </record>
+    <record id="action_project" model="ir.actions.client">
+        <field name="name">Projects Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'project'}</field>
+        <field name="path">project-overview</field>
+    </record>
+    <record id="action_todo" model="ir.actions.client">
+        <field name="name">To-do Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'todo'}</field>
+        <field name="path">todo-overview</field>
+    </record>
+    <record id="action_hr" model="ir.actions.client">
+        <field name="name">Employees Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'hr'}</field>
+        <field name="path">hr-overview</field>
+    </record>
+    <record id="action_attendance" model="ir.actions.client">
+        <field name="name">Attendances Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'attendance'}</field>
+        <field name="path">attendance-overview</field>
+    </record>
+    <record id="action_leave" model="ir.actions.client">
+        <field name="name">Time Off Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'leave'}</field>
+        <field name="path">leave-overview</field>
+    </record>
+    <record id="action_expense" model="ir.actions.client">
+        <field name="name">Expenses Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'expense'}</field>
+        <field name="path">expense-overview</field>
+    </record>
+    <record id="action_recruitment" model="ir.actions.client">
+        <field name="name">Recruitment Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'recruitment'}</field>
+        <field name="path">recruitment-overview</field>
+    </record>
+    <record id="action_fleet" model="ir.actions.client">
+        <field name="name">Fleet Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'fleet'}</field>
+        <field name="path">fleet-overview</field>
+    </record>
+    <record id="action_contacts" model="ir.actions.client">
+        <field name="name">Contacts Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'contacts'}</field>
+        <field name="path">contacts-overview</field>
+    </record>
+    <record id="action_calendar" model="ir.actions.client">
+        <field name="name">Calendar Overview</field>
+        <field name="tag">sawa_app_dashboard</field>
+        <field name="context">{'sawa_dashboard': 'calendar'}</field>
+        <field name="path">calendar-overview</field>
+    </record>
+    <function model="sawa.app.dashboard" name="_sawa_link_menus"/>
+</odoo>
