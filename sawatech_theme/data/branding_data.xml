@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The system bot: name, logo and old messages (re-applied on every theme upgrade,
+         because installing other apps can put the vendor name back) -->
+    <function model="res.partner" name="_sawa_apply_branding"/>
+
+    <!-- Name of the installable web app (phone / desktop shortcut) -->
+    <record id="sawa_web_app_name" model="ir.config_parameter">
+        <field name="key">web.web_app_name</field>
+        <field name="value">SawaTech</field>
+    </record>
+</odoo>
