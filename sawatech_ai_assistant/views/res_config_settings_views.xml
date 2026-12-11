@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_sawa_ai" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.sawa.ai</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']" position="inside">
+                <block title="SawaTech Assistant" name="sawa_ai_setting_container">
+                    <setting id="sawa_ai_setting" string="AI help assistant"
+                             help="The chat icon in the top bar answers users' questions about where to find things and how to use them.">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="sawa_ai_provider" class="col-lg-3 o_light_label"/>
+                                <field name="sawa_ai_provider"/>
+                            </div>
+                            <div class="row">
+                                <label for="sawa_ai_api_key" class="col-lg-3 o_light_label"/>
+                                <field name="sawa_ai_api_key" password="True" placeholder="Paste the API key here"/>
+                            </div>
+                            <div class="row">
+                                <label for="sawa_ai_model" class="col-lg-3 o_light_label"/>
+                                <field name="sawa_ai_model" placeholder="Default"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
