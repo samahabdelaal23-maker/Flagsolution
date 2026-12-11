@@ -12,15 +12,15 @@
         </field>
     </record>
 
-    <!-- Emails: "Powered by The Flag Solutions" -->
+    <!-- Emails: "SawaTech · Powered by Odoo" -->
     <template id="flag_mail_notification_layout" inherit_id="mail.mail_notification_layout" name="Flag: email footer">
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <span>The Flag Solutions</span>
+            <span>SawaTech · Powered by Odoo</span>
         </xpath>
     </template>
     <template id="flag_mail_notification_light" inherit_id="mail.mail_notification_light" name="Flag: light email footer">
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <span>The Flag Solutions</span>
+            <span>SawaTech · Powered by Odoo</span>
         </xpath>
     </template>
 </odoo>
