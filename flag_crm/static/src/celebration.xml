@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<templates xml:space="preserve">
-    <!-- The win celebration in Flag colours, with the Flag mark instead of the stock smiley -->
-    <t t-inherit="web.RainbowMan" t-inherit-mode="extension">
-        <xpath expr="//image[hasclass('o_reward_face')]" position="attributes">
-            <attribute name="t-attf-href">{{ (props.imgUrl || '').includes('smile.svg') ? '/flag_theme/static/src/img/flag_mark.png' : props.imgUrl }}</attribute>
-        </xpath>
-    </t>
-</templates>
