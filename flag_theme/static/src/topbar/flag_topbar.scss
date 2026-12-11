@@ -1,10 +1,10 @@
 // FLAG — light top bar (desktop)
-$flag-primary: #5F6F66;
-$flag-accent:  #C2A35A;
+$flag-primary: #1565C0;
+$flag-accent:  #12C6EE;
 $bar-h: 56px;
 $bar-line: #e6e8e1;
 $bar-text: #3f4944;
-$bar-hover: #f1f3ee;
+$bar-hover: #EFF4FA;
 
 @media (min-width: 768px) {
     body.o_flag_has_sidebar .o_main_navbar {
@@ -14,13 +14,13 @@ $bar-hover: #f1f3ee;
         height: $bar-h;
         background: #fff !important;
         border-bottom: 1px solid $bar-line !important;
-        box-shadow: 0 4px 18px rgba(30, 40, 35, .05);
+        box-shadow: 0 4px 18px rgba(10, 30, 70, .05);
         color: $bar-text;
         padding-right: 14px;
 
         // page / app name on the left
         .o_menu_brand {
-            color: #26302b !important;
+            color: #0A1E46 !important;
             font-size: 1.2rem;
             font-weight: 700;
             padding-left: 24px;
@@ -48,7 +48,7 @@ $bar-hover: #f1f3ee;
             .o_nav_entry, .dropdown-toggle, > div > button {
                 border-radius: 10px;
                 color: $bar-text;
-                &:hover { background: $bar-hover !important; color: #1f2723; }
+                &:hover { background: $bar-hover !important; color: #081838; }
             }
             .badge {
                 background: $flag-accent !important;
@@ -90,7 +90,7 @@ $bar-hover: #f1f3ee;
     padding: 0 12px;
     border: 1px solid $bar-line;
     border-radius: 12px;
-    background: #f7f8f4;
+    background: #F6F9FC;
     color: #8a918c;
     font-size: .9rem;
     transition: border-color .15s, background .15s;
