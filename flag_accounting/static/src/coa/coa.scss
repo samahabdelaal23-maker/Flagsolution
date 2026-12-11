@@ -1,7 +1,7 @@
 // The Flag Solutions: grouped Chart of Accounts
-$fc-green: #5F6F66;
-$fc-gold: #C2A35A;
-$fc-ink: #26302B;
+$fc-green: #1565C0;
+$fc-gold: #12C6EE;
+$fc-ink: #0A1E46;
 
 .o_action_manager:has(> .o_flag_coa) { position: relative; }
 
@@ -21,22 +21,22 @@ $fc-ink: #26302B;
     .o_fc_title {
         display: flex; align-items: baseline; gap: 12px;
         h1 { margin: 0; font-size: 20px; font-weight: 700; }
-        .o_fc_sub { color: #8A908C; font-size: 13px; }
+        .o_fc_sub { color: #8892A3; font-size: 13px; }
     }
     .o_fc_tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .o_fc_search {
         position: relative;
-        > .fa { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #A3A8A5; }
+        > .fa { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #A0ACBD; }
         input {
             width: 230px; height: 34px; padding: 0 12px 0 32px;
-            border: 1px solid #DADDD7; border-radius: 8px; font-size: 13px;
+            border: 1px solid #D6DEE9; border-radius: 8px; font-size: 13px;
             &:focus { outline: none; border-color: $fc-gold; box-shadow: 0 0 0 3px rgba($fc-gold, .18); }
         }
     }
-    .o_fc_check { display: flex; align-items: center; gap: 5px; margin: 0 4px; font-size: 13px; color: #6B716D; cursor: pointer; }
+    .o_fc_check { display: flex; align-items: center; gap: 5px; margin: 0 4px; font-size: 13px; color: #66758C; cursor: pointer; }
     .o_fc_btn {
         height: 34px; font-size: 13px; border-radius: 8px;
-        border: 1px solid #DADDD7; background: #fff; color: $fc-ink;
+        border: 1px solid #D6DEE9; background: #fff; color: $fc-ink;
         &:hover { border-color: $fc-green; color: $fc-green; }
     }
 
@@ -47,16 +47,16 @@ $fc-ink: #26302B;
         font-size: 13.5px;
         thead th {
             position: sticky; top: 0; z-index: 2;
-            background: #F7F7F3;
-            color: #6B716D; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+            background: #F6F9FC;
+            color: #66758C; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
             padding: 9px 12px;
             border-bottom: 1px solid #E4E6E0;
             text-align: left;
         }
-        td { padding: 7px 12px; border-bottom: 1px solid #F0F1EC; vertical-align: middle; }
+        td { padding: 7px 12px; border-bottom: 1px solid #EEF3F9; vertical-align: middle; }
     }
     .o_fc_col_code { width: 220px; white-space: nowrap; }
-    .o_fc_col_type { width: 190px; color: #6B716D; }
+    .o_fc_col_type { width: 190px; color: #66758C; }
     .o_fc_col_bal { width: 170px; text-align: right !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .o_fc_col_act { width: 210px; text-align: right; white-space: nowrap; }
     .o_fc_zero { color: #B4B8B5; }
@@ -68,10 +68,10 @@ $fc-ink: #26302B;
         .o_fc_code { font-weight: 700; font-family: SFMono-Regular, Menlo, Consolas, monospace; }
         .o_fc_gname { font-weight: 600; }
         .o_fc_count {
-            margin-left: 8px; font-size: 11px; font-weight: 600; color: #8A908C;
-            background: #F0F1EC; border-radius: 999px; padding: 1px 8px;
+            margin-left: 8px; font-size: 11px; font-weight: 600; color: #8892A3;
+            background: #EEF3F9; border-radius: 999px; padding: 1px 8px;
         }
-        &:hover { background: #FAFAF6; }
+        &:hover { background: #F9FBFE; }
         &:hover .o_fc_act { opacity: 1; }
     }
     .o_fc_lvl0 {
@@ -83,7 +83,7 @@ $fc-ink: #26302B;
         &:hover { background: rgba($fc-green, .12); }
     }
     .o_fc_lvl1 {
-        background: #FBFBF8;
+        background: #FAFCFE;
         .o_fc_code { color: darken($fc-gold, 18%); }
         .o_fc_col_bal { font-weight: 600; }
     }
@@ -96,16 +96,16 @@ $fc-ink: #26302B;
         &:hover { background: rgba($fc-gold, .08); }
         &.o_fc_dep { opacity: .55; }
     }
-    .o_fc_rec { margin-left: 6px; color: #A3A8A5; font-size: 11px; }
+    .o_fc_rec { margin-left: 6px; color: #A0ACBD; font-size: 11px; }
     .o_fc_badge { margin-left: 6px; font-size: 11px; background: #F3E3DF; color: #9B4A37; border-radius: 6px; padding: 1px 6px; }
 
     .o_fc_act {
         opacity: 0; transition: opacity .12s;
-        border: 1px solid #DADDD7; background: #fff; color: $fc-ink;
+        border: 1px solid #D6DEE9; background: #fff; color: $fc-ink;
         border-radius: 7px; font-size: 12px; padding: 2px 9px; margin-left: 4px;
         &:hover { border-color: $fc-green; color: $fc-green; }
         &.o_fc_act_main { background: $fc-green; border-color: $fc-green; color: #fff; &:hover { background: darken($fc-green, 8%); color: #fff; } }
         &.o_fc_icon { padding: 2px 7px; }
     }
-    .o_fc_empty { padding: 40px; text-align: center; color: #8A908C; }
+    .o_fc_empty { padding: 40px; text-align: center; color: #8892A3; }
 }
