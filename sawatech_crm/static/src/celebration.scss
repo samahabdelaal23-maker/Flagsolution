@@ -1,0 +1,8 @@
+// Win celebration colours
+.o_reward {
+    .o_reward_rainbow_line:nth-child(1) { stroke: #12C6EE; }
+    .o_reward_rainbow_line:nth-child(2) { stroke: #7FE3F5; }
+    .o_reward_rainbow_line:nth-child(3) { stroke: #0F4C9C; }
+    .o_reward_rainbow_line:nth-child(4) { stroke: #7FB8E8; }
+    .o_reward_msg_content { border-radius: 14px; border-color: #DCE5F0 !important; color: #0A1E46 !important; font-weight: 500; }
+}
