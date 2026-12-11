@@ -1,6 +1,6 @@
 // FLAG — backend look
-$flag-primary: #5F6F66;
-$flag-accent:  #C2A35A;
+$flag-primary: #1565C0;
+$flag-accent:  #12C6EE;
 
 // Gold line under the top bar
 .o_main_navbar {
@@ -56,6 +56,6 @@ body.o_flag_home_open {
         background: transparent url(/flag_theme/static/src/img/empty/folder.svg) no-repeat center / contain;
     }
     > p:first-of-type, .o_view_nocontent_smiling_face, .o_view_nocontent_neutral_face, .o_view_nocontent_empty_folder {
-        color: #26302B;
+        color: #0A1E46;
     }
 }
