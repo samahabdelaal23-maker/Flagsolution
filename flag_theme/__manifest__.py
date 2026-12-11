@@ -1,9 +1,9 @@
 {
-    'name': 'Flag Theme',
-    'summary': 'The Flag Solutions backend: glass login, light top bar, sidebar menu, home screen, custom app icons',
-    'version': '18.0.3.5.0',
+    'name': 'SawaTech Theme',
+    'summary': 'SawaTech backend: glass login, light top bar, sidebar menu, home screen, custom app icons',
+    'version': '18.0.3.5.1',
     'category': 'Themes/Backend',
-    'author': 'The Flag Solutions',
+    'author': 'SawaTech',
     'license': 'LGPL-3',
     'depends': ['web', 'mail', 'base_setup'],
     'data': [
