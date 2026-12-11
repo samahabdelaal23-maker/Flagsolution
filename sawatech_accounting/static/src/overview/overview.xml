@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="sawatech_accounting.Overview">
+<div class="o_sawa_overview">
+    <div t-if="state.loading" class="o_fo_loading"><i class="fa fa-circle-o-notch fa-spin" title="Loading"/></div>
+    <div t-if="!state.loading" class="o_fo_inner">
+        <t t-set="d" t-value="state.data"/>
+        <header class="o_fo_head">
+            <div>
+                <div class="o_fo_hello" t-esc="greeting"/>
+                <h1><t t-esc="d.company"/> <span>· Finance overview</span></h1>
+            </div>
+            <div class="o_fo_quick">
+                <button class="o_fo_btn o_fo_btn_main" t-on-click="() => this.quick('account.action_move_out_invoice_type')"><i class="fa fa-plus" title="New"/> Invoice</button>
+                <button class="o_fo_btn" t-on-click="() => this.quick('account.action_move_in_invoice_type')"><i class="fa fa-plus" title="New"/> Bill</button>
+                <button class="o_fo_btn" t-on-click="() => this.quick('account.action_move_journal_line')"><i class="fa fa-plus" title="New"/> Entry</button>
+                <button class="o_fo_btn o_fo_icon" t-on-click="() => this.load()" title="Refresh"><i class="fa fa-refresh" title="Refresh"/></button>
+            </div>
+        </header>
+
+        <section class="o_fo_kpis">
+            <div class="o_fo_kpi k_in" t-on-click="() => this.openKpi('receivable')">
+                <div class="o_fo_kpi_top"><span>Owed to us</span><i class="fa fa-arrow-down" title="In"/></div>
+                <div class="o_fo_kpi_val" t-esc="money(d.kpis.receivable)"/>
+                <div class="o_fo_kpi_sub"><t t-esc="d.kpis.receivable_count"/> open <t t-if="d.kpis.receivable_overdue"> · <b><t t-esc="d.kpis.receivable_overdue"/> late</b></t></div>
+            </div>
+            <div class="o_fo_kpi k_out" t-on-click="() => this.openKpi('payable')">
+                <div class="o_fo_kpi_top"><span>We owe</span><i class="fa fa-arrow-up" title="Out"/></div>
+                <div class="o_fo_kpi_val" t-esc="money(d.kpis.payable)"/>
+                <div class="o_fo_kpi_sub"><t t-esc="d.kpis.payable_count"/> open <t t-if="d.kpis.payable_overdue"> · <b><t t-esc="d.kpis.payable_overdue"/> late</b></t></div>
+            </div>
+            <div class="o_fo_kpi k_cash" t-on-click="() => this.openKpi('liquidity')">
+                <div class="o_fo_kpi_top"><span>Bank and cash</span><i class="fa fa-university" title="Bank"/></div>
+                <div class="o_fo_kpi_val" t-esc="money(d.kpis.liquidity)"/>
+                <div class="o_fo_kpi_sub"><t t-esc="d.kpis.liquidity_count"/> accounts</div>
+            </div>
+            <div t-attf-class="o_fo_kpi k_profit {{ d.kpis.profit &lt; 0 ? 'is_neg' : '' }}" t-on-click="() => this.openKpi('profit')">
+                <div class="o_fo_kpi_top"><span>Profit this month</span><i class="fa fa-line-chart" title="Profit"/></div>
+                <div class="o_fo_kpi_val" t-esc="money(d.kpis.profit)"/>
+                <div class="o_fo_kpi_sub">In <t t-esc="money(d.kpis.income)"/> · Out <t t-esc="money(d.kpis.expense)"/></div>
+            </div>
+        </section>
+
+        <section class="o_fo_mid">
+            <div class="o_fo_panel o_fo_chart">
+                <div class="o_fo_panel_head"><h2>Income and expenses</h2><span class="o_fo_legend"><i class="l_in"/>Income <i class="l_out"/>Expenses</span></div>
+                <div class="o_fo_bars">
+                    <div class="o_fo_month" t-foreach="d.months" t-as="m" t-key="m_index">
+                        <div class="o_fo_pair">
+                            <div class="b_in" t-att-style="'height:' + barHeight(m.income)" t-att-title="money(m.income)"/>
+                            <div class="b_out" t-att-style="'height:' + barHeight(m.expense)" t-att-title="money(m.expense)"/>
+                        </div>
+                        <span t-esc="m.label"/>
+                    </div>
+                </div>
+            </div>
+            <div class="o_fo_panel o_fo_recent">
+                <div class="o_fo_panel_head"><h2>Latest invoices and bills</h2></div>
+                <div t-if="!d.recent.length" class="o_fo_empty">Nothing recorded yet. Your first invoice will show here.</div>
+                <div class="o_fo_rec" t-foreach="d.recent" t-as="r" t-key="r.id" t-on-click="() => this.openMove(r.id)">
+                    <i t-attf-class="fa {{ r.kind === 'in' ? 'fa-arrow-down r_in' : 'fa-arrow-up r_out' }}" t-att-title="r.kind === 'in' ? 'Customer' : 'Vendor'"/>
+                    <div class="o_fo_rec_main"><b t-esc="r.partner or r.name"/><small><t t-esc="r.name"/> · <t t-esc="r.date"/></small></div>
+                    <div class="o_fo_rec_amt">
+                        <span t-esc="money(Math.abs(r.amount))"/>
+                        <em t-attf-class="st st_{{ r.state === 'draft' ? 'draft' : r.payment_state }}" t-esc="r.state === 'draft' ? 'Draft' : (r.payment_state === 'paid' or r.payment_state === 'in_payment' ? 'Paid' : r.payment_state === 'partial' ? 'Partly paid' : 'Unpaid')"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="o_fo_panel o_fo_journals">
+            <div class="o_fo_panel_head"><h2>Journals</h2></div>
+            <table>
+                <thead><tr><th>Journal</th><th>Type</th><th class="n">Drafts</th><th class="n">Late</th><th class="n">Balance</th><th/></tr></thead>
+                <tbody>
+                    <tr t-foreach="d.journals" t-as="j" t-key="j.id" t-on-click="() => this.openJournal(j)">
+                        <td><span t-attf-class="o_fo_jicon t_{{ j.type }}"><i t-attf-class="fa {{ j.icon }}" t-att-title="typeLabel(j.type)"/></span><b t-esc="j.name"/><small t-esc="j.code"/></td>
+                        <td><span t-attf-class="o_fo_chip t_{{ j.type }}" t-esc="typeLabel(j.type)"/></td>
+                        <td class="n"><t t-if="j.drafts" t-esc="j.drafts"/><t t-else="">–</t></td>
+                        <td class="n"><b t-if="j.overdue" class="late" t-esc="j.overdue"/><t t-else="">–</t></td>
+                        <td class="n"><t t-if="j.is_count"><t t-esc="j.amount"/> entries</t><t t-else="" t-esc="money(j.amount)"/></td>
+                        <td class="a"><button class="o_fo_btn o_fo_small" t-on-click="(ev) => this.newInJournal(j, ev)"><i class="fa fa-plus" title="New"/> New</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+</div>
+</t>
+</templates>
