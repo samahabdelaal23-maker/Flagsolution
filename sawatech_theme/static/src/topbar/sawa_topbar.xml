@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_theme.SearchPill">
+        <div class="o_sawa_search_wrap d-none d-md-flex align-items-center">
+            <button type="button" class="o_sawa_search_pill" t-on-click="open" title="Search (Ctrl+K)">
+                <i class="fa fa-search"/>
+                <span>Search...</span>
+                <kbd>Ctrl K</kbd>
+            </button>
+        </div>
+    </t>
+</templates>
