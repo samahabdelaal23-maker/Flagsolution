@@ -1,9 +1,9 @@
 {
-    'name': 'Flag CRM',
-    'summary': 'The Flag Solutions look for the CRM: pipeline board, opportunity page, lists and the win celebration',
-    'version': '18.0.1.0.1',
+    'name': 'SawaTech CRM',
+    'summary': 'SawaTech look for the CRM: pipeline board, opportunity page, lists and the win celebration',
+    'version': '18.0.1.0.2',
     'category': 'Sales/CRM',
-    'author': 'The Flag Solutions',
+    'author': 'SawaTech',
     'license': 'LGPL-3',
     'depends': ['crm'],
     'data': [
