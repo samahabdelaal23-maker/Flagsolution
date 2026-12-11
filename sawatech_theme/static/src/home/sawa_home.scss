@@ -1,0 +1,154 @@
+// SAWA — home screen
+$sawa-primary: #1565C0;
+$sawa-accent:  #12C6EE;
+$sawa-cream:   #F2F6FB;
+
+.o_sawa_home {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    background: $sawa-cream;
+}
+
+.o_sawa_home_hero {
+    background: linear-gradient(135deg, $sawa-primary 0%, darken($sawa-primary, 10%) 100%);
+    border-bottom: 4px solid $sawa-accent;
+    padding: 24px 48px 74px;
+    color: #fff;
+}
+
+.o_sawa_home_top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.o_sawa_home_logo {
+    height: 56px;
+    width: auto;
+    max-width: 260px;
+    object-fit: contain;
+    background: #fff;
+    padding: 6px 10px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
+}
+
+.o_sawa_home_clock {
+    text-align: end;
+    .o_sawa_home_time { font-size: 2rem; font-weight: 300; line-height: 1; }
+    .o_sawa_home_date { opacity: .85; margin-top: 4px; }
+}
+
+.o_sawa_home_greeting {
+    margin: 34px 0 18px;
+    font-weight: 300;
+    font-size: 2rem;
+    color: #fff;
+    span { font-weight: 600; color: lighten($sawa-accent, 12%); }
+}
+
+.o_sawa_home_search {
+    position: relative;
+    max-width: 460px;
+    i {
+        position: absolute;
+        top: 50%;
+        inset-inline-start: 16px;
+        transform: translateY(-50%);
+        color: $sawa-primary;
+    }
+    input {
+        width: 100%;
+        border: 0;
+        border-radius: 30px;
+        padding: 12px 18px 12px 44px;
+        font-size: 1rem;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+        outline: none;
+        &:focus { box-shadow: 0 0 0 3px rgba($sawa-accent, .6); }
+    }
+}
+
+.o_sawa_home_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 18px;
+    padding: 0 48px 48px;
+    margin-top: -40px;
+}
+
+.o_sawa_app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 12px 18px;
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba($sawa-primary, .12);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .06);
+    color: #333;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        border-color: $sawa-accent;
+        box-shadow: 0 10px 22px rgba(0, 0, 0, .12);
+        color: $sawa-primary;
+    }
+}
+
+.o_sawa_app_icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .18);
+    transition: transform .15s ease;
+    img { width: 100%; height: 100%; object-fit: cover; }
+    i { font-size: 28px; color: $sawa-primary; }
+}
+.o_sawa_app:hover .o_sawa_app_icon { transform: scale(1.06) rotate(-2deg); }
+
+.o_sawa_app_name {
+    text-align: center;
+    font-weight: 500;
+    font-size: .95rem;
+}
+
+.o_sawa_home_empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #777;
+    padding: 40px;
+}
+
+@media (max-width: 767px) {
+    .o_sawa_home_hero { padding: 20px 18px 60px; }
+    .o_sawa_home_logo { height: 44px; }
+    .o_sawa_home_greeting { font-size: 1.5rem; }
+    .o_sawa_home_grid {
+        padding: 0 16px 32px;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 12px;
+    }
+}
+
+.o_sawa_home_footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 0 28px;
+    color: #8a8f88;
+    font-size: .85rem;
+    img { width: 22px; height: 22px; border-radius: 5px; }
+    b { color: $sawa-primary; }
+}

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- The new home screen -->
+    <t t-name="sawatech_theme.SawaHome">
+        <div class="o_sawa_home">
+            <div class="o_sawa_home_hero">
+                <div class="o_sawa_home_top">
+                    <img class="o_sawa_home_logo" src="/web/binary/company_logo" alt="Company logo"/>
+                    <div class="o_sawa_home_clock">
+                        <div class="o_sawa_home_time" t-esc="timeText"/>
+                        <div class="o_sawa_home_date" t-esc="dateText"/>
+                    </div>
+                </div>
+                <h1 class="o_sawa_home_greeting">
+                    <t t-esc="greeting"/>, <span t-esc="userName"/>
+                </h1>
+                <div class="o_sawa_home_search">
+                    <i class="fa fa-search"/>
+                    <input type="text" placeholder="Search apps..."
+                           t-model="state.search"
+                           t-on-keydown="onSearchKeydown"
+                           autofocus="autofocus"/>
+                </div>
+            </div>
+
+            <div class="o_sawa_home_grid">
+                <t t-foreach="apps" t-as="app" t-key="app.id">
+                    <a class="o_sawa_app" href="#" t-on-click.prevent="() => this.openApp(app)"
+                       t-att-data-menu-xmlid="app.xmlid">
+                        <div class="o_sawa_app_icon">
+                            <img t-if="iconSrc(app)" t-att-src="iconSrc(app)" alt=""/>
+                            <i t-else="" class="fa fa-th-large"/>
+                        </div>
+                        <div class="o_sawa_app_name" t-esc="app.name"/>
+                    </a>
+                </t>
+                <div t-if="!apps.length" class="o_sawa_home_empty">No apps found</div>
+            </div>
+            <div class="o_sawa_home_footer">
+                <img src="/sawatech_theme/static/src/img/sawa_mark.png" alt=""/>
+                <b>SawaTech</b> · Powered by Odoo
+            </div>
+        </div>
+    </t>
+
+    <!-- Top bar: replace the apps dropdown with a button that opens the home screen -->
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]" position="replace">
+            <div t-if="!isScopedApp" class="o_navbar_apps_menu">
+                <button class="o_sawa_home_btn" title="Home" data-hotkey="h"
+                        t-on-click="() => this.env.services.action.doAction('home', { clearBreadcrumbs: true })">
+                    <i class="oi oi-apps"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+
+</templates>
