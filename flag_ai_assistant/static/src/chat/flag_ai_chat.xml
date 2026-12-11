@@ -2,14 +2,14 @@
 <templates xml:space="preserve">
     <t t-name="flag_ai_assistant.Chat">
         <div class="o_flag_ai d-flex align-items-center">
-            <button type="button" class="o_flag_ai_btn btn" title="Flag Assistant" t-on-click="toggle">
+            <button type="button" class="o_flag_ai_btn btn" title="SawaTech Assistant" t-on-click="toggle">
                 <i class="fa fa-magic"/>
             </button>
             <div t-if="state.open" class="o_flag_ai_panel" dir="auto">
                 <div class="o_flag_ai_head">
                     <div class="o_flag_ai_logo"><i class="fa fa-magic"/></div>
                     <div class="flex-grow-1">
-                        <div class="o_flag_ai_title">Flag Assistant</div>
+                        <div class="o_flag_ai_title">SawaTech Assistant</div>
                         <div class="o_flag_ai_sub">مساعد النظام · Ask me anything about the system</div>
                     </div>
                     <button class="btn btn-link o_flag_ai_icon" title="New chat" t-on-click="clear"><i class="fa fa-refresh"/></button>
