@@ -7,6 +7,6 @@
     <!-- Name of the installable web app (phone / desktop shortcut) -->
     <record id="flag_web_app_name" model="ir.config_parameter">
         <field name="key">web.web_app_name</field>
-        <field name="value">Flag</field>
+        <field name="value">SawaTech</field>
     </record>
 </odoo>
