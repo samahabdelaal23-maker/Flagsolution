@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//app[@name='general_settings']" position="inside">
-                <block title="Flag Assistant" name="flag_ai_setting_container">
+                <block title="SawaTech Assistant" name="flag_ai_setting_container">
                     <setting id="flag_ai_setting" string="AI help assistant"
                              help="The chat icon in the top bar answers users' questions about where to find things and how to use them.">
                         <div class="content-group">
