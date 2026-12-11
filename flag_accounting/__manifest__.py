@@ -1,9 +1,9 @@
 {
-    'name': 'Flag Accounting',
+    'name': 'SawaTech Accounting',
     'summary': 'Grouped chart of accounts with automatic codes, on-screen financial reports and a new accounting dashboard',
-    'version': '18.0.1.2.0',
+    'version': '18.0.1.2.1',
     'category': 'Accounting/Accounting',
-    'author': 'The Flag Solutions',
+    'author': 'SawaTech',
     'license': 'LGPL-3',
     'depends': ['account'],
     'data': [
