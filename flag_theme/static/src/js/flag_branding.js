@@ -18,7 +18,7 @@ const stripOdoo = (text) => (text ? String(text).replace(/^Odoo\s+/i, "") : text
 registry.category("services").add("flag_title", {
     dependencies: ["title"],
     start(env, { title }) {
-        title.setParts({ zopenerp: "Flag" });
+        title.setParts({ zopenerp: "SawaTech" });
     },
 });
 

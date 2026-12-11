@@ -1,5 +1,5 @@
 /** @odoo-module **/
-// Settings page: use The Flag Solutions icons for every app on the left list
+// Settings page: use SawaTech icons for every app on the left list
 import { patch } from "@web/core/utils/patch";
 import { SettingsFormCompiler } from "@web/webclient/settings_form_view/settings_form_compiler";
 
@@ -47,8 +47,8 @@ function letterIcon(label) {
     const letter = ((label || "?").trim()[0] || "?").toUpperCase().replace(/[<>&"']/g, "");
     const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">' +
-        '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E8075"/><stop offset="1" stop-color="#4E5D55"/></linearGradient>' +
-        '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0DFA8"/><stop offset="1" stop-color="#C2A35A"/></linearGradient></defs>' +
+        '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A7DD1"/><stop offset="1" stop-color="#0E3F80"/></linearGradient>' +
+        '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A6ECF8"/><stop offset="1" stop-color="#12C6EE"/></linearGradient></defs>' +
         '<rect width="128" height="128" rx="28" fill="url(#bg)"/>' +
         `<text x="64" y="84" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="url(#gd)">${letter}</text></svg>`;
     return "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
