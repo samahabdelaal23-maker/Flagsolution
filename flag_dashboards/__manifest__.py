@@ -1,9 +1,9 @@
 {
-    'name': 'Flag Dashboards',
+    'name': 'SawaTech Dashboards',
     'summary': 'A Flag overview screen for every app: key figures, a six-month chart, latest records and shortcuts',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'category': 'Productivity',
-    'author': 'The Flag Solutions',
+    'author': 'SawaTech',
     'license': 'LGPL-3',
     'depends': ['web', 'mail'],
     'data': [
