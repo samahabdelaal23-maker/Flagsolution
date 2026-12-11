@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <!-- Website wraps the login page in the public site header/footer.
-         Switch that off so /web/login keeps the Flag glass design. -->
-    <record id="website.login_layout" model="ir.ui.view">
-        <field name="active" eval="False"/>
-    </record>
-</odoo>
