@@ -55,7 +55,7 @@
 
             <div class="o_flag_sb_foot">
                 <img src="/flag_theme/static/src/img/flag_mark.png" alt=""/>
-                <span class="o_flag_sb_txt">The Flag Solutions</span>
+                <span class="o_flag_sb_txt"><b>SawaTech</b><small>Powered by Odoo</small></span>
             </div>
         </aside>
     </t>
