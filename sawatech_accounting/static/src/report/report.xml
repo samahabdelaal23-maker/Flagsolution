@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="sawatech_accounting.FinancialReport">
+<div class="o_action o_sawa_report_screen">
+    <div class="o_fr_panel">
+        <div class="o_fr_left">
+            <button class="btn btn-primary" t-on-click="printPdf">PDF</button>
+            <button class="btn btn-secondary" t-on-click="exportXlsx">XLSX</button>
+            <span class="o_fr_title" t-esc="state.data?.title or ''"/>
+            <i t-if="state.loading" class="fa fa-circle-o-notch fa-spin o_fr_spin" title="Loading"/>
+        </div>
+        <div class="o_fr_filters" t-if="state.options">
+            <!-- dates -->
+            <div class="o_fr_dd">
+                <button class="btn btn-secondary" t-on-click="() => this.toggleMenu('date')"><i class="fa fa-calendar" title="Dates"/> <t t-esc="dateLabel"/></button>
+                <div class="o_fr_menu" t-if="state.menu === 'date'">
+                    <t t-if="!isAsOf">
+                        <a t-foreach="state.filters.presets" t-as="p" t-key="p.key" t-attf-class="o_fr_item {{ state.options.preset === p.key ? 'selected' : '' }}" t-on-click="() => this.setPreset(p)" t-esc="p.label"/>
+                        <div class="o_fr_sep"/>
+                        <div class="o_fr_range">
+                            <label>From</label><input type="date" class="o_input" t-att-value="state.options.date_from" t-on-change="(ev) => this.setDate('date_from', ev)"/>
+                            <label>To</label><input type="date" class="o_input" t-att-value="state.options.date_to" t-on-change="(ev) => this.setDate('date_to', ev)"/>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <t t-foreach="state.filters.presets" t-as="p" t-key="p.key">
+                            <a t-if="['today','last_month','last_year'].includes(p.key)" class="o_fr_item" t-on-click="() => this.setPreset(p)">
+                                <t t-if="p.key === 'today'">Today</t><t t-else="">End of <t t-esc="p.label"/></t>
+                            </a>
+                        </t>
+                        <div class="o_fr_sep"/>
+                        <div class="o_fr_range"><label>As of</label><input type="date" class="o_input" t-att-value="state.options.date_to" t-on-change="(ev) => this.setDate('date_to', ev)"/></div>
+                    </t>
+                </div>
+            </div>
+            <!-- comparison -->
+            <div class="o_fr_dd" t-if="kind === 'bs' or kind === 'pl'">
+                <button class="btn btn-secondary" t-on-click="() => this.toggleMenu('comp')"><i class="fa fa-percent" title="Comparison"/> <t t-esc="comparisonLabel"/></button>
+                <div class="o_fr_menu" t-if="state.menu === 'comp'">
+                    <a t-attf-class="o_fr_item {{ state.options.comparison === 'none' ? 'selected' : '' }}" t-on-click="() => this.setComparison('none')">No comparison</a>
+                    <a t-attf-class="o_fr_item {{ state.options.comparison === 'previous_period' ? 'selected' : '' }}" t-on-click="() => this.setComparison('previous_period')">Previous Period</a>
+                    <a t-attf-class="o_fr_item {{ state.options.comparison === 'previous_year' ? 'selected' : '' }}" t-on-click="() => this.setComparison('previous_year')">Same Period Last Year</a>
+                </div>
+            </div>
+            <!-- partners -->
+            <div class="o_fr_dd" t-if="isPartnerReport">
+                <button class="btn btn-secondary" t-on-click="openPartnerMenu"><i class="fa fa-users" title="Partners"/> <t t-esc="partnerLabel"/></button>
+                <div class="o_fr_menu o_fr_partners" t-if="state.menu === 'partners'">
+                    <div class="o_fr_ptypes" t-if="canChooseType">
+                        <a t-attf-class="{{ state.options.partner_type === 'all' ? 'on' : '' }}" t-on-click="() => this.setPartnerType('all')">All</a>
+                        <a t-attf-class="{{ state.options.partner_type === 'customer' ? 'on' : '' }}" t-on-click="() => this.setPartnerType('customer')">Customers</a>
+                        <a t-attf-class="{{ state.options.partner_type === 'vendor' ? 'on' : '' }}" t-on-click="() => this.setPartnerType('vendor')">Vendors</a>
+                    </div>
+                    <div class="o_fr_psearch"><input class="o_input" placeholder="Search a name" t-att-value="state.partnerTerm" t-on-input="onPartnerInput"/></div>
+                    <div class="o_fr_chips" t-if="selectedPartners.length">
+                        <span t-foreach="selectedPartners" t-as="p" t-key="p.id" class="o_fr_chip"><t t-esc="p.name"/> <i class="fa fa-times" title="Remove" t-on-click="() => this.togglePartner(p)"/></span>
+                        <a class="o_fr_clear" t-on-click="allPartners">Clear</a>
+                    </div>
+                    <div class="o_fr_sep"/>
+                    <div class="o_fr_plist">
+                        <a t-foreach="state.partnerResults" t-as="p" t-key="p.id" t-attf-class="o_fr_item {{ state.options.partner_ids.includes(p.id) ? 'selected' : '' }}" t-on-click="() => this.togglePartner(p)" t-esc="p.name"/>
+                        <div t-if="!state.partnerResults.length" class="o_fr_none">No match</div>
+                    </div>
+                </div>
+            </div>
+            <!-- journals -->
+            <div class="o_fr_dd">
+                <button class="btn btn-secondary" t-on-click="() => this.toggleMenu('journals')"><i class="fa fa-book" title="Journals"/> <t t-esc="journalLabel"/></button>
+                <div class="o_fr_menu o_fr_menu_scroll" t-if="state.menu === 'journals'">
+                    <a t-attf-class="o_fr_item {{ !state.options.journal_ids.length ? 'selected' : '' }}" t-on-click="allJournals">All Journals</a>
+                    <div class="o_fr_sep"/>
+                    <a t-foreach="state.filters.journals" t-as="j" t-key="j.id" t-attf-class="o_fr_item {{ state.options.journal_ids.includes(j.id) ? 'selected' : '' }}" t-on-click="() => this.toggleJournal(j)">
+                        <t t-esc="j.name"/> <small t-esc="j.code"/>
+                    </a>
+                </div>
+            </div>
+            <!-- options -->
+            <div class="o_fr_dd">
+                <button class="btn btn-secondary" t-on-click="() => this.toggleMenu('opts')"><i class="fa fa-sliders" title="Options"/> <t t-if="state.options.include_draft">With Draft Entries</t><t t-else="">Posted Entries</t></button>
+                <div class="o_fr_menu" t-if="state.menu === 'opts'">
+                    <a t-attf-class="o_fr_item {{ state.options.include_draft ? 'selected' : '' }}" t-on-click="() => this.toggleOption('include_draft')">Include draft entries</a>
+                    <a t-attf-class="o_fr_item {{ state.options.hide_zero ? 'selected' : '' }}" t-on-click="() => this.toggleOption('hide_zero')">Hide lines at 0</a>
+                </div>
+            </div>
+            <button class="btn btn-secondary" t-if="hasFoldable" t-on-click="unfoldAll">
+                <i t-attf-class="fa {{ allUnfolded ? 'fa-compress' : 'fa-expand' }}" title="Unfold"/> <t t-if="allUnfolded">Fold all</t><t t-else="">Unfold all</t>
+            </button>
+        </div>
+    </div>
+    <div class="o_fr_backdrop" t-if="state.menu" t-on-click="closeMenu"/>
+
+    <div class="o_fr_scroll">
+        <div class="o_fr_banner" t-if="state.data and state.data.unposted and !state.options.include_draft">
+            There are <a href="#" t-on-click.prevent="openUnposted">unposted Journal Entries</a> prior or included in this period.
+        </div>
+        <div class="o_fr_sheet" t-if="state.data">
+            <table t-attf-class="o_fr_table o_fr_{{ kind }}">
+                <thead>
+                    <tr>
+                        <th class="o_fr_name"/>
+                        <th t-foreach="state.data.columns" t-as="c" t-key="c_index" t-attf-class="o_fr_col {{ c.text ? 'o_fr_text' : '' }}">
+                            <div class="o_fr_colhead" t-esc="c.label"/>
+                            <div class="o_fr_colsub" t-if="c.sub" t-esc="c.sub"/>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="l" t-key="l.id" t-attf-class="o_fr_line k_{{ l.kind }} {{ l.unfoldable or l.kind === 'account' or l.kind === 'move' ? 'o_fr_click' : '' }}" t-on-click="() => this.toggle(l)">
+                        <td class="o_fr_name" t-attf-style="padding-left: {{ 12 + (l.level or 0) * 22 }}px">
+                            <i t-if="l.unfoldable" t-attf-class="fa {{ state.unfolded[l.id] ? 'fa-caret-down' : 'fa-caret-right' }} o_fr_caret" title="Unfold"/>
+                            <span t-esc="l.name"/>
+                        </td>
+                        <t t-if="l.values and l.values.length">
+                            <td t-foreach="l.values" t-as="v" t-key="v_index" t-attf-class="o_fr_val {{ v.raw !== undefined ? '' : 'o_fr_text' }} {{ v.raw &lt; 0 and !v.pct ? 'o_fr_neg' : '' }} {{ v.pct ? (v.good ? 'o_fr_up' : 'o_fr_down') : '' }} {{ v.raw !== undefined and !v.raw and !v.pct ? 'o_fr_zero' : '' }}" t-esc="v.text"/>
+                        </t>
+                        <t t-else="">
+                            <td t-foreach="state.data.columns" t-as="c" t-key="c_index"/>
+                        </t>
+                    </tr>
+                    <tr t-if="!rows.length"><td class="o_fr_empty" t-att-colspan="state.data.columns.length + 1">No data for this period.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</t>
+</templates>

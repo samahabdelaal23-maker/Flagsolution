@@ -1,0 +1,66 @@
+// The Sawa Solutions: financial reports, standard layout
+.o_action_manager:has(> .o_sawa_report_screen) { position: relative; }
+
+.o_sawa_report_screen {
+    position: absolute; inset: 0; display: flex; flex-direction: column; background: #F6F7F9;
+
+    .o_fr_panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
+        background: #fff; padding: 10px 16px; border-bottom: 1px solid #E3E6EA; z-index: 3; }
+    .o_fr_left { display: flex; align-items: center; gap: 6px;
+        .o_fr_title { font-size: 18px; margin-left: 8px; }
+        .o_fr_spin { color: #8E959B; margin-left: 6px; } }
+    .o_fr_filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .o_fr_dd { position: relative; }
+    .o_fr_menu { position: absolute; top: calc(100% + 4px); left: 0; min-width: 230px; background: #fff; border: 1px solid #DEE2E6;
+        border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); padding: 6px 0; z-index: 10;
+        &.o_fr_menu_scroll { max-height: 360px; overflow-y: auto; } }
+    .o_fr_item { display: block; padding: 6px 16px 6px 30px; color: #374151; cursor: pointer; position: relative; white-space: nowrap;
+        &:hover { background: #F3F4F6; color: #111; }
+        small { color: #9CA3AF; margin-left: 6px; }
+        &.selected::before { content: "\f00c"; font-family: FontAwesome; position: absolute; left: 10px; color: var(--primary, #714B67); } }
+    .o_fr_sep { border-top: 1px solid #EEE; margin: 6px 0; }
+    .o_fr_range { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: center; padding: 4px 16px 8px;
+        label { color: #6B7280; font-size: 12px; } }
+    .o_fr_partners { width: 300px; padding-top: 8px;
+        .o_fr_ptypes { display: flex; margin: 0 12px 8px; border: 1px solid #DEE2E6; border-radius: 6px; overflow: hidden;
+            a { flex: 1; text-align: center; padding: 5px 0; cursor: pointer; color: #374151; font-size: 13px;
+                &.on { background: var(--primary, #714B67); color: #fff; } } }
+        .o_fr_psearch { padding: 0 12px; input { width: 100%; } }
+        .o_fr_chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px 0; align-items: center; }
+        .o_fr_chip { background: #EEF0F3; border-radius: 12px; padding: 2px 8px; font-size: 12px;
+            i { cursor: pointer; margin-left: 4px; color: #6B7280; } }
+        .o_fr_clear { font-size: 12px; cursor: pointer; margin-left: 4px; }
+        .o_fr_plist { max-height: 300px; overflow-y: auto; }
+        .o_fr_none { padding: 8px 16px; color: #9CA3AF; font-size: 13px; } }
+    .o_fr_backdrop { position: fixed; inset: 0; z-index: 2; }
+
+    .o_fr_scroll { flex: 1; overflow: auto; }
+    .o_fr_banner { background: #D8ECF1; color: #1E4E5C; text-align: center; padding: 14px 16px; font-size: 14px;
+        a { font-weight: 600; color: #134552; } }
+    .o_fr_sheet { max-width: 1240px; margin: 24px auto 40px; background: #fff; border: 1px solid #E3E6EA; border-radius: 4px; padding: 28px 30px; }
+
+    .o_fr_table { width: 100%; border-collapse: collapse; font-size: 14px;
+        thead th { padding: 0 10px 12px; vertical-align: bottom; }
+        .o_fr_col { text-align: right; min-width: 150px; width: 1%; white-space: nowrap;
+            .o_fr_colhead { border: 1px solid #DEE2E6; padding: 8px 14px; text-align: center; font-weight: 600; }
+            .o_fr_colsub { padding-top: 10px; font-weight: 600; text-align: right; padding-right: 4px; }
+            &.o_fr_text { text-align: left; min-width: 100px; .o_fr_colhead { text-align: left; } } }
+        td { padding: 9px 10px; border-bottom: 1px solid #EDEFF2; }
+        .o_fr_val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;
+            &.o_fr_text { text-align: left; white-space: normal; color: #4B5563; }
+            &.o_fr_zero { color: #C2C7CC; }
+            &.o_fr_neg { color: #B42318; }
+            &.o_fr_up { color: #15803D; } &.o_fr_down { color: #B42318; } }
+        .o_fr_caret { width: 14px; color: #9CA3AF; margin-left: -18px; margin-right: 4px; }
+        .o_fr_click { cursor: pointer; &:hover td { background: #F8F9FA; } }
+        .k_header td { background: #DDDDE1; font-weight: 700; text-transform: uppercase; border-bottom: 0; padding-top: 11px; padding-bottom: 11px; }
+        .k_section td { font-weight: 700; }
+        .k_total td { font-weight: 700; }
+        .k_grand td { font-weight: 700; border-top: 2px solid #9CA3AF; background: #FAFAFB; }
+        .k_account td { color: #4B5563; font-size: 13px; }
+        .o_fr_gl .k_account td { color: #111827; font-size: 14px; font-weight: 500; }
+        .k_initial td { font-style: italic; color: #6B7280; font-size: 13px; }
+        .k_move td { font-size: 13px; color: #374151; }
+        .k_more td { color: #9CA3AF; font-size: 12px; font-style: italic; }
+        .o_fr_empty { text-align: center; color: #9CA3AF; padding: 40px; } }
+}
