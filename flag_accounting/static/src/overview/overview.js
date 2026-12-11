@@ -10,7 +10,7 @@ const TYPE_LABELS = {
     general: "Miscellaneous", credit: "Credit card",
 };
 
-// The Flag Solutions accounting overview: key figures, a six-month chart,
+// SawaTech accounting overview: key figures, a six-month chart,
 // a table of journals and the latest invoices.
 export class FlagAccountingOverview extends Component {
     static template = "flag_accounting.Overview";
