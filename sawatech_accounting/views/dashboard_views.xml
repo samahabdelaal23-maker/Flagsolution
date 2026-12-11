@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="account_journal_dashboard_kanban_sawa" model="ir.ui.view">
+        <field name="name">account.journal.dashboard.kanban.sawa</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.account_journal_dashboard_kanban_view"/>
+        <field name="arch" type="xml">
+            <!-- a coloured icon in front of every journal name -->
+            <xpath expr="//t[@t-name='JournalTop']/span/t[1]" position="before">
+                <span t-attf-class="o_fj_icon o_fj_{{journal_type}}">
+                    <i t-if="journal_type == 'sale'" class="fa fa-file-text-o" title="Sales"/>
+                    <i t-elif="journal_type == 'purchase'" class="fa fa-shopping-bag" title="Purchases"/>
+                    <i t-elif="journal_type == 'bank'" class="fa fa-university" title="Bank"/>
+                    <i t-elif="journal_type == 'cash'" class="fa fa-money" title="Cash"/>
+                    <i t-elif="journal_type == 'credit'" class="fa fa-credit-card" title="Credit card"/>
+                    <i t-else="" class="fa fa-book" title="Journal"/>
+                </span>
+            </xpath>
+            <!-- our own short hints instead of the stock marketing lines -->
+            <xpath expr="//t[@name='empty_journal_helper']" position="replace">
+                <t t-if="journal_is_empty" name="empty_journal_helper">
+                    <span class="o_fj_hint" t-if="journal_type == 'sale'">No invoices yet. Create the first one.</span>
+                    <span class="o_fj_hint" t-if="journal_type == 'purchase'">No bills yet. Record the first one.</span>
+                    <span class="o_fj_hint" t-if="journal_type == 'bank'">No bank lines yet. Add or import them.</span>
+                </t>
+            </xpath>
+        </field>
+    </record>
+</odoo>

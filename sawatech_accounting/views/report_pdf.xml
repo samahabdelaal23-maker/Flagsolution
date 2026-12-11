@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_financial_pdf" model="ir.actions.report">
+        <field name="name">Financial Report</field>
+        <field name="model">sawa.financial.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_accounting.report_financial_pdf</field>
+        <field name="report_file">sawatech_accounting.report_financial_pdf</field>
+    </record>
+
+    <template id="report_financial_pdf">
+        <t t-call="web.html_container">
+            <t t-set="o" t-value="company"/>
+            <t t-call="web.external_layout">
+                <div class="page o_sawa_pdf">
+                    <style>
+                        .o_sawa_pdf table { width: 100%; border-collapse: collapse; font-size: 11px; }
+                        .o_sawa_pdf th { text-align: right; border-bottom: 1px solid #999; padding: 4px 6px; }
+                        .o_sawa_pdf th.t, .o_sawa_pdf td.t { text-align: left; }
+                        .o_sawa_pdf td { padding: 3px 6px; border-bottom: 1px solid #eee; text-align: right; }
+                        .o_sawa_pdf tr.k_header td { background: #DDDDE1; font-weight: bold; }
+                        .o_sawa_pdf tr.k_section td, .o_sawa_pdf tr.k_total td { font-weight: bold; }
+                        .o_sawa_pdf tr.k_grand td { font-weight: bold; border-top: 1px solid #333; }
+                        .o_sawa_pdf tr.k_account td, .o_sawa_pdf tr.k_move td { color: #444; }
+                    </style>
+                    <h3 t-esc="report['title']"/>
+                    <p><t t-esc="report['company']"/> · <t t-esc="report['period_label']"/>
+                        <t t-if="report['options'].get('include_draft')"> · including unposted entries</t></p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="t"/>
+                                <th t-foreach="report['columns']" t-as="c" t-att-class="'t' if c.get('text') else ''">
+                                    <t t-esc="c['label']"/>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="report['lines']" t-as="l" t-att-class="'k_%s' % l.get('kind')">
+                                <td class="t" t-att-style="'padding-left: %spx' % (6 + 14 * (l.get('level') or 0))" t-esc="l.get('name')"/>
+                                <td t-foreach="l.get('values') or []" t-as="v" t-att-class="'' if 'raw' in v else 't'" t-esc="v.get('text')"/>
+                                <t t-if="not l.get('values')">
+                                    <td t-foreach="report['columns']" t-as="c"/>
+                                </t>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
