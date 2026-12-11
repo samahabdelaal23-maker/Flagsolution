@@ -1,0 +1,31 @@
+{
+    'name': 'SawaTech Accounting',
+    'summary': 'Grouped chart of accounts with automatic codes, on-screen financial reports and a new accounting dashboard',
+    'version': '18.0.1.2.1',
+    'category': 'Accounting/Accounting',
+    'author': 'SawaTech',
+    'license': 'LGPL-3',
+    'depends': ['account'],
+    'data': [
+        'views/sawa_accounting_views.xml',
+        'views/dashboard_views.xml',
+        'views/report_pdf.xml',
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'sawatech_accounting/static/src/coa/coa.js',
+            'sawatech_accounting/static/src/coa/coa.xml',
+            'sawatech_accounting/static/src/coa/coa.scss',
+            'sawatech_accounting/static/src/report/report.js',
+            'sawatech_accounting/static/src/report/report.xml',
+            'sawatech_accounting/static/src/report/report.scss',
+            'sawatech_accounting/static/src/dashboard/dashboard_graph.js',
+            'sawatech_accounting/static/src/dashboard/dashboard.scss',
+            'sawatech_accounting/static/src/overview/overview.js',
+            'sawatech_accounting/static/src/overview/overview.xml',
+            'sawatech_accounting/static/src/overview/overview.scss',
+        ],
+    },
+    'uninstall_hook': 'uninstall_hook',
+    'installable': True,
+}
