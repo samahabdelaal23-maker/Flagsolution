@@ -56,9 +56,9 @@ ICON_BY_MODULE = {
 FALLBACK_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
     '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
-    '<stop offset="0" stop-color="#6E8075"/><stop offset="1" stop-color="#4E5D55"/></linearGradient>'
+    '<stop offset="0" stop-color="#2A7DD1"/><stop offset="1" stop-color="#0E3F80"/></linearGradient>'
     '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1">'
-    '<stop offset="0" stop-color="#F0DFA8"/><stop offset="1" stop-color="#C2A35A"/></linearGradient></defs>'
+    '<stop offset="0" stop-color="#A6ECF8"/><stop offset="1" stop-color="#12C6EE"/></linearGradient></defs>'
     '<rect width="128" height="128" rx="28" fill="url(#bg)"/>'
     '<text x="64" y="84" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" '
     'font-size="54" font-weight="700" fill="url(#gd)">%s</text></svg>'
@@ -80,7 +80,7 @@ def _letter_icon(app_name):
 
 # Bump this when the icon set changes: it changes the menus hash, so browsers
 # download the menus again instead of showing old cached icons.
-ICONS_VERSION = '2'
+ICONS_VERSION = '3'
 
 
 class IrUiMenu(models.Model):
@@ -93,7 +93,7 @@ class IrUiMenu(models.Model):
         return menus
 
     def load_web_menus(self, debug):
-        """Replace every app icon with The Flag Solutions icon set."""
+        """Replace every app icon with SawaTech icon set."""
         menus = super().load_web_menus(debug)
         root = menus.get('root') or {}
         for menu_id in root.get('children', []):

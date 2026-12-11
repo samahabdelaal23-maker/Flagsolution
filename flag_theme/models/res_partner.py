@@ -4,11 +4,11 @@ import re
 from odoo import api, models
 from odoo.tools.misc import file_open
 
-BOT_NAME = 'Flag Assistant'
+BOT_NAME = 'SawaTech Assistant'
 WORDS = [
     (re.compile(r'@?OdooBot', re.I), BOT_NAME),
     (re.compile(r"Odoo's", re.I), "The system's"),
-    (re.compile(r'\bOdoo\b'), 'The Flag Solutions'),
+    (re.compile(r'\bOdoo\b'), 'SawaTech'),
 ]
 
 
