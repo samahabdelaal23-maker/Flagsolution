@@ -1,11 +1,11 @@
 // The Flag Solutions: Accounting dashboard cards
-$fj-green: #5F6F66;
-$fj-gold: #C2A35A;
-$fj-ink: #26302B;
+$fj-green: #1565C0;
+$fj-gold: #12C6EE;
+$fj-ink: #0A1E46;
 
 .o_account_kanban.o_kanban_view .o_kanban_renderer,
 .o_kanban_view.o_account_kanban .o_kanban_renderer {
-    background-color: #F4F4EF;
+    background-color: #F2F6FB;
     background-image: radial-gradient(rgba($fj-green, .10) 1px, transparent 1px);
     background-size: 22px 22px;
     padding: 14px !important;
@@ -24,7 +24,7 @@ $fj-ink: #26302B;
         border: 0 !important;
         border-radius: 18px !important;
         background: #fff;
-        box-shadow: 0 4px 16px rgba(30, 40, 35, .07);
+        box-shadow: 0 4px 16px rgba(10, 30, 70, .07);
         padding: 18px 20px 14px !important;
         margin: 0 !important;
         width: auto !important;
@@ -41,7 +41,7 @@ $fj-ink: #26302B;
             background: linear-gradient(90deg, $fj-green, $fj-gold);
         }
         &::after { display: none !important; }   // Odoo's coloured left bar
-        &:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(30, 40, 35, .12); }
+        &:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(10, 30, 70, .12); }
         // the coloured left bar Odoo uses for highlight colours
         &.oe_kanban_color_0, &[class*="o_kanban_color_"] { border-left: 0 !important; }
         .o_kanban_card_header, a.fs-4, span.fs-4 { color: $fj-ink !important; }
@@ -52,14 +52,14 @@ $fj-ink: #26302B;
             width: 34px; height: 34px; border-radius: 11px; margin-right: 10px;
             color: #fff; font-size: 15px; align-self: center;
             background: $fj-green;
-            &.o_fj_sale { background: #4F8A63; }
+            &.o_fj_sale { background: #0E8BE0; }
             &.o_fj_purchase { background: #B4614B; }
             &.o_fj_bank { background: #4F7896; }
             &.o_fj_cash { background: $fj-gold; }
             &.o_fj_credit { background: #7B67A6; }
-            &.o_fj_general { background: #7D8580; }
+            &.o_fj_general { background: #7C8AA0; }
         }
-        .o_fj_hint { display: block; margin-top: 6px; color: #8A908C; font-size: 12.5px; }
+        .o_fj_hint { display: block; margin-top: 6px; color: #8892A3; font-size: 12.5px; }
 
         // main buttons
         .btn-primary {

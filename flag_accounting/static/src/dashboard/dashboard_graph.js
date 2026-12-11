@@ -3,8 +3,8 @@
 import { JournalDashboardGraphField } from "@web/views/fields/journal_dashboard_graph/journal_dashboard_graph_field";
 import { patch } from "@web/core/utils/patch";
 
-const GREEN = "#5F6F66";
-const GOLD = "#C2A35A";
+const GREEN = "#1565C0";
+const GOLD = "#12C6EE";
 const PALE = "#E7E8E1";
 
 patch(JournalDashboardGraphField.prototype, {
@@ -47,7 +47,7 @@ patch(JournalDashboardGraphField.prototype, {
         ds.maxBarThickness = 26;
         config.options.scales.x.grid = { display: false };
         config.options.scales.x.border = { display: false };
-        config.options.scales.x.ticks = { ...(config.options.scales.x.ticks || {}), color: "#8A908C", font: { size: 11 } };
+        config.options.scales.x.ticks = { ...(config.options.scales.x.ticks || {}), color: "#8892A3", font: { size: 11 } };
         return config;
     },
 });
