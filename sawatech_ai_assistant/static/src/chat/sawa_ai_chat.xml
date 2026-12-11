@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_ai_assistant.Chat">
+        <div class="o_sawa_ai d-flex align-items-center">
+            <button type="button" class="o_sawa_ai_btn btn" title="SawaTech Assistant" t-on-click="toggle">
+                <i class="fa fa-magic"/>
+            </button>
+            <div t-if="state.open" class="o_sawa_ai_panel" dir="auto">
+                <div class="o_sawa_ai_head">
+                    <div class="o_sawa_ai_logo"><i class="fa fa-magic"/></div>
+                    <div class="flex-grow-1">
+                        <div class="o_sawa_ai_title">SawaTech Assistant</div>
+                        <div class="o_sawa_ai_sub">مساعد النظام · Ask me anything about the system</div>
+                    </div>
+                    <button class="btn btn-link o_sawa_ai_icon" title="New chat" t-on-click="clear"><i class="fa fa-refresh"/></button>
+                    <button class="btn btn-link o_sawa_ai_icon" title="Close" t-on-click="toggle"><i class="fa fa-times"/></button>
+                </div>
+                <div class="o_sawa_ai_list" t-ref="list" t-on-click="onListClick">
+                    <t t-if="!state.messages.length">
+                        <div class="o_sawa_ai_welcome">
+                            <div class="o_sawa_ai_welcome_title">أهلاً 👋 اسألني عن أي حاجة في السيستم</div>
+                        </div>
+                    </t>
+                    <t t-foreach="state.messages" t-as="m" t-key="m_index">
+                        <div t-attf-class="o_sawa_ai_msg o_sawa_ai_{{m.role}} {{m.error ? 'o_sawa_ai_error' : ''}}" dir="auto">
+                            <t t-out="render(m)"/>
+                        </div>
+                    </t>
+                    <div t-if="state.busy" class="o_sawa_ai_msg o_sawatech_ai_assistant o_sawa_ai_typing">
+                        <span/><span/><span/>
+                    </div>
+                </div>
+                <div class="o_sawa_ai_input">
+                    <textarea t-ref="input" rows="1" dir="auto" placeholder="اكتب سؤالك… / Type your question…"
+                              t-model="state.input" t-on-keydown="onKeydown"/>
+                    <button class="btn o_sawa_ai_send" t-att-disabled="state.busy or !state.input.trim()" t-on-click="() => this.send()">
+                        <i class="fa fa-paper-plane"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
