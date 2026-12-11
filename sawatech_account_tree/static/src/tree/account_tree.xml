@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_account_tree.Tree">
+        <div class="o_action o_sawa_tree">
+            <!-- Header -->
+            <div class="o_ft_head">
+                <div class="o_ft_title">
+                    <div class="o_ft_title_icon"><i class="fa fa-tree"/></div>
+                    <div>
+                        <h1>Chart of Accounts</h1>
+                        <div class="o_ft_sub"><t t-esc="data.company"/> · <t t-esc="totalCount"/> accounts</div>
+                    </div>
+                </div>
+                <div class="o_ft_tools">
+                    <div class="o_ft_search">
+                        <i class="fa fa-search"/>
+                        <input type="text" placeholder="Search code or name…" t-model="state.search"/>
+                        <button t-if="state.search" class="o_ft_clear" t-on-click="() => this.state.search = ''" title="Clear"><i class="fa fa-times"/></button>
+                    </div>
+                    <label class="o_ft_switch" title="Show deprecated accounts">
+                        <input type="checkbox" t-model="state.showDeprecated"/>
+                        <span>Deprecated</span>
+                    </label>
+                    <button class="btn o_ft_btn" t-on-click="expandAll" title="Open all branches"><i class="fa fa-expand"/> Expand</button>
+                    <button class="btn o_ft_btn" t-on-click="collapseAll" title="Fold all branches"><i class="fa fa-compress"/> Collapse</button>
+                    <button class="btn o_ft_btn" t-on-click="openList" title="Classic list"><i class="fa fa-list"/> List</button>
+                    <button t-if="data.can_create" class="btn o_ft_btn_primary" t-on-click="() => this.newAccount()"><i class="fa fa-plus"/> New Account</button>
+                </div>
+            </div>
+
+            <!-- Category summary -->
+            <div class="o_ft_summary">
+                <t t-foreach="summary" t-as="s" t-key="s.key">
+                    <button t-attf-class="o_ft_card {{state.focus === s.key ? 'o_ft_active' : ''}} {{state.focus and state.focus !== s.key ? 'o_ft_dim' : ''}}"
+                            t-attf-style="--c: {{s.color}}" t-on-click="() => this.setFocus(s.key)">
+                        <span class="o_ft_card_icon"><i t-attf-class="fa {{s.icon}}"/></span>
+                        <span class="o_ft_card_body">
+                            <span class="o_ft_card_label"><t t-esc="s.label"/></span>
+                            <span class="o_ft_card_total"><t t-esc="money(s.total)"/></span>
+                            <span class="o_ft_card_count"><t t-esc="s.count"/> accounts</span>
+                        </span>
+                    </button>
+                </t>
+            </div>
+
+            <!-- The tree -->
+            <div class="o_ft_scroll" t-ref="scroll" t-on-mousedown="onPanStart">
+                <div class="o_ft_canvas" t-ref="canvas">
+                    <svg class="o_ft_svg" t-ref="svg" xmlns="http://www.w3.org/2000/svg"/>
+                    <t t-set="cats" t-value="tree"/>
+                    <div t-if="!cats.length" class="o_ft_empty">
+                        <i class="fa fa-search"/>
+                        <div>No account matches "<t t-esc="state.search"/>"</div>
+                    </div>
+                    <div t-else="" class="o_ft_branch o_ft_level0">
+                        <div class="o_ft_node o_ft_root" data-branch-from="root" data-color="#6E5B3E" data-width="7">
+                            <i class="fa fa-tree"/>
+                            <div class="o_ft_root_label">Accounts</div>
+                            <div class="o_ft_root_sub"><t t-esc="totalCount"/></div>
+                        </div>
+                        <div class="o_ft_children">
+                            <t t-foreach="cats" t-as="cat" t-key="cat.key">
+                                <div class="o_ft_branch" t-attf-style="--c: {{cat.color}}">
+                                    <div class="o_ft_node o_ft_cat" data-branch-to="root"
+                                         t-att-data-branch-from="'cat-' + cat.key" t-att-data-color="cat.color" data-width="5"
+                                         t-on-click="() => this.toggleCat(cat.key)">
+                                        <span class="o_ft_cat_icon"><i t-attf-class="fa {{cat.icon}}"/></span>
+                                        <span class="o_ft_cat_text">
+                                            <span class="o_ft_cat_label"><t t-esc="cat.label"/></span>
+                                            <span class="o_ft_cat_hint"><t t-esc="cat.hint"/></span>
+                                        </span>
+                                        <span class="o_ft_cat_nums">
+                                            <span class="o_ft_amount"><t t-esc="money(cat.total)"/></span>
+                                            <span class="o_ft_count"><t t-esc="cat.count"/></span>
+                                        </span>
+                                        <i t-attf-class="fa {{cat.open ? 'fa-chevron-left' : 'fa-chevron-right'}} o_ft_chev"/>
+                                    </div>
+                                    <div t-if="cat.open" class="o_ft_children">
+                                        <t t-foreach="cat.types" t-as="type" t-key="type.key">
+                                            <div class="o_ft_branch">
+                                                <div t-attf-class="o_ft_node o_ft_type {{type.open ? 'o_ft_open' : ''}}"
+                                                     t-att-data-branch-to="'cat-' + cat.key"
+                                                     t-att-data-branch-from="'type-' + type.key" t-att-data-color="cat.color" data-width="3"
+                                                     t-on-click="() => this.toggleType(type.key)">
+                                                    <span class="o_ft_type_icon"><i t-attf-class="fa {{type.icon}}"/></span>
+                                                    <span class="o_ft_type_text">
+                                                        <span class="o_ft_type_label"><t t-esc="type.label"/></span>
+                                                        <span class="o_ft_type_total"><t t-esc="money(type.total)"/></span>
+                                                    </span>
+                                                    <span class="o_ft_badge"><t t-esc="type.accounts.length"/></span>
+                                                    <button t-if="data.can_create" class="o_ft_add" title="New account of this type"
+                                                            t-on-click.stop="() => this.newAccount(type.key)"><i class="fa fa-plus"/></button>
+                                                </div>
+                                                <div t-if="type.open" class="o_ft_children o_ft_leaves">
+                                                    <t t-foreach="type.accounts" t-as="acc" t-key="acc.id">
+                                                        <div t-attf-class="o_ft_node o_ft_leaf {{acc.deprecated ? 'o_ft_deprecated' : ''}}"
+                                                             t-att-data-branch-to="'type-' + type.key"
+                                                             t-on-click="() => this.openAccount(acc)" t-att-title="acc.code + ' ' + acc.name">
+                                                            <span class="o_ft_code">
+                                                                <t t-foreach="highlight(acc.code)" t-as="p" t-key="p_index"><mark t-if="p.hit" t-esc="p.text"/><t t-else="" t-esc="p.text"/></t>
+                                                            </span>
+                                                            <span class="o_ft_leaf_name">
+                                                                <t t-foreach="highlight(acc.name)" t-as="p" t-key="p_index"><mark t-if="p.hit" t-esc="p.text"/><t t-else="" t-esc="p.text"/></t>
+                                                            </span>
+                                                            <i t-if="acc.reconcile" class="fa fa-link o_ft_sawa" title="Allows reconciliation"/>
+                                                            <span t-if="acc.currency" class="o_ft_cur" t-esc="acc.currency"/>
+                                                            <span t-if="acc.deprecated" class="o_ft_dep">Deprecated</span>
+                                                            <span t-attf-class="o_ft_bal {{displayBalance(acc) &lt; 0 ? 'o_ft_neg' : ''}} {{acc.balance === 0 ? 'o_ft_zero' : ''}}">
+                                                                <t t-esc="money(displayBalance(acc))"/>
+                                                            </span>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="o_ft_hint">
+                <button title="Up" t-on-click="() => this.scrollBy(-1)"><i class="fa fa-arrow-up"/></button>
+                <button title="Back to the trunk" t-on-click="scrollToRoot"><i class="fa fa-crosshairs"/></button>
+                <button title="Down" t-on-click="() => this.scrollBy(1)"><i class="fa fa-arrow-down"/></button>
+            </div>
+        </div>
+    </t>
+</templates>

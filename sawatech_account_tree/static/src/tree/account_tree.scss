@@ -1,0 +1,310 @@
+// The Sawa Solutions: Chart of Accounts as a drawn tree
+$ft-green: #5F6F66;
+$ft-gold: #C2A35A;
+$ft-cream: #F6F5EE;
+$ft-ink: #26302B;
+
+.o_action_manager:has(> .o_sawa_tree) {
+    position: relative;
+}
+
+.o_sawa_tree {
+    // fill the action area exactly, so the tree gets its own scroll bars
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: $ft-cream;
+    color: $ft-ink;
+    overflow: hidden;
+
+    // ------------------------------------------------------------ header
+    .o_ft_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 24px 8px;
+    }
+    .o_ft_title {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        h1 { font-size: 22px; font-weight: 700; margin: 0; color: $ft-ink; }
+        .o_ft_sub { font-size: 13px; color: lighten($ft-ink, 35%); }
+    }
+    .o_ft_title_icon {
+        width: 46px; height: 46px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; color: $ft-gold;
+        background: linear-gradient(135deg, $ft-green, darken($ft-green, 14%));
+        box-shadow: 0 6px 16px rgba($ft-green, 0.35);
+    }
+    .o_ft_tools {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .o_ft_search {
+        position: relative;
+        display: flex; align-items: center;
+        > .fa-search { position: absolute; left: 12px; color: lighten($ft-ink, 45%); }
+        input {
+            width: 240px; height: 36px;
+            border: 1px solid rgba($ft-green, 0.25); border-radius: 999px;
+            padding: 0 32px 0 34px; background: #fff; font-size: 13px;
+            &:focus { outline: none; border-color: $ft-gold; box-shadow: 0 0 0 3px rgba($ft-gold, 0.2); }
+        }
+        .o_ft_clear {
+            position: absolute; right: 8px; border: 0; background: none; color: lighten($ft-ink, 45%);
+        }
+    }
+    .o_ft_switch {
+        display: flex; align-items: center; gap: 6px; margin: 0 4px;
+        font-size: 13px; color: lighten($ft-ink, 25%); cursor: pointer;
+        input { accent-color: $ft-green; }
+    }
+    .o_ft_btn {
+        height: 36px; border-radius: 999px; font-size: 13px;
+        background: #fff; border: 1px solid rgba($ft-green, 0.2); color: $ft-ink;
+        &:hover { border-color: $ft-gold; color: darken($ft-gold, 20%); }
+    }
+    .o_ft_btn_primary {
+        height: 36px; border-radius: 999px; font-size: 13px; font-weight: 600;
+        background: $ft-green; color: #fff; border: 0; padding: 0 16px;
+        &:hover { background: darken($ft-green, 8%); color: #fff; }
+    }
+
+    // ----------------------------------------------------------- summary
+    .o_ft_summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px;
+        padding: 4px 24px 12px;
+    }
+    .o_ft_card {
+        display: flex; align-items: center; gap: 12px;
+        text-align: start;
+        background: #fff;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-left: 4px solid var(--c);
+        border-radius: 14px;
+        padding: 8px 12px;
+        box-shadow: 0 2px 8px rgba(30, 40, 35, 0.05);
+        transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+        &:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(30, 40, 35, 0.1); }
+        &.o_ft_active { box-shadow: 0 0 0 2px var(--c), 0 8px 18px rgba(30, 40, 35, 0.12); }
+        &.o_ft_dim { opacity: 0.45; }
+    }
+    .o_ft_card_icon {
+        flex: 0 0 auto;
+        width: 32px; height: 32px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; background: var(--c); font-size: 14px;
+    }
+    .o_ft_card_body { display: flex; flex-direction: column; min-width: 0; }
+    .o_ft_card_label { font-size: 12px; font-weight: 600; color: lighten($ft-ink, 30%); text-transform: uppercase; letter-spacing: 0.04em; }
+    .o_ft_card_total { font-size: 14px; font-weight: 700; color: $ft-ink; white-space: nowrap; }
+    .o_ft_card_count { font-size: 11.5px; color: lighten($ft-ink, 45%); }
+
+    // -------------------------------------------------------------- tree
+    .o_ft_scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        cursor: grab;
+        &.o_ft_panning { cursor: grabbing; user-select: none; }
+        // easy-to-grab scroll bars
+        scrollbar-width: auto;
+        scrollbar-color: rgba($ft-green, 0.55) rgba($ft-green, 0.08);
+        &::-webkit-scrollbar { width: 12px; height: 12px; }
+        &::-webkit-scrollbar-track { background: rgba($ft-green, 0.08); }
+        &::-webkit-scrollbar-thumb {
+            background: rgba($ft-green, 0.5); border-radius: 999px;
+            border: 3px solid transparent; background-clip: content-box;
+            &:hover { background-color: $ft-gold; }
+        }
+        border-top: 1px solid rgba($ft-green, 0.12);
+        background-color: $ft-cream;
+        background-image: radial-gradient(rgba($ft-green, 0.13) 1px, transparent 1px);
+        background-size: 22px 22px;
+    }
+    .o_ft_canvas {
+        position: relative;
+        display: inline-block;
+        min-width: 100%;
+        padding: 28px 40px 60px 28px;
+    }
+    .o_ft_svg {
+        position: absolute; top: 0; left: 0;
+        pointer-events: none;
+        overflow: visible;
+    }
+    .o_ft_branch {
+        display: flex;
+        align-items: center;
+    }
+    .o_ft_children {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-left: 70px;
+        position: relative;
+        z-index: 1;
+    }
+    .o_ft_leaves {
+        gap: 6px;
+        padding-left: 56px;
+    }
+    .o_ft_node {
+        position: relative;
+        z-index: 1;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    // root = trunk
+    .o_ft_root {
+        width: 118px;
+        padding: 18px 10px;
+        border-radius: 22px;
+        text-align: center;
+        color: #fff;
+        background: linear-gradient(160deg, #7C6646, #56462F);
+        box-shadow: 0 10px 24px rgba(86, 70, 47, 0.35);
+        cursor: default;
+        > .fa-tree { font-size: 30px; color: #9FC48A; }
+        .o_ft_root_label { font-weight: 700; margin-top: 6px; }
+        .o_ft_root_sub { font-size: 12px; opacity: 0.75; }
+    }
+
+    // main branches
+    .o_ft_cat {
+        display: flex; align-items: center; gap: 12px;
+        width: 290px;
+        padding: 12px 14px;
+        background: #fff;
+        border-radius: 18px;
+        border: 2px solid var(--c);
+        box-shadow: 0 6px 18px rgba(30, 40, 35, 0.08);
+        transition: box-shadow 0.15s, transform 0.15s;
+        &:hover { transform: translateX(2px); box-shadow: 0 10px 24px rgba(30, 40, 35, 0.14); }
+    }
+    .o_ft_cat_icon {
+        flex: 0 0 auto;
+        width: 42px; height: 42px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--c); color: #fff; font-size: 18px;
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 18%, transparent);
+    }
+    .o_ft_cat_text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    .o_ft_cat_label { font-weight: 700; font-size: 15px; color: var(--c); }
+    .o_ft_cat_hint { font-size: 11.5px; color: lighten($ft-ink, 45%); }
+    .o_ft_cat_nums { display: flex; flex-direction: column; align-items: flex-end; }
+    .o_ft_amount { font-weight: 700; font-size: 13px; white-space: nowrap; }
+    .o_ft_count {
+        font-size: 11px; font-weight: 700; color: var(--c);
+        background: color-mix(in srgb, var(--c) 12%, transparent);
+        border-radius: 999px; padding: 0 8px; margin-top: 2px;
+    }
+    .o_ft_chev { color: lighten($ft-ink, 55%); font-size: 12px; }
+
+    // sub-branches
+    .o_ft_type {
+        display: flex; align-items: center; gap: 10px;
+        width: 250px;
+        padding: 8px 10px 8px 8px;
+        background: #fff;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+        box-shadow: 0 3px 10px rgba(30, 40, 35, 0.06);
+        transition: background 0.15s, box-shadow 0.15s;
+        &:hover { box-shadow: 0 6px 16px rgba(30, 40, 35, 0.12); }
+        &.o_ft_open {
+            background: color-mix(in srgb, var(--c) 10%, #fff);
+            border-color: var(--c);
+        }
+        &:hover .o_ft_add { opacity: 1; }
+    }
+    .o_ft_type_icon {
+        flex: 0 0 auto;
+        width: 30px; height: 30px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
+        font-size: 13px;
+    }
+    .o_ft_type_text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+    .o_ft_type_label { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .o_ft_type_total { font-size: 11.5px; color: lighten($ft-ink, 40%); white-space: nowrap; }
+    .o_ft_badge {
+        font-size: 11px; font-weight: 700; color: #fff; background: var(--c);
+        border-radius: 999px; min-width: 22px; padding: 1px 7px; text-align: center;
+    }
+    .o_ft_add {
+        opacity: 0;
+        border: 0; width: 24px; height: 24px; border-radius: 50%;
+        background: $ft-gold; color: #fff; font-size: 11px;
+        transition: opacity 0.15s;
+    }
+
+    // leaves = accounts
+    .o_ft_leaf {
+        display: flex; align-items: center; gap: 10px;
+        min-width: 360px; max-width: 520px;
+        padding: 6px 12px 6px 6px;
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 1px 4px rgba(30, 40, 35, 0.05);
+        font-size: 13px;
+        transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+        &:hover {
+            transform: translateX(3px);
+            border-color: var(--c);
+            box-shadow: 0 4px 12px rgba(30, 40, 35, 0.1);
+        }
+        mark { background: rgba($ft-gold, 0.35); padding: 0; border-radius: 3px; }
+        &.o_ft_deprecated { opacity: 0.55; }
+    }
+    .o_ft_code {
+        flex: 0 0 auto;
+        font-family: SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px; font-weight: 700;
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 12%, transparent);
+        border-radius: 7px; padding: 3px 8px;
+    }
+    .o_ft_leaf_name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .o_ft_sawa { color: lighten($ft-ink, 50%); font-size: 11px; }
+    .o_ft_cur, .o_ft_dep {
+        font-size: 10.5px; font-weight: 600; border-radius: 6px; padding: 1px 6px;
+        background: rgba($ft-green, 0.1); color: $ft-green;
+    }
+    .o_ft_dep { background: #f3e3df; color: #9b4a37; }
+    .o_ft_bal { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .o_ft_neg { color: #b4614b; }
+    .o_ft_zero { color: lighten($ft-ink, 55%); font-weight: 400; }
+
+    .o_ft_hint {
+        position: absolute; right: 22px; bottom: 18px; z-index: 5;
+        display: flex; gap: 6px;
+        button {
+            width: 38px; height: 38px; border-radius: 50%; border: 0;
+            background: #fff; color: $ft-green;
+            box-shadow: 0 4px 14px rgba(30, 40, 35, 0.18);
+            &:hover { background: $ft-green; color: #fff; }
+        }
+    }
+    .o_ft_empty {
+        padding: 60px; text-align: center; color: lighten($ft-ink, 45%);
+        > .fa { font-size: 34px; margin-bottom: 10px; color: $ft-gold; }
+    }
+}
+
+@media (max-width: 768px) {
+    .o_sawa_tree {
+        .o_ft_search input { width: 170px; }
+        .o_ft_children { padding-left: 40px; }
+        .o_ft_cat { width: 240px; }
+        .o_ft_leaf { min-width: 280px; }
+    }
+}
