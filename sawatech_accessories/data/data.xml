@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_warranty" model="ir.sequence"><field name="name">Warranty</field><field name="code">acc.warranty</field>
+            <field name="prefix">WR-</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+        <record id="seq_repair" model="ir.sequence"><field name="name">Repair</field><field name="code">acc.repair</field>
+            <field name="prefix">RP-</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+        <record id="rate_gold_24" model="acc.metal.rate"><field name="metal">gold</field><field name="karat">24</field><field name="rate">33.000</field></record>
+        <record id="rate_gold_22" model="acc.metal.rate"><field name="metal">gold</field><field name="karat">22</field><field name="rate">30.250</field></record>
+        <record id="rate_gold_21" model="acc.metal.rate"><field name="metal">gold</field><field name="karat">21</field><field name="rate">28.900</field></record>
+        <record id="rate_gold_18" model="acc.metal.rate"><field name="metal">gold</field><field name="karat">18</field><field name="rate">24.750</field></record>
+        <record id="rate_silver" model="acc.metal.rate"><field name="metal">silver</field><field name="karat">925</field><field name="rate">0.420</field></record>
+        <record id="pos_cat_watches" model="pos.category"><field name="name">Watches</field><field name="sequence">1</field><field name="color">4</field></record>
+        <record id="pos_cat_jewellery" model="pos.category"><field name="name">Jewellery</field><field name="sequence">2</field><field name="color">3</field></record>
+        <record id="pos_cat_bags" model="pos.category"><field name="name">Bags &amp; Wallets</field><field name="sequence">3</field><field name="color">9</field></record>
+        <record id="pos_cat_sunglasses" model="pos.category"><field name="name">Sunglasses</field><field name="sequence">4</field><field name="color">10</field></record>
+        <record id="pos_cat_gifts" model="pos.category"><field name="name">Gifts</field><field name="sequence">5</field><field name="color">1</field></record>
+        <record id="pricelist_wholesale" model="product.pricelist"><field name="name">Wholesale</field></record>
+        <record id="pricelist_wholesale_rule" model="product.pricelist.item">
+            <field name="pricelist_id" ref="pricelist_wholesale"/>
+            <field name="applied_on">3_global</field>
+            <field name="compute_price">percentage</field>
+            <field name="percent_price">15</field>
+            <field name="min_quantity">5</field>
+        </record>
+    </data>
+    <record id="cron_acc_daily" model="ir.cron">
+        <field name="name">Accessories: refresh warranties</field>
+        <field name="model_id" ref="model_acc_warranty"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_refresh()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
