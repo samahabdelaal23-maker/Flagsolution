@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_acc_metal_rate_user,acc.metal.rate.user,model_acc_metal_rate,group_acc_user,1,0,0,0
+access_acc_metal_rate_manager,acc.metal.rate.manager,model_acc_metal_rate,group_acc_manager,1,1,1,1
+access_acc_warranty_user,acc.warranty.user,model_acc_warranty,group_acc_user,1,1,1,0
+access_acc_warranty_manager,acc.warranty.manager,model_acc_warranty,group_acc_manager,1,1,1,1
+access_acc_repair_user,acc.repair.user,model_acc_repair,group_acc_user,1,1,1,0
+access_acc_repair_manager,acc.repair.manager,model_acc_repair,group_acc_manager,1,1,1,1
