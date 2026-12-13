@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rental_contract_list" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.list</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue" decoration-muted="state in ('closed', 'cancel')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="category_id" optional="hide"/>
+                <field name="contract_type" optional="show"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="date_returned" optional="hide"/>
+                <field name="branch_id" optional="hide"/>
+                <field name="amount_total" sum="Total" optional="show"/>
+                <field name="amount_due" sum="Due"/>
+                <field name="deposit_state" optional="hide"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'active'"
+                       decoration-warning="state == 'returned'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rental_contract_kanban" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.kanban</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="false" records_draggable="false" class="o_sawa_contract_kanban">
+                <field name="is_overdue"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <span t-if="record.is_overdue.raw_value" class="badge text-bg-danger">Overdue</span>
+                        </div>
+                        <field name="partner_id" class="fs-6"/>
+                        <div class="text-muted small"><i class="fa fa-car me-1" title="Vehicle"/><field name="vehicle_id"/></div>
+                        <div class="small">Return: <field name="date_end"/></div>
+                        <footer class="pt-1">
+                            <field name="amount_due" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_rental_contract_calendar" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.calendar</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date_start" date_stop="date_end" color="vehicle_id" mode="month" quick_create="0">
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_rental_contract_form" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.form</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Hand Over Vehicle" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_return" type="object" string="Return Vehicle" class="btn-primary"
+                            invisible="state != 'active'"/>
+                    <button name="action_open_swap" type="object" string="Swap Vehicle" invisible="state != 'active'"/>
+                    <button name="action_open_extend" type="object" string="Extend" invisible="state != 'active'"/>
+                    <button name="action_add_charge" type="object" string="Add Charge"
+                            invisible="state not in ('active', 'returned')"/>
+                    <button name="action_create_invoice" type="object" string="Invoice"
+                            invisible="state in ('draft', 'cancel') or not amount_uninvoiced"/>
+                    <button name="action_close" type="object" string="Settle &amp; Close" class="btn-primary"
+                            invisible="state != 'returned'"/>
+                    <button name="action_force_close" type="object" string="Close Now"
+                            invisible="state != 'returned'" groups="sawatech_car_rental.group_rental_manager"
+                            confirm="Close before the hold period ends or with pending fines?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,returned,closed"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not is_overdue">
+                    Overdue by <field name="overdue_hours" class="fw-bold"/> hour(s).
+                </div>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not partner_blacklisted">
+                    This customer is blacklisted.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o"
+                                invisible="not invoice_count">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                        <button name="action_view_fines" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="fine_pending_count" widget="statinfo" string="Open Fines"/>
+                        </button>
+                        <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-ambulance">
+                            <field name="incident_count" widget="statinfo" string="Incidents"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Customer">
+                            <field name="partner_id" readonly="state != 'draft'"
+                                   context="{'res_partner_search_mode': 'customer'}"/>
+                            <field name="driver_ids" widget="many2many_tags" readonly="state in ('closed', 'cancel')"/>
+                            <field name="partner_is_company" invisible="1"/>
+                            <field name="partner_blacklisted" invisible="1"/>
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="reservation_id" invisible="not reservation_id"/>
+                        </group>
+                        <group string="Rental">
+                            <field name="contract_type" readonly="state != 'draft'"/>
+                            <field name="category_id" readonly="state != 'draft'"/>
+                            <field name="vehicle_id" invisible="state == 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state != 'draft'"/>
+                            <field name="date_returned" invisible="not date_returned"/>
+                            <field name="planned_days"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Hand-over" name="handover" invisible="state != 'draft'">
+                            <group>
+                                <group>
+                                    <field name="checkout_vehicle_id"/>
+                                    <field name="checkout_km"/>
+                                    <field name="checkout_fuel"/>
+                                    <field name="branch_id"/>
+                                    <field name="return_branch_id"/>
+                                </group>
+                                <group>
+                                    <field name="checkout_photo_ids" widget="many2many_binary"/>
+                                    <field name="checkout_notes" placeholder="Scratches, accessories, spare tyre…"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Vehicles" name="vehicles" invisible="state == 'draft'">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="vehicle_id"/>
+                                    <field name="checkout_datetime"/>
+                                    <field name="checkin_datetime"/>
+                                    <field name="km_out"/>
+                                    <field name="km_in"/>
+                                    <field name="km_driven" sum="km"/>
+                                    <field name="fuel_out"/>
+                                    <field name="fuel_in"/>
+                                    <field name="daily_rate" digits="[16, 3]"/>
+                                    <field name="swap_reason_id" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'open'"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="vehicle_id"/>
+                                            <field name="checkout_datetime"/>
+                                            <field name="km_out"/>
+                                            <field name="fuel_out"/>
+                                            <field name="photo_out_ids" widget="many2many_binary"/>
+                                            <field name="checkout_notes"/>
+                                        </group>
+                                        <group>
+                                            <field name="checkin_datetime"/>
+                                            <field name="km_in"/>
+                                            <field name="fuel_in"/>
+                                            <field name="photo_in_ids" widget="many2many_binary"/>
+                                            <field name="checkin_notes"/>
+                                            <field name="swap_reason_id"/>
+                                            <field name="daily_rate" digits="[16, 3]"/>
+                                            <field name="currency_id" invisible="1"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Pricing" name="pricing">
+                            <group>
+                                <group string="Rates">
+                                    <field name="daily_rate" readonly="state != 'draft'" digits="[16, 3]"/>
+                                    <field name="billing_mode"/>
+                                    <field name="km_limit_per_day" readonly="state != 'draft'"/>
+                                    <field name="extra_km_price" readonly="state != 'draft'"/>
+                                    <field name="estimated_amount"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                                <group string="Insurance &amp; Deposit">
+                                    <field name="insurance_type" readonly="state != 'draft'"/>
+                                    <field name="insurance_daily" readonly="state != 'draft'"/>
+                                    <field name="deposit_amount" readonly="state not in ('draft', 'active')"/>
+                                    <field name="deposit_method" readonly="state not in ('draft', 'active')"/>
+                                    <field name="deposit_reference"/>
+                                    <field name="deposit_state"/>
+                                    <field name="deposit_release_date" invisible="not deposit_release_date"/>
+                                    <field name="deposit_deducted" invisible="deposit_state in ('none', 'held')"/>
+                                    <field name="deposit_refunded" invisible="deposit_state in ('none', 'held')"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Charges" name="charges" invisible="state == 'draft'">
+                            <field name="charge_ids" readonly="1">
+                                <list decoration-muted="invoiced">
+                                    <field name="date"/>
+                                    <field name="charge_type"/>
+                                    <field name="name"/>
+                                    <field name="vehicle_id" optional="hide"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="amount" sum="Untaxed"/>
+                                    <field name="tax_amount" sum="VAT"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="invoiced" widget="boolean_toggle" readonly="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_untaxed"/>
+                                <field name="amount_tax"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                <field name="amount_uninvoiced"/>
+                                <field name="amount_due" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Fines &amp; Incidents" name="fines" invisible="state == 'draft'">
+                            <field name="fine_ids" readonly="1">
+                                <list>
+                                    <field name="reference"/>
+                                    <field name="violation_datetime"/>
+                                    <field name="vehicle_id"/>
+                                    <field name="violation_type"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <field name="incident_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="vehicle_id"/>
+                                    <field name="incident_type"/>
+                                    <field name="fault"/>
+                                    <field name="customer_share"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="History" name="history" invisible="not amendment_ids">
+                            <field name="amendment_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="amendment_type"/>
+                                    <field name="description"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Other" name="other">
+                            <group>
+                                <group>
+                                    <field name="user_id"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </group>
+                            </group>
+                            <field name="notes" placeholder="Internal notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rental_contract_search" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.search</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="driver_ids"/>
+                <filter name="running" string="On Rent" domain="[('state', '=', 'active')]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="returned" string="Awaiting Settlement" domain="[('state', '=', 'returned')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="unpaid" string="Balance Due" domain="[('amount_due', '&gt;', 0)]"/>
+                <filter name="deposit_held" string="Deposit Held" domain="[('deposit_state', '=', 'held')]"/>
+                <separator/>
+                <filter name="date_start" string="Pick-up Date" date="date_start"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_type" string="Type" context="{'group_by': 'contract_type'}"/>
+                <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                <filter name="group_branch" string="Branch" context="{'group_by': 'branch_id'}"/>
+                <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_rental_contract_pivot" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.pivot</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="category_id" type="row"/>
+                <field name="date_start" interval="month" type="col"/>
+                <field name="amount_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_rental_contract" model="ir.actions.act_window">
+        <field name="name">Contracts</field>
+        <field name="res_model">sawa.rental.contract</field>
+        <field name="view_mode">list,kanban,calendar,pivot,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first rental contract</p>
+            <p>A contract follows the customer; vehicles can be swapped inside it without losing the history.</p>
+        </field>
+    </record>
+    <record id="action_rental_contract_running" model="ir.actions.act_window">
+        <field name="name">On Rent</field>
+        <field name="res_model">sawa.rental.contract</field>
+        <field name="view_mode">kanban,list,calendar,form</field>
+        <field name="context">{'search_default_running': 1, 'search_default_returned': 1, 'search_default_draft': 1}</field>
+    </record>
+
+    <record id="view_rental_contract_line_list" model="ir.ui.view">
+        <field name="name">sawa.rental.contract.line.list</field>
+        <field name="model">sawa.rental.contract.line</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <field name="checkout_datetime"/>
+                <field name="checkin_datetime"/>
+                <field name="km_driven" sum="km"/>
+                <field name="days_used" sum="Days"/>
+                <field name="swap_reason_id" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_rental_contract_line" model="ir.actions.act_window">
+        <field name="name">Rental History</field>
+        <field name="res_model">sawa.rental.contract.line</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

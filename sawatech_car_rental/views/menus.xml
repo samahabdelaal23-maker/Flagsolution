@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_rental_dashboard" model="ir.actions.client">
+        <field name="name">Rental Dashboard</field>
+        <field name="tag">sawa_car_rental_dashboard</field>
+    </record>
+
+    <menuitem id="menu_rental_root" name="Car Rental" sequence="5"
+              web_icon="sawatech_car_rental,static/description/icon.png"
+              groups="sawatech_car_rental.group_rental_user"/>
+    <menuitem id="menu_rental_dashboard" name="Dashboard" parent="menu_rental_root" sequence="1"
+              action="action_rental_dashboard"/>
+
+    <menuitem id="menu_rental_ops" name="Rentals" parent="menu_rental_root" sequence="10"/>
+    <menuitem id="menu_rental_reservations" name="Reservations" parent="menu_rental_ops" sequence="10"
+              action="action_rental_reservation"/>
+    <menuitem id="menu_rental_running" name="On Rent" parent="menu_rental_ops" sequence="20"
+              action="action_rental_contract_running"/>
+    <menuitem id="menu_rental_contracts" name="All Contracts" parent="menu_rental_ops" sequence="30"
+              action="action_rental_contract"/>
+    <menuitem id="menu_rental_customers" name="Customers" parent="menu_rental_ops" sequence="40"
+              action="action_rental_customer"/>
+
+    <menuitem id="menu_rental_fleet" name="Fleet" parent="menu_rental_root" sequence="20"/>
+    <menuitem id="menu_rental_fleet_board" name="Fleet Board" parent="menu_rental_fleet" sequence="10"
+              action="action_rental_fleet_board"/>
+    <menuitem id="menu_rental_maintenance" name="Workshop" parent="menu_rental_fleet" sequence="20"
+              action="action_rental_maintenance"/>
+    <menuitem id="menu_rental_incidents" name="Accidents &amp; Damage" parent="menu_rental_fleet" sequence="30"
+              action="action_rental_incident"/>
+    <menuitem id="menu_rental_fines" name="Traffic Fines" parent="menu_rental_fleet" sequence="40"
+              action="action_rental_fine"/>
+
+    <menuitem id="menu_rental_billing" name="Billing" parent="menu_rental_root" sequence="30"
+              groups="sawatech_car_rental.group_rental_supervisor"/>
+    <menuitem id="menu_rental_charges" name="Charges" parent="menu_rental_billing" sequence="10"
+              action="action_rental_charge"/>
+    <menuitem id="menu_rental_invoices" name="Invoices" parent="menu_rental_billing" sequence="20"
+              action="account.action_move_out_invoice_type"/>
+
+    <menuitem id="menu_rental_reports" name="Reports" parent="menu_rental_root" sequence="40"
+              groups="sawatech_car_rental.group_rental_supervisor"/>
+    <menuitem id="menu_rental_report_revenue" name="Revenue Analysis" parent="menu_rental_reports" sequence="10"
+              action="action_rental_revenue_analysis"/>
+    <menuitem id="menu_rental_report_history" name="Vehicle Usage" parent="menu_rental_reports" sequence="20"
+              action="action_rental_contract_line"/>
+
+    <menuitem id="menu_rental_config" name="Configuration" parent="menu_rental_root" sequence="90"
+              groups="sawatech_car_rental.group_rental_fleet"/>
+    <menuitem id="menu_rental_settings" name="Settings" parent="menu_rental_config" sequence="1"
+              action="action_rental_settings_server" groups="sawatech_car_rental.group_rental_manager"/>
+    <menuitem id="menu_rental_categories" name="Vehicle Categories" parent="menu_rental_config" sequence="10"
+              action="action_rental_category"/>
+    <menuitem id="menu_rental_branches" name="Branches" parent="menu_rental_config" sequence="20"
+              action="action_rental_branch"/>
+    <menuitem id="menu_rental_swap_reasons" name="Swap Reasons" parent="menu_rental_config" sequence="30"
+              action="action_rental_swap_reason"/>
+    <menuitem id="menu_rental_models" name="Brands &amp; Models" parent="menu_rental_config" sequence="40"
+              action="fleet.fleet_vehicle_model_action"/>
+</odoo>

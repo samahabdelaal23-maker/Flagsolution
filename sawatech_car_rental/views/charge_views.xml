@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rental_charge_list" model="ir.ui.view">
+        <field name="name">sawa.rental.charge.list</field>
+        <field name="model">sawa.rental.charge</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="invoiced">
+                <field name="date"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id" optional="show"/>
+                <field name="charge_type"/>
+                <field name="name"/>
+                <field name="quantity" optional="hide"/>
+                <field name="price_unit" optional="hide"/>
+                <field name="amount" sum="Untaxed"/>
+                <field name="tax_amount" sum="VAT" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="invoice_id" optional="show"/>
+                <field name="invoiced" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rental_charge_form" model="ir.ui.view">
+        <field name="name">sawa.rental.charge.form</field>
+        <field name="model">sawa.rental.charge</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="invoiced"/>
+                            <field name="charge_type" readonly="invoiced"/>
+                            <field name="name" readonly="invoiced"/>
+                            <field name="vehicle_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="quantity" readonly="invoiced"/>
+                            <field name="price_unit" readonly="invoiced"/>
+                            <field name="taxable" readonly="invoiced"/>
+                            <field name="amount"/>
+                            <field name="tax_amount"/>
+                            <field name="amount_total"/>
+                            <field name="invoice_id" invisible="not invoice_id"/>
+                            <field name="invoiced" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_rental_charge_search" model="ir.ui.view">
+        <field name="name">sawa.rental.charge.search</field>
+        <field name="model">sawa.rental.charge</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <filter name="not_invoiced" string="Not Invoiced" domain="[('invoiced', '=', False)]"/>
+                <filter name="date" string="Date" date="date"/>
+                <separator/>
+                <filter name="group_type" string="Type" context="{'group_by': 'charge_type'}"/>
+                <filter name="group_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                <filter name="group_category" string="Category" context="{'group_by': 'category_id'}"/>
+                <filter name="group_branch" string="Branch" context="{'group_by': 'branch_id'}"/>
+                <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_rental_charge_pivot" model="ir.ui.view">
+        <field name="name">sawa.rental.charge.pivot</field>
+        <field name="model">sawa.rental.charge</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="vehicle_id" type="row"/>
+                <field name="charge_type" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_rental_charge_graph" model="ir.ui.view">
+        <field name="name">sawa.rental.charge.graph</field>
+        <field name="model">sawa.rental.charge</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="date" interval="month"/>
+                <field name="charge_type"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_rental_charge" model="ir.actions.act_window">
+        <field name="name">Charges</field>
+        <field name="res_model">sawa.rental.charge</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+    </record>
+    <record id="action_rental_revenue_analysis" model="ir.actions.act_window">
+        <field name="name">Revenue Analysis</field>
+        <field name="res_model">sawa.rental.charge</field>
+        <field name="view_mode">graph,pivot,list</field>
+    </record>
+</odoo>

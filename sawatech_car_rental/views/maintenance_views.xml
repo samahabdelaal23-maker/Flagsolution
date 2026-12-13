@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rental_maintenance_list" model="ir.ui.view">
+        <field name="name">sawa.rental.maintenance.list</field>
+        <field name="model">sawa.rental.maintenance</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date_start"/>
+                <field name="vehicle_id"/>
+                <field name="name"/>
+                <field name="maintenance_type"/>
+                <field name="vendor_id" optional="show"/>
+                <field name="date_end"/>
+                <field name="cost" sum="Cost"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rental_maintenance_form" model="ir.ui.view">
+        <field name="name">sawa.rental.maintenance.form</field>
+        <field name="model">sawa.rental.maintenance</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Send to Workshop" class="btn-primary"
+                            invisible="state != 'planned'"/>
+                    <button name="action_done" type="object" string="Done – Back to Fleet" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. 10,000 km service"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="vehicle_id"/>
+                            <field name="maintenance_type"/>
+                            <field name="vendor_id"/>
+                            <field name="incident_id"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="odometer"/>
+                            <field name="next_service_km"/>
+                            <field name="cost"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Work done, parts replaced…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_rental_maintenance_calendar" model="ir.ui.view">
+        <field name="name">sawa.rental.maintenance.calendar</field>
+        <field name="model">sawa.rental.maintenance</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date_start" date_stop="date_end" color="vehicle_id" mode="month" quick_create="0">
+                <field name="vehicle_id"/>
+                <field name="maintenance_type"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="action_rental_maintenance" model="ir.actions.act_window">
+        <field name="name">Workshop</field>
+        <field name="res_model">sawa.rental.maintenance</field>
+        <field name="view_mode">list,calendar,form</field>
+    </record>
+</odoo>

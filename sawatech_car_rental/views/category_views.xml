@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rental_category_list" model="ir.ui.view">
+        <field name="name">sawa.rental.category.list</field>
+        <field name="model">sawa.rental.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="daily_price"/>
+                <field name="weekly_price"/>
+                <field name="monthly_price"/>
+                <field name="km_per_day"/>
+                <field name="deposit_amount"/>
+                <field name="vehicle_count" string="Fleet"/>
+                <field name="available_count" string="Free"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rental_category_form" model="ir.ui.view">
+        <field name="name">sawa.rental.category.form</field>
+        <field name="model">sawa.rental.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_vehicles" type="object" class="oe_stat_button" icon="fa-car">
+                            <field name="vehicle_count" widget="statinfo" string="Vehicles"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. SUV"/></h1></div>
+                    <group>
+                        <group string="Prices">
+                            <field name="code"/>
+                            <field name="daily_price"/>
+                            <field name="weekly_price"/>
+                            <field name="monthly_price"/>
+                            <field name="hourly_late_price"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Mileage &amp; Cover">
+                            <field name="km_per_day"/>
+                            <field name="extra_km_price"/>
+                            <field name="deposit_amount"/>
+                            <field name="insurance_full_daily"/>
+                            <field name="insurance_premium_daily"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What customers get in this category…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_rental_category" model="ir.actions.act_window">
+        <field name="name">Vehicle Categories</field>
+        <field name="res_model">sawa.rental.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_rental_branch_list" model="ir.ui.view">
+        <field name="name">sawa.rental.branch.list</field>
+        <field name="model">sawa.rental.branch</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="manager_id"/>
+                <field name="phone"/>
+                <field name="address"/>
+                <field name="vehicle_count" string="Vehicles"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_rental_branch" model="ir.actions.act_window">
+        <field name="name">Branches</field>
+        <field name="res_model">sawa.rental.branch</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_rental_swap_reason_list" model="ir.ui.view">
+        <field name="name">sawa.rental.swap.reason.list</field>
+        <field name="model">sawa.rental.swap.reason</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="payer"/>
+                <field name="price_policy"/>
+                <field name="swap_fee"/>
+                <field name="old_vehicle_state"/>
+                <field name="requires_incident"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_rental_swap_reason" model="ir.actions.act_window">
+        <field name="name">Swap Reasons</field>
+        <field name="res_model">sawa.rental.swap.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

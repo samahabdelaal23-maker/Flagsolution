@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fleet_vehicle_form_rental" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.rental</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="rental_state" widget="statusbar" statusbar_visible="available,reserved,rented,maintenance"/>
+                <button name="action_rental_set_available" type="object" string="Ready to Rent"
+                        invisible="rental_state in ('available', 'rented')" class="btn-primary"/>
+                <button name="action_rental_set_out_of_service" type="object" string="Out of Service"
+                        invisible="rental_state in ('rented', 'out_of_service', 'sold')"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_rental_lines" type="object" class="oe_stat_button" icon="fa-key">
+                    <div class="o_stat_info"><span class="o_stat_text">Rentals</span></div>
+                </button>
+                <button name="action_view_rental_charges" type="object" class="oe_stat_button" icon="fa-money">
+                    <field name="rental_revenue" widget="statinfo" string="Revenue"/>
+                </button>
+                <button name="action_view_rental_fines" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                    <field name="rental_fine_count" widget="statinfo" string="Fines"/>
+                </button>
+                <button name="action_view_rental_incidents" type="object" class="oe_stat_button" icon="fa-ambulance">
+                    <field name="rental_incident_count" widget="statinfo" string="Incidents"/>
+                </button>
+                <button name="action_view_rental_maintenance" type="object" class="oe_stat_button" icon="fa-wrench">
+                    <field name="rental_maintenance_count" widget="statinfo" string="Workshop"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not rental_doc_alert">
+                    Registration or insurance expires soon.
+                </div>
+                <div class="alert alert-info mb-0" role="alert" invisible="not rental_service_due">
+                    Service is due for this vehicle.
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Rental" name="rental">
+                    <group>
+                        <group string="Rental">
+                            <field name="rental_ok"/>
+                            <field name="rental_category_id"/>
+                            <field name="rental_branch_id"/>
+                            <field name="current_contract_id"/>
+                            <field name="current_customer_id"/>
+                            <field name="next_service_km"/>
+                            <field name="rental_service_due" invisible="1"/>
+                        </group>
+                        <group string="Documents">
+                            <field name="registration_expiry"/>
+                            <field name="insurance_company"/>
+                            <field name="insurance_policy"/>
+                            <field name="insurance_expiry"/>
+                            <field name="rental_doc_alert" invisible="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_fleet_vehicle_rental_kanban" model="ir.ui.view">
+        <field name="name">fleet.vehicle.rental.kanban</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="rental_state" class="o_sawa_fleet_board" group_create="false"
+                    group_delete="false" group_edit="false" records_draggable="false" sample="1">
+                <field name="rental_state"/>
+                <field name="current_contract_id"/>
+                <field name="rental_doc_alert"/>
+                <field name="rental_service_due"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="d-flex align-items-center me-2">
+                            <field name="image_128" widget="image" options="{'img_class': 'object-fit-cover'}"/>
+                        </aside>
+                        <main>
+                            <div class="d-flex justify-content-between">
+                                <field name="license_plate" class="fw-bold fs-5 o_sawa_plate"/>
+                                <span>
+                                    <i t-if="record.rental_doc_alert.raw_value" class="fa fa-id-card-o text-warning ms-1" title="Documents expiring"/>
+                                    <i t-if="record.rental_service_due.raw_value" class="fa fa-wrench text-info ms-1" title="Service due"/>
+                                </span>
+                            </div>
+                            <div><field name="model_id"/> <field name="model_year"/></div>
+                            <div class="text-muted small">
+                                <field name="rental_category_id"/> · <field name="odometer"/> km
+                            </div>
+                            <div t-if="record.current_contract_id.raw_value" class="small mt-1 text-primary">
+                                <i class="fa fa-key me-1" title="On rent"/><field name="current_customer_id"/>
+                            </div>
+                            <field name="rental_branch_id" class="small text-muted"/>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_fleet_vehicle_rental_list" model="ir.ui.view">
+        <field name="name">fleet.vehicle.rental.list</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list decoration-success="rental_state == 'available'" decoration-info="rental_state == 'rented'"
+                  decoration-warning="rental_state in ('maintenance', 'reserved')"
+                  decoration-danger="rental_state in ('accident', 'police')">
+                <field name="license_plate"/>
+                <field name="model_id"/>
+                <field name="model_year" optional="show"/>
+                <field name="rental_category_id"/>
+                <field name="rental_branch_id" optional="show"/>
+                <field name="odometer"/>
+                <field name="rental_state" widget="badge"/>
+                <field name="current_customer_id" optional="show"/>
+                <field name="registration_expiry" optional="show"/>
+                <field name="insurance_expiry" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fleet_vehicle_rental_search" model="ir.ui.view">
+        <field name="name">fleet.vehicle.rental.search</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="rental_category_id"/>
+                <field name="rental_branch_id"/>
+                <separator/>
+                <filter name="rental_available" string="Ready to Rent" domain="[('rental_state', '=', 'available')]"/>
+                <filter name="rental_rented" string="On Rent" domain="[('rental_state', '=', 'rented')]"/>
+                <filter name="rental_workshop" string="In Workshop"
+                        domain="[('rental_state', 'in', ('maintenance', 'accident'))]"/>
+                <filter name="rental_docs" string="Documents Expiring" domain="[('rental_doc_alert', '=', True)]"/>
+                <separator/>
+                <filter name="group_rental_category" string="Category" context="{'group_by': 'rental_category_id'}"/>
+                <filter name="group_rental_branch" string="Branch" context="{'group_by': 'rental_branch_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_rental_fleet_board" model="ir.actions.act_window">
+        <field name="name">Fleet Board</field>
+        <field name="res_model">fleet.vehicle</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('rental_ok', '=', True)]</field>
+        <field name="context">{'default_rental_ok': True}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_fleet_vehicle_rental_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_fleet_vehicle_rental_list')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your first rental vehicle</p>
+            <p>Each vehicle moves across the board: available, reserved, on rent, workshop.</p>
+        </field>
+    </record>
+</odoo>

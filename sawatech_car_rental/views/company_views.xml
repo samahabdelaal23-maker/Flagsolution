@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_rental" model="ir.ui.view">
+        <field name="name">res.company.form.rental</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Car Rental" name="car_rental">
+                    <group>
+                        <group string="Billing">
+                            <field name="rental_tax_id"/>
+                            <field name="rental_product_id"/>
+                            <field name="rental_auto_invoice_periodic"/>
+                            <field name="rental_fine_admin_fee"/>
+                            <field name="rental_fuel_price_eighth"/>
+                        </group>
+                        <group string="Rules">
+                            <field name="rental_grace_minutes"/>
+                            <field name="rental_late_full_day_hours"/>
+                            <field name="rental_deposit_hold_days"/>
+                            <field name="rental_doc_alert_days"/>
+                            <field name="rental_service_alert_km"/>
+                        </group>
+                    </group>
+                    <separator string="Terms printed on the contract"/>
+                    <field name="rental_terms"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_rental_settings_server" model="ir.actions.server">
+        <field name="name">Rental Settings</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">action = {'type': 'ir.actions.act_window', 'name': 'Rental Settings', 'res_model': 'res.company', 'res_id': env.company.id, 'view_mode': 'form', 'views': [(env.ref('base.view_company_form').id, 'form')], 'target': 'current'}</field>
+    </record>
+</odoo>

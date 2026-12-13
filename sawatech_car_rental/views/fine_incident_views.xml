@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rental_fine_list" model="ir.ui.view">
+        <field name="name">sawa.rental.fine.list</field>
+        <field name="model">sawa.rental.fine</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'new'" decoration-muted="state in ('paid', 'cancel', 'company')">
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="violation_datetime"/>
+                <field name="license_plate"/>
+                <field name="vehicle_id" optional="hide"/>
+                <field name="violation_type"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="black_points" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-warning="state == 'linked'"
+                       decoration-info="state == 'charged'" decoration-success="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rental_fine_form" model="ir.ui.view">
+        <field name="name">sawa.rental.fine.form</field>
+        <field name="model">sawa.rental.fine</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_match" type="object" string="Find Contract" invisible="state != 'new'"/>
+                    <button name="action_charge_customer" type="object" string="Charge Customer" class="btn-primary"
+                            invisible="state != 'linked'"/>
+                    <button name="action_company_pays" type="object" string="Company Pays" invisible="state not in ('new', 'linked')"/>
+                    <button name="action_mark_paid" type="object" string="Paid to Authority"
+                            invisible="state not in ('charged', 'company')"/>
+                    <button name="action_dispute" type="object" string="Dispute" invisible="state not in ('new', 'linked')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('paid', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,linked,charged,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Violation">
+                            <field name="reference"/>
+                            <field name="authority"/>
+                            <field name="vehicle_id"/>
+                            <field name="violation_datetime"/>
+                            <field name="violation_type"/>
+                            <field name="location"/>
+                        </group>
+                        <group string="Amount &amp; Responsibility">
+                            <field name="amount"/>
+                            <field name="black_points"/>
+                            <field name="contract_id"/>
+                            <field name="partner_id"/>
+                            <field name="driver_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_rental_fine_search" model="ir.ui.view">
+        <field name="name">sawa.rental.fine.search</field>
+        <field name="model">sawa.rental.fine</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="reference"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="contract_id"/>
+                <filter name="open" string="To Settle" domain="[('state', 'in', ('new', 'linked'))]"/>
+                <filter name="unmatched" string="Not Matched" domain="[('state', '=', 'new')]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_rental_fine" model="ir.actions.act_window">
+        <field name="name">Traffic Fines</field>
+        <field name="res_model">sawa.rental.fine</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a traffic fine</p>
+            <p>Enter the plate and the violation time: the system finds the contract and driver automatically.</p>
+        </field>
+    </record>
+
+    <record id="view_rental_incident_list" model="ir.ui.view">
+        <field name="name">sawa.rental.incident.list</field>
+        <field name="model">sawa.rental.incident</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="contract_id"/>
+                <field name="partner_id"/>
+                <field name="incident_type"/>
+                <field name="fault"/>
+                <field name="estimated_cost" sum="Estimate"/>
+                <field name="customer_share" sum="Customer"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_rental_incident_form" model="ir.ui.view">
+        <field name="name">sawa.rental.incident.form</field>
+        <field name="model">sawa.rental.incident</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_assess" type="object" string="Assessed" invisible="state != 'reported'"/>
+                    <button name="action_charge_customer" type="object" string="Charge Customer" class="btn-primary"
+                            invisible="state not in ('reported', 'assessed') or not customer_share"/>
+                    <button name="action_vehicle_back" type="object" string="Vehicle Back in Service"
+                            invisible="state == 'reported'"/>
+                    <button name="action_close" type="object" string="Close" invisible="state == 'closed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="incident_type"/>
+                            <field name="vehicle_id"/>
+                            <field name="contract_id"/>
+                            <field name="partner_id"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="fault"/>
+                            <field name="police_report"/>
+                            <field name="insurance_claim"/>
+                            <field name="estimated_cost"/>
+                            <field name="customer_share"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What happened?"/>
+                    <field name="photo_ids" widget="many2many_binary"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_rental_incident" model="ir.actions.act_window">
+        <field name="name">Accidents &amp; Damage</field>
+        <field name="res_model">sawa.rental.incident</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
