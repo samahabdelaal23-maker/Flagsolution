@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_rental_contract" model="ir.actions.report">
+        <field name="name">Rental Contract</field>
+        <field name="model">sawa.rental.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_car_rental.report_contract_document</field>
+        <field name="report_file">sawatech_car_rental.report_contract_document</field>
+        <field name="print_report_name">'Contract - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_sawa_rental_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_contract_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Rental Contract <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <strong>Customer</strong>
+                                <div t-field="o.partner_id"
+                                     t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone'], 'no_marker': True}"/>
+                                <div t-if="o.partner_id.rental_id_number">ID: <span t-field="o.partner_id.rental_id_number"/></div>
+                                <div t-if="o.partner_id.rental_license_number">Licence: <span t-field="o.partner_id.rental_license_number"/>
+                                    <t t-if="o.partner_id.rental_license_expiry"> (exp. <span t-field="o.partner_id.rental_license_expiry"/>)</t></div>
+                                <div t-if="o.driver_ids">Drivers: <t t-esc="', '.join(o.driver_ids.mapped('name'))"/></div>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr><td>Type</td><td><span t-field="o.contract_type"/></td></tr>
+                                    <tr><td>Pick-up</td><td><span t-field="o.date_start"/></td></tr>
+                                    <tr><td>Planned return</td><td><span t-field="o.date_end"/></td></tr>
+                                    <tr t-if="o.date_returned"><td>Returned</td><td><span t-field="o.date_returned"/></td></tr>
+                                    <tr><td>Price / day</td><td><span t-esc="o.daily_rate" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td></tr>
+                                    <tr><td>Free km / day</td><td><t t-esc="o.km_limit_per_day or 'Unlimited'"/></td></tr>
+                                    <tr><td>Insurance</td><td><span t-field="o.insurance_type"/></td></tr>
+                                    <tr><td>Deposit</td><td><span t-field="o.deposit_amount"/> (<span t-field="o.deposit_method"/>)</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                        <h5 class="mt-3">Vehicles</h5>
+                        <table class="table table-sm o_main_table">
+                            <thead><tr><th>Vehicle</th><th>Out</th><th>km / fuel out</th><th>In</th><th>km / fuel in</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids.sorted('checkout_datetime')" t-as="l">
+                                    <td><span t-field="l.vehicle_id"/></td>
+                                    <td><span t-field="l.checkout_datetime"/></td>
+                                    <td><span t-field="l.km_out"/> / <span t-field="l.fuel_out"/></td>
+                                    <td><span t-field="l.checkin_datetime"/></td>
+                                    <td><span t-field="l.km_in"/> / <span t-field="l.fuel_in"/></td>
+                                </tr>
+                                <tr t-if="not o.line_ids and o.checkout_vehicle_id">
+                                    <td><span t-field="o.checkout_vehicle_id"/></td><td/><td><span t-field="o.checkout_km"/></td><td/><td/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-if="o.charge_ids">
+                            <h5>Charges</h5>
+                            <table class="table table-sm o_main_table">
+                                <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.charge_ids.sorted('id')" t-as="c">
+                                        <td><span t-field="c.name"/></td>
+                                        <td class="text-end"><span t-field="c.quantity"/></td>
+                                        <td class="text-end"><span t-field="c.price_unit"/></td>
+                                        <td class="text-end"><span t-field="c.amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="row justify-content-end">
+                                <div class="col-5">
+                                    <table class="table table-sm">
+                                        <tr><td>Subtotal</td><td class="text-end"><span t-field="o.amount_untaxed"/></td></tr>
+                                        <tr><td>VAT</td><td class="text-end"><span t-field="o.amount_tax"/></td></tr>
+                                        <tr class="fw-bold"><td>Total</td><td class="text-end"><span t-field="o.amount_total"/></td></tr>
+                                        <tr><td>Balance due</td><td class="text-end"><span t-field="o.amount_due"/></td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+                        <div t-if="o.company_id.rental_terms" class="mt-3 small" t-field="o.company_id.rental_terms"/>
+                        <div class="row mt-5">
+                            <div class="col-6 text-center">______________________<br/>Customer signature</div>
+                            <div class="col-6 text-center">______________________<br/>For <span t-field="o.company_id.name"/></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
