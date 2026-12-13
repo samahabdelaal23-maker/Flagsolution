@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_acc_warranty_list" model="ir.ui.view">
+        <field name="name">acc.warranty.list</field>
+        <field name="model">acc.warranty</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state != 'active'">
+                <field name="name"/><field name="lot_name"/><field name="product_id"/><field name="partner_id"/>
+                <field name="date_start"/><field name="date_end"/><field name="provider"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_acc_warranty_form" model="ir.ui.view">
+        <field name="name">acc.warranty.form</field>
+        <field name="model">acc.warranty</field>
+        <field name="arch" type="xml">
+            <form>
+                <header><field name="state" widget="statusbar"/></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="product_id"/><field name="lot_name"/><field name="partner_id"/><field name="pos_order_id"/></group>
+                        <group><field name="date_start"/><field name="date_end"/><field name="provider"/><field name="void"/></group>
+                    </group>
+                    <field name="terms"/>
+                    <field name="repair_ids" readonly="1">
+                        <list><field name="name"/><field name="problem"/><field name="state"/></list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_acc_warranty_search" model="ir.ui.view">
+        <field name="name">acc.warranty.search</field>
+        <field name="model">acc.warranty</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lot_name"/><field name="partner_id"/><field name="product_id"/>
+                <filter name="active_w" string="Active" domain="[('state', '=', 'active')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_acc_warranty" model="ir.actions.act_window">
+        <field name="name">Warranties</field>
+        <field name="res_model">acc.warranty</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_acc_repair_kanban" model="ir.ui.view">
+        <field name="name">acc.repair.kanban</field>
+        <field name="model">acc.repair</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="false" sample="1">
+                <field name="in_warranty"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <span t-if="record.in_warranty.raw_value" class="badge text-bg-success">Warranty</span>
+                        </div>
+                        <field name="partner_id"/>
+                        <div class="small text-muted"><field name="product_id"/><field name="item_description"/></div>
+                        <footer class="pt-1"><field name="price" widget="monetary"/><field name="currency_id" invisible="1"/>
+                            <field name="date_promised" class="ms-auto small"/></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_acc_repair_list" model="ir.ui.view">
+        <field name="name">acc.repair.list</field>
+        <field name="model">acc.repair</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="partner_id"/><field name="product_id"/><field name="lot_name"/>
+                <field name="in_warranty"/><field name="price" sum="Total"/><field name="date_promised"/>
+                <field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list>
+        </field>
+    </record>
+    <record id="view_acc_repair_form" model="ir.ui.view">
+        <field name="name">acc.repair.form</field>
+        <field name="model">acc.repair</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_diagnose" type="object" string="Start Diagnosis" invisible="state != 'received'"/>
+                    <button name="action_ask_approval" type="object" string="Send Estimate" class="btn-primary"
+                            invisible="state not in ('received', 'diagnosing')"/>
+                    <button name="action_approved" type="object" string="Customer Approved" class="btn-primary" invisible="state != 'waiting_approval'"/>
+                    <button name="action_ready" type="object" string="Repair Done" class="btn-primary" invisible="state != 'repairing'"/>
+                    <button name="action_deliver" type="object" string="Deliver &amp; Invoice" class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('delivered', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="received,diagnosing,waiting_approval,repairing,ready,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info"><field name="payment_state" readonly="1"/><span class="o_stat_text">Invoice</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="In Warranty" bg_color="text-bg-success" invisible="not in_warranty"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Customer &amp; Item">
+                            <field name="partner_id"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="product_id"/>
+                            <field name="item_description"/>
+                            <field name="lot_name"/>
+                            <field name="warranty_id"/>
+                            <field name="in_warranty" invisible="1"/>
+                            <field name="invoice_id" invisible="1"/>
+                        </group>
+                        <group string="Repair">
+                            <field name="where"/>
+                            <field name="vendor_id" invisible="where == 'inhouse'"/>
+                            <field name="estimate"/>
+                            <field name="price"/>
+                            <field name="cost" groups="sawatech_accessories.group_acc_manager"/>
+                            <field name="date_promised"/>
+                            <field name="approved_on" invisible="not approved_on"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group><field name="problem"/></group>
+                        <group><field name="photo" widget="image" options="{'size': [180, 180]}"/></group>
+                    </group>
+                    <field name="diagnosis" placeholder="Technician diagnosis…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_acc_repair" model="ir.actions.act_window">
+        <field name="name">Repairs</field>
+        <field name="res_model">acc.repair</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>

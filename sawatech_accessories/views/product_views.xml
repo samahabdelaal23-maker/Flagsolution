@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_acc" model="ir.ui.view">
+        <field name="name">product.template.form.acc</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Accessory" name="accessory">
+                    <group>
+                        <group string="Details">
+                            <field name="acc_brand"/>
+                            <field name="acc_material"/>
+                            <field name="acc_gender"/>
+                            <field name="acc_display"/>
+                        </group>
+                        <group string="Warranty">
+                            <field name="warranty_months"/>
+                            <field name="warranty_provider" invisible="not warranty_months"/>
+                            <field name="warranty_terms" invisible="not warranty_months"/>
+                        </group>
+                        <group string="Priced by Weight">
+                            <field name="acc_by_weight"/>
+                            <field name="acc_rate_id" invisible="not acc_by_weight"/>
+                            <field name="acc_weight" invisible="not acc_by_weight"/>
+                            <field name="acc_making" invisible="not acc_by_weight"/>
+                            <field name="acc_stones" invisible="not acc_by_weight"/>
+                            <field name="acc_weight_price" invisible="not acc_by_weight"/>
+                            <button name="action_update_weight_price" type="object" string="Apply to Sale Price"
+                                    invisible="not acc_by_weight" class="btn-link"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_acc_products" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'default_is_storable': True, 'default_available_in_pos': True, 'default_type': 'consu'}</field>
+    </record>
+    <record id="view_acc_rate_list" model="ir.ui.view">
+        <field name="name">acc.metal.rate.list</field>
+        <field name="model">acc.metal.rate</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="metal"/><field name="karat"/><field name="rate"/><field name="date" readonly="1"/></list>
+        </field>
+    </record>
+    <record id="action_acc_rate" model="ir.actions.act_window">
+        <field name="name">Metal Rates</field>
+        <field name="res_model">acc.metal.rate</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Update today's gold / silver price per gram: every product priced by weight is repriced.</p></field>
+    </record>
+</odoo>

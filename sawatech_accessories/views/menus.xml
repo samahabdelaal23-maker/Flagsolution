@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_acc_dashboard" model="ir.actions.client">
+        <field name="name">Store Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'pos.order'}</field>
+    </record>
+    <menuitem id="menu_acc_root" name="Accessories" sequence="5" web_icon="sawatech_accessories,static/description/icon.png"
+              groups="sawatech_accessories.group_acc_user"/>
+    <menuitem id="menu_acc_dashboard" name="Dashboard" parent="menu_acc_root" sequence="1" action="action_acc_dashboard"/>
+    <menuitem id="menu_acc_pos" name="Point of Sale" parent="menu_acc_root" sequence="2" action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_acc_after" name="After-Sales" parent="menu_acc_root" sequence="5"/>
+    <menuitem id="menu_acc_repairs" name="Repairs" parent="menu_acc_after" sequence="1" action="action_acc_repair"/>
+    <menuitem id="menu_acc_warranties" name="Warranties" parent="menu_acc_after" sequence="2" action="action_acc_warranty"/>
+    <menuitem id="menu_acc_sales" name="Sales" parent="menu_acc_root" sequence="10"/>
+    <menuitem id="menu_acc_orders" name="Receipts" parent="menu_acc_sales" sequence="1" action="point_of_sale.action_pos_pos_form"/>
+    <menuitem id="menu_acc_customers" name="Customers" parent="menu_acc_sales" sequence="2" action="account.res_partner_action_customer"/>
+    <menuitem id="menu_acc_pricelists" name="Wholesale Price Lists" parent="menu_acc_sales" sequence="3" action="product.product_pricelist_action2"/>
+    <menuitem id="menu_acc_products_top" name="Products" parent="menu_acc_root" sequence="20"/>
+    <menuitem id="menu_acc_products" name="Products" parent="menu_acc_products_top" sequence="1" action="action_acc_products"/>
+    <menuitem id="menu_acc_serials" name="Serial Numbers" parent="menu_acc_products_top" sequence="2" action="stock.action_production_lot_form"/>
+    <menuitem id="menu_acc_rates" name="Metal Rates" parent="menu_acc_products_top" sequence="3" action="action_acc_rate"/>
+    <menuitem id="menu_acc_stock" name="Stock" parent="menu_acc_root" sequence="30"/>
+    <menuitem id="menu_acc_onhand" name="On Hand" parent="menu_acc_stock" sequence="1" action="stock.dashboard_open_quants"/>
+    <menuitem id="menu_acc_transfers" name="Transfers / Receipts" parent="menu_acc_stock" sequence="2" action="stock.action_picking_tree_all"/>
+    <menuitem id="menu_acc_count" name="Stock Count" parent="menu_acc_stock" sequence="3" action="stock.action_view_inventory_tree"/>
+</odoo>
