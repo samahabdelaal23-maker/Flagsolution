@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_beauty_line_form" model="ir.ui.view">
+        <field name="name">beauty.appointment.line.form</field>
+        <field name="model">beauty.appointment.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group><field name="appointment_id"/><field name="partner_id"/><field name="service_id"/></group>
+                    <group><field name="staff_id"/><field name="resource_id"/><field name="start"/><field name="stop"/>
+                        <field name="price"/><field name="currency_id" invisible="1"/></group>
+                </group>
+            </form>
+        </field>
+    </record>
+    <record id="view_beauty_line_calendar" model="ir.ui.view">
+        <field name="name">beauty.appointment.line.calendar</field>
+        <field name="model">beauty.appointment.line</field>
+        <field name="arch" type="xml">
+            <calendar date_start="start" date_stop="stop" color="staff_id" mode="day" quick_create="0"
+                      event_open_popup="1" form_view_id="%(sawatech_beauty.view_beauty_line_form)d">
+                <field name="partner_id"/>
+                <field name="service_id"/>
+                <field name="staff_id" filters="1"/>
+                <field name="resource_id" filters="1"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_beauty_line_list" model="ir.ui.view">
+        <field name="name">beauty.appointment.line.list</field>
+        <field name="model">beauty.appointment.line</field>
+        <field name="arch" type="xml">
+            <list create="0"><field name="start"/><field name="partner_id"/><field name="service_id"/><field name="staff_id"/>
+                <field name="price" sum="Total"/><field name="commission" sum="Commission"/><field name="currency_id" column_invisible="1"/></list>
+        </field>
+    </record>
+    <record id="view_beauty_line_pivot" model="ir.ui.view">
+        <field name="name">beauty.appointment.line.pivot</field>
+        <field name="model">beauty.appointment.line</field>
+        <field name="arch" type="xml">
+            <pivot><field name="staff_id" type="row"/><field name="start" interval="month" type="col"/>
+                <field name="price" type="measure"/><field name="commission" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_beauty_calendar" model="ir.actions.act_window">
+        <field name="name">Calendar</field>
+        <field name="res_model">beauty.appointment.line</field>
+        <field name="view_mode">calendar,list,pivot</field>
+        <field name="domain">[('state', 'not in', ('cancel',))]</field>
+    </record>
+    <record id="action_beauty_commissions" model="ir.actions.act_window">
+        <field name="name">Commissions</field>
+        <field name="res_model">beauty.appointment.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('done', '=', True)]</field>
+    </record>
+
+    <record id="view_beauty_appointment_list" model="ir.ui.view">
+        <field name="name">beauty.appointment.list</field>
+        <field name="model">beauty.appointment</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('cancel', 'no_show')" decoration-success="state == 'done'">
+                <field name="name"/><field name="start"/><field name="partner_id"/><field name="source" optional="show"/>
+                <field name="amount_total" sum="Total"/><field name="payment_state" widget="badge" optional="show"/>
+                <field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_beauty_appointment_form" model="ir.ui.view">
+        <field name="name">beauty.appointment.form</field>
+        <field name="model">beauty.appointment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_arrived" type="object" string="Client Arrived" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_prepare_consents" type="object" string="Prepare Consent Forms"
+                            invisible="state not in ('confirmed', 'arrived') or not consent_missing"/>
+                    <button name="action_start" type="object" string="Start Service" class="btn-primary" invisible="state != 'arrived'"/>
+                    <button name="action_done" type="object" string="Done &amp; Invoice" class="btn-primary" invisible="state != 'in_service'"/>
+                    <button name="action_no_show" type="object" string="No Show" invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,arrived,in_service,done"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not client_warning">
+                    <i class="fa fa-exclamation-triangle me-1" title="Warning"/><field name="client_warning"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not consent_missing or state in ('done', 'cancel', 'no_show')">
+                    A consent form must be signed before starting.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info"><field name="payment_state" readonly="1"/><span class="o_stat_text">Invoice</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="partner_id" readonly="state not in ('draft', 'confirmed')"/><field name="phone" widget="phone"/>
+                            <field name="source"/><field name="group_name"/></group>
+                        <group><field name="start"/><field name="stop"/><field name="deposit"/><field name="amount_total"/>
+                            <field name="invoice_id" invisible="1"/><field name="consent_missing" invisible="1"/>
+                            <field name="currency_id" invisible="1"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Services" name="services">
+                            <field name="line_ids" readonly="state in ('done', 'cancel', 'no_show')" context="{'default_start': start}">
+                                <list editable="bottom">
+                                    <field name="service_id"/>
+                                    <field name="staff_id"/>
+                                    <field name="resource_id"/>
+                                    <field name="start"/>
+                                    <field name="stop" optional="show"/>
+                                    <field name="package_id" optional="show"/>
+                                    <field name="price" sum="Total"/>
+                                    <field name="partner_id" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Consent Forms" name="consent">
+                            <field name="consent_ids">
+                                <list><field name="service_id"/><field name="date"/><field name="signed"/></list>
+                                <form>
+                                    <group><field name="service_id"/><field name="partner_id"/><field name="date"/></group>
+                                    <group><field name="questions" readonly="1"/><field name="answers"/></group>
+                                    <field name="signature" widget="signature"/>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_beauty_appointment_search" model="ir.ui.view">
+        <field name="name">beauty.appointment.search</field>
+        <field name="model">beauty.appointment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/><field name="name"/>
+                <filter name="upcoming" string="Upcoming" domain="[('state', 'in', ('draft', 'confirmed'))]"/>
+                <filter name="start" string="Date" date="start"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_beauty_appointment" model="ir.actions.act_window">
+        <field name="name">Appointments</field>
+        <field name="res_model">beauty.appointment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_beauty_package_list" model="ir.ui.view">
+        <field name="name">beauty.package.list</field>
+        <field name="model">beauty.package</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="partner_id"/><field name="service_id"/><field name="sessions_total"/>
+                <field name="sessions_left"/><field name="date_expiry"/><field name="price" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list>
+        </field>
+    </record>
+    <record id="view_beauty_package_form" model="ir.ui.view">
+        <field name="name">beauty.package.form</field>
+        <field name="model">beauty.package</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Sell &amp; Invoice" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="partner_id"/><field name="service_id"/><field name="date_expiry"/></group>
+                        <group><field name="sessions_total"/><field name="sessions_used"/><field name="sessions_left"/>
+                            <field name="price"/><field name="invoice_id" invisible="not invoice_id"/><field name="currency_id" invisible="1"/></group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_beauty_package" model="ir.actions.act_window">
+        <field name="name">Packages</field><field name="res_model">beauty.package</field><field name="view_mode">list,form</field>
+    </record>
+</odoo>

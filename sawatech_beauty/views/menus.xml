@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_beauty_dashboard" model="ir.actions.client">
+        <field name="name">Beauty Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'beauty.appointment'}</field>
+    </record>
+    <menuitem id="menu_beauty_root" name="Beauty Center" sequence="5" web_icon="sawatech_beauty,static/description/icon.png"
+              groups="sawatech_beauty.group_beauty_user"/>
+    <menuitem id="menu_beauty_dashboard" name="Dashboard" parent="menu_beauty_root" sequence="1" action="action_beauty_dashboard"/>
+    <menuitem id="menu_beauty_calendar" name="Calendar" parent="menu_beauty_root" sequence="2" action="action_beauty_calendar"/>
+    <menuitem id="menu_beauty_book" name="Bookings" parent="menu_beauty_root" sequence="5"/>
+    <menuitem id="menu_beauty_appointments" name="Appointments" parent="menu_beauty_book" sequence="1" action="action_beauty_appointment"/>
+    <menuitem id="menu_beauty_clients" name="Clients" parent="menu_beauty_book" sequence="2" action="action_beauty_clients"/>
+    <menuitem id="menu_beauty_packages" name="Packages" parent="menu_beauty_book" sequence="3" action="action_beauty_package"/>
+    <menuitem id="menu_beauty_pos" name="Shop (POS)" parent="menu_beauty_root" sequence="10" action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_beauty_team" name="Team" parent="menu_beauty_root" sequence="20"/>
+    <menuitem id="menu_beauty_staff" name="Staff" parent="menu_beauty_team" sequence="1" action="action_beauty_staff"/>
+    <menuitem id="menu_beauty_commissions" name="Commissions" parent="menu_beauty_team" sequence="2" action="action_beauty_commissions"
+              groups="sawatech_beauty.group_beauty_manager"/>
+    <menuitem id="menu_beauty_config" name="Configuration" parent="menu_beauty_root" sequence="90" groups="sawatech_beauty.group_beauty_manager"/>
+    <menuitem id="menu_beauty_services" name="Services" parent="menu_beauty_config" sequence="1" action="action_beauty_service"/>
+    <menuitem id="menu_beauty_resources" name="Rooms &amp; Devices" parent="menu_beauty_config" sequence="2" action="action_beauty_resource"/>
+    <menuitem id="menu_beauty_skills" name="Skills" parent="menu_beauty_config" sequence="3" action="action_beauty_skill"/>
+</odoo>

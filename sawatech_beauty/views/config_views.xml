@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_beauty_service_list" model="ir.ui.view">
+        <field name="name">beauty.service.list</field>
+        <field name="model">beauty.service</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="duration" widget="float_time"/>
+                <field name="price"/>
+                <field name="senior_extra" optional="show"/>
+                <field name="skill_id" optional="show"/>
+                <field name="resource_kind" optional="show"/>
+                <field name="needs_consent" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_beauty_service_form" model="ir.ui.view">
+        <field name="name">beauty.service.form</field>
+        <field name="model">beauty.service</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="category"/><field name="duration" widget="float_time"/><field name="buffer"/>
+                            <field name="price"/><field name="senior_extra"/><field name="currency_id" invisible="1"/></group>
+                        <group><field name="skill_id"/><field name="resource_kind"/>
+                            <field name="resource_ids" widget="many2many_tags" invisible="resource_kind == 'none'"/>
+                            <field name="needs_consent"/></group>
+                    </group>
+                    <field name="consent_questions" invisible="not needs_consent" placeholder="Questions on the consent form…"/>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_beauty_service" model="ir.actions.act_window">
+        <field name="name">Services</field><field name="res_model">beauty.service</field><field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_category': 1}</field>
+    </record>
+    <record id="view_beauty_service_search" model="ir.ui.view">
+        <field name="name">beauty.service.search</field>
+        <field name="model">beauty.service</field>
+        <field name="arch" type="xml"><search><field name="name"/>
+            <filter name="group_category" string="Category" context="{'group_by': 'category'}"/></search></field>
+    </record>
+
+    <record id="view_beauty_staff_kanban" model="ir.ui.view">
+        <field name="name">beauty.staff.kanban</field>
+        <field name="model">beauty.staff</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="me-2"><field name="image_128" widget="image" options="{'img_class': 'object-fit-cover'}"/></aside>
+                        <main>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="level" class="small text-muted"/>
+                            <field name="skill_ids" widget="many2many_tags"/>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_beauty_staff_form" model="ir.ui.view">
+        <field name="name">beauty.staff.form</field>
+        <field name="model">beauty.staff</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="level"/><field name="skill_ids" widget="many2many_tags"/><field name="commission"/>
+                            <field name="color" widget="color_picker"/></group>
+                        <group><field name="work_from" widget="float_time"/><field name="work_to" widget="float_time"/>
+                            <field name="day_off"/><field name="phone"/><field name="user_id"/></group>
+                    </group>
+                    <field name="leave_ids">
+                        <list editable="bottom"><field name="date_from"/><field name="date_to"/><field name="reason"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_beauty_staff" model="ir.actions.act_window">
+        <field name="name">Team</field><field name="res_model">beauty.staff</field><field name="view_mode">kanban,list,form</field>
+    </record>
+    <record id="view_beauty_resource_list" model="ir.ui.view">
+        <field name="name">beauty.resource.list</field>
+        <field name="model">beauty.resource</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="kind"/></list></field>
+    </record>
+    <record id="action_beauty_resource" model="ir.actions.act_window">
+        <field name="name">Rooms &amp; Devices</field><field name="res_model">beauty.resource</field><field name="view_mode">list</field>
+    </record>
+    <record id="view_beauty_skill_list" model="ir.ui.view">
+        <field name="name">beauty.skill.list</field>
+        <field name="model">beauty.skill</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/></list></field>
+    </record>
+    <record id="action_beauty_skill" model="ir.actions.act_window">
+        <field name="name">Skills</field><field name="res_model">beauty.skill</field><field name="view_mode">list</field>
+    </record>
+</odoo>
