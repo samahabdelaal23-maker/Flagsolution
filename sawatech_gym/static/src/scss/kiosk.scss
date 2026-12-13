@@ -1,0 +1,11 @@
+.o_sawa_kiosk {
+    background: linear-gradient(160deg, #0b2a5b, #1e63d6 70%, #12c6ee);
+    display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px;
+    .o_sawa_kiosk_box { background: #fff; border-radius: 20px; padding: 28px; width: 100%; max-width: 720px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+    .o_sawa_kiosk_title { color: #0b2a5b; font-weight: 700; margin-bottom: 18px; }
+    .o_sawa_kiosk_result { display: flex; gap: 18px; align-items: center; border-radius: 16px; padding: 18px; color: #fff;
+        &.ok { background: linear-gradient(135deg, #1aa772, #22c58b); }
+        &.ko { background: linear-gradient(135deg, #d9434e, #f08a5d); } }
+    .o_sawa_kiosk_avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, .7); background: #fff; }
+}
