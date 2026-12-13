@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_gym_dashboard" model="ir.actions.client">
+        <field name="name">Gym Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'gym.membership'}</field>
+    </record>
+    <record id="action_gym_kiosk" model="ir.actions.client">
+        <field name="name">Check-in</field>
+        <field name="tag">sawa_gym_kiosk</field>
+    </record>
+
+    <menuitem id="menu_gym_root" name="Gym" sequence="5" web_icon="sawatech_gym,static/description/icon.png"
+              groups="sawatech_gym.group_gym_user"/>
+    <menuitem id="menu_gym_dashboard" name="Dashboard" parent="menu_gym_root" sequence="1" action="action_gym_dashboard"/>
+    <menuitem id="menu_gym_kiosk" name="Check-in" parent="menu_gym_root" sequence="2" action="action_gym_kiosk"/>
+    <menuitem id="menu_gym_members_top" name="Members" parent="menu_gym_root" sequence="10"/>
+    <menuitem id="menu_gym_members" name="Members" parent="menu_gym_members_top" sequence="1" action="action_gym_members"/>
+    <menuitem id="menu_gym_memberships" name="Memberships" parent="menu_gym_members_top" sequence="2" action="action_gym_membership"/>
+    <menuitem id="menu_gym_checkins" name="Check-ins" parent="menu_gym_members_top" sequence="3" action="action_gym_checkin"/>
+    <menuitem id="menu_gym_measure" name="Measurements" parent="menu_gym_members_top" sequence="4" action="action_gym_measurement"/>
+    <menuitem id="menu_gym_lockers" name="Lockers" parent="menu_gym_members_top" sequence="5" action="action_gym_locker"/>
+    <menuitem id="menu_gym_training" name="Training" parent="menu_gym_root" sequence="20"/>
+    <menuitem id="menu_gym_classes" name="Class Schedule" parent="menu_gym_training" sequence="1" action="action_gym_class"/>
+    <menuitem id="menu_gym_pt" name="Personal Training" parent="menu_gym_training" sequence="2" action="action_gym_pt"/>
+    <menuitem id="menu_gym_commission" name="Trainer Commissions" parent="menu_gym_training" sequence="3"
+              action="action_gym_commissions" groups="sawatech_gym.group_gym_manager"/>
+    <menuitem id="menu_gym_shop" name="Shop (POS)" parent="menu_gym_root" sequence="30"
+              action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_gym_config" name="Configuration" parent="menu_gym_root" sequence="90" groups="sawatech_gym.group_gym_manager"/>
+    <menuitem id="menu_gym_plans" name="Plans" parent="menu_gym_config" sequence="1" action="action_gym_plan"/>
+    <menuitem id="menu_gym_trainers" name="Trainers" parent="menu_gym_config" sequence="2" action="action_gym_trainer"/>
+    <menuitem id="menu_gym_class_types" name="Class Types" parent="menu_gym_config" sequence="3" action="action_gym_class_type"/>
+</odoo>

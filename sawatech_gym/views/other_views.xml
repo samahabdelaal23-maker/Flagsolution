@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gym_checkin_list" model="ir.ui.view">
+        <field name="name">gym.checkin.list</field>
+        <field name="model">gym.checkin</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="not allowed">
+                <field name="check_time"/>
+                <field name="member_id"/>
+                <field name="code"/>
+                <field name="method"/>
+                <field name="allowed"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_checkin_graph" model="ir.ui.view">
+        <field name="name">gym.checkin.graph</field>
+        <field name="model">gym.checkin</field>
+        <field name="arch" type="xml">
+            <graph type="bar"><field name="check_time" interval="day"/></graph>
+        </field>
+    </record>
+    <record id="action_gym_checkin" model="ir.actions.act_window">
+        <field name="name">Check-ins</field>
+        <field name="res_model">gym.checkin</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+
+    <record id="view_gym_measurement_list" model="ir.ui.view">
+        <field name="name">gym.measurement.list</field>
+        <field name="model">gym.measurement</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="date"/><field name="member_id"/><field name="weight"/><field name="height"/>
+                <field name="bmi"/><field name="body_fat"/><field name="muscle_mass"/><field name="waist"/><field name="notes"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_measurement_graph" model="ir.ui.view">
+        <field name="name">gym.measurement.graph</field>
+        <field name="model">gym.measurement</field>
+        <field name="arch" type="xml">
+            <graph type="line"><field name="date" interval="month"/><field name="weight" type="measure"/></graph>
+        </field>
+    </record>
+    <record id="action_gym_measurement" model="ir.actions.act_window">
+        <field name="name">Measurements</field>
+        <field name="res_model">gym.measurement</field>
+        <field name="view_mode">list,graph</field>
+    </record>
+
+    <record id="view_gym_locker_kanban" model="ir.ui.view">
+        <field name="name">gym.locker.kanban</field>
+        <field name="model">gym.locker</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="false">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-4"/>
+                        <field name="area" class="small text-muted"/>
+                        <field name="member_id"/>
+                        <field name="date_to" class="small"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_gym_locker_form" model="ir.ui.view">
+        <field name="name">gym.locker.form</field>
+        <field name="model">gym.locker</field>
+        <field name="arch" type="xml">
+            <form><sheet><group><group><field name="name"/><field name="area"/><field name="state"/></group>
+                <group><field name="member_id"/><field name="date_to"/></group></group></sheet></form>
+        </field>
+    </record>
+    <record id="action_gym_locker" model="ir.actions.act_window">
+        <field name="name">Lockers</field>
+        <field name="res_model">gym.locker</field>
+        <field name="view_mode">kanban,form</field>
+    </record>
+</odoo>

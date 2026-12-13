@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gym_pt_list" model="ir.ui.view">
+        <field name="name">gym.pt.package.list</field>
+        <field name="model">gym.pt.package</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="member_id"/>
+                <field name="trainer_id"/>
+                <field name="sessions_total"/>
+                <field name="sessions_left"/>
+                <field name="date_expiry"/>
+                <field name="price" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_pt_form" model="ir.ui.view">
+        <field name="name">gym.pt.package.form</field>
+        <field name="model">gym.pt.package</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate &amp; Invoice" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_log_session" type="object" string="Log Session" class="btn-primary" invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="member_id" readonly="state != 'draft'"/>
+                            <field name="trainer_id"/>
+                            <field name="date_expiry"/>
+                        </group>
+                        <group>
+                            <field name="sessions_total" readonly="state != 'draft'"/>
+                            <field name="sessions_used"/>
+                            <field name="sessions_left"/>
+                            <field name="price" readonly="state != 'draft'"/>
+                            <field name="invoice_id" invisible="not invoice_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="session_ids">
+                        <list editable="bottom">
+                            <field name="date"/>
+                            <field name="trainer_id"/>
+                            <field name="state"/>
+                            <field name="commission" sum="Commission"/>
+                            <field name="notes"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_pt" model="ir.actions.act_window">
+        <field name="name">Personal Training</field>
+        <field name="res_model">gym.pt.package</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_gym_pt_session_list" model="ir.ui.view">
+        <field name="name">gym.pt.session.list</field>
+        <field name="model">gym.pt.session</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="trainer_id"/>
+                <field name="state"/>
+                <field name="commission" sum="Commission"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_pt_session_pivot" model="ir.ui.view">
+        <field name="name">gym.pt.session.pivot</field>
+        <field name="model">gym.pt.session</field>
+        <field name="arch" type="xml">
+            <pivot><field name="trainer_id" type="row"/><field name="date" interval="month" type="col"/>
+                <field name="commission" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_gym_commissions" model="ir.actions.act_window">
+        <field name="name">Trainer Commissions</field>
+        <field name="res_model">gym.pt.session</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+    <record id="view_gym_trainer_list" model="ir.ui.view">
+        <field name="name">gym.trainer.list</field>
+        <field name="model">gym.trainer</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="name"/><field name="phone"/><field name="specialties"/>
+                <field name="pt_commission"/><field name="class_fee"/><field name="user_id"/></list>
+        </field>
+    </record>
+    <record id="action_gym_trainer" model="ir.actions.act_window">
+        <field name="name">Trainers</field>
+        <field name="res_model">gym.trainer</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

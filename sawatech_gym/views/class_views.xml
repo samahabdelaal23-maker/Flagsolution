@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gym_class_calendar" model="ir.ui.view">
+        <field name="name">gym.class.calendar</field>
+        <field name="model">gym.class</field>
+        <field name="arch" type="xml">
+            <calendar date_start="start" date_stop="stop" color="type_id" mode="week" quick_create="0">
+                <field name="trainer_id"/>
+                <field name="room"/>
+                <field name="booked_count"/>
+                <field name="capacity"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_gym_class_list" model="ir.ui.view">
+        <field name="name">gym.class.list</field>
+        <field name="model">gym.class</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state != 'scheduled'">
+                <field name="start"/>
+                <field name="type_id"/>
+                <field name="trainer_id"/>
+                <field name="room"/>
+                <field name="booked_count"/>
+                <field name="capacity"/>
+                <field name="seats_left"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_class_form" model="ir.ui.view">
+        <field name="name">gym.class.form</field>
+        <field name="model">gym.class</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Close Class" class="btn-primary" invisible="state != 'scheduled'"/>
+                    <button name="action_repeat_week" type="object" string="Repeat Next Week"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'scheduled'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="type_id"/>
+                            <field name="trainer_id"/>
+                            <field name="room"/>
+                            <field name="gender"/>
+                        </group>
+                        <group>
+                            <field name="start"/>
+                            <field name="duration" widget="float_time"/>
+                            <field name="capacity"/>
+                            <field name="booking_required"/>
+                            <field name="seats_left"/>
+                        </group>
+                    </group>
+                    <field name="booking_ids">
+                        <list editable="bottom" decoration-muted="state == 'cancel'">
+                            <field name="member_id" context="{'default_gym_member': True}"/>
+                            <field name="state" widget="badge"/>
+                            <button name="action_attended" type="object" string="Attended" icon="fa-check" invisible="state != 'booked'"/>
+                            <button name="action_cancel" type="object" string="Cancel" icon="fa-times" invisible="state != 'booked'"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_class" model="ir.actions.act_window">
+        <field name="name">Class Schedule</field>
+        <field name="res_model">gym.class</field>
+        <field name="view_mode">calendar,list,form</field>
+    </record>
+    <record id="action_gym_class_type" model="ir.actions.act_window">
+        <field name="name">Class Types</field>
+        <field name="res_model">gym.class.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_gym_class_type_list" model="ir.ui.view">
+        <field name="name">gym.class.type.list</field>
+        <field name="model">gym.class.type</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="color" widget="color_picker"/><field name="description"/></list></field>
+    </record>
+</odoo>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gym_membership_list" model="ir.ui.view">
+        <field name="name">gym.membership.list</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('expired', 'cancel')" decoration-info="state == 'frozen'">
+                <field name="name"/>
+                <field name="member_id"/>
+                <field name="plan_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="days_left" optional="show"/>
+                <field name="amount" sum="Total"/>
+                <field name="payment_state" widget="badge" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-info="state == 'frozen'"
+                       decoration-danger="state == 'expired'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_membership_form" model="ir.ui.view">
+        <field name="name">gym.membership.form</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate &amp; Invoice" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_open_freeze" type="object" string="Freeze" invisible="state != 'active'"/>
+                    <button name="action_unfreeze" type="object" string="Unfreeze" class="btn-primary" invisible="state != 'frozen'"/>
+                    <button name="action_open_upgrade" type="object" string="Change Plan" invisible="state not in ('active', 'frozen')"/>
+                    <button name="action_renew" type="object" string="Renew" invisible="state not in ('active', 'frozen', 'expired')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('cancel', 'expired')"
+                            confirm="Cancel this membership?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info"><field name="payment_state" readonly="1"/><span class="o_stat_text">Invoice</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Member">
+                            <field name="member_id" readonly="state != 'draft'" context="{'default_gym_member': True}"/>
+                            <field name="member_code"/>
+                            <field name="plan_id" readonly="state != 'draft'"/>
+                            <field name="auto_renew"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                        </group>
+                        <group string="Period">
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state not in ('draft',)"/>
+                            <field name="days_left" invisible="state not in ('active', 'frozen')"/>
+                            <field name="visits_total" readonly="state != 'draft'"/>
+                            <field name="visits_used" invisible="not visits_total"/>
+                            <field name="freeze_days_left"/>
+                        </group>
+                        <group string="Price">
+                            <field name="price" readonly="state != 'draft'"/>
+                            <field name="discount" readonly="state != 'draft'"/>
+                            <field name="credit_from_previous" invisible="not credit_from_previous"/>
+                            <field name="amount"/>
+                            <field name="invoice_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Freezes" name="freezes">
+                            <field name="freeze_ids" readonly="1">
+                                <list><field name="date_from"/><field name="date_to"/><field name="days" sum="Days"/>
+                                    <field name="reason"/><field name="state" widget="badge"/></list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_gym_membership_search" model="ir.ui.view">
+        <field name="name">gym.membership.search</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="member_code"/>
+                <field name="plan_id"/>
+                <filter name="running" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="frozen" string="Frozen" domain="[('state', '=', 'frozen')]"/>
+                <filter name="expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <separator/>
+                <filter name="unpaid" string="Unpaid" domain="[('payment_state', 'in', ('not_paid', 'partial'))]"/>
+                <separator/>
+                <filter name="group_plan" string="Plan" context="{'group_by': 'plan_id'}"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_month" string="Start Month" context="{'group_by': 'date_start:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_gym_membership_pivot" model="ir.ui.view">
+        <field name="name">gym.membership.pivot</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <pivot><field name="plan_id" type="row"/><field name="date_start" interval="month" type="col"/>
+                <field name="amount" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_gym_membership" model="ir.actions.act_window">
+        <field name="name">Memberships</field>
+        <field name="res_model">gym.membership</field>
+        <field name="view_mode">list,form,pivot</field>
+    </record>
+
+    <record id="view_gym_plan_list" model="ir.ui.view">
+        <field name="name">gym.plan.list</field>
+        <field name="model">gym.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="duration_value"/>
+                <field name="duration_unit"/>
+                <field name="price"/>
+                <field name="visits"/>
+                <field name="freeze_days"/>
+                <field name="gender"/>
+                <field name="membership_count" string="Active"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_plan_form" model="ir.ui.view">
+        <field name="name">gym.plan.form</field>
+        <field name="model">gym.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Duration &amp; Price">
+                            <label for="duration_value"/>
+                            <div class="o_row"><field name="duration_value"/><field name="duration_unit"/></div>
+                            <field name="price"/>
+                            <field name="plan_kind"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Rules">
+                            <field name="visits"/>
+                            <field name="includes_classes"/>
+                            <field name="freeze_days"/>
+                            <field name="transferable"/>
+                            <field name="gender"/>
+                            <field name="access_from" widget="float_time"/>
+                            <field name="access_to" widget="float_time"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What the member gets…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_plan" model="ir.actions.act_window">
+        <field name="name">Plans</field>
+        <field name="res_model">gym.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
