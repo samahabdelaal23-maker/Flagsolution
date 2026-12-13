@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="attr_size" model="product.attribute"><field name="name">Size</field><field name="display_type">pills</field><field name="create_variant">always</field></record>
+        <record id="attr_size_0" model="product.attribute.value"><field name="name">XS</field><field name="sequence">0</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_size_1" model="product.attribute.value"><field name="name">S</field><field name="sequence">1</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_size_2" model="product.attribute.value"><field name="name">M</field><field name="sequence">2</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_size_3" model="product.attribute.value"><field name="name">L</field><field name="sequence">3</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_size_4" model="product.attribute.value"><field name="name">XL</field><field name="sequence">4</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_size_5" model="product.attribute.value"><field name="name">XXL</field><field name="sequence">5</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_size_6" model="product.attribute.value"><field name="name">3XL</field><field name="sequence">6</field><field name="attribute_id" ref="attr_size"/></record>
+        <record id="attr_kids_size" model="product.attribute"><field name="name">Kids Size</field><field name="display_type">pills</field><field name="create_variant">always</field></record>
+        <record id="attr_kids_size_0" model="product.attribute.value"><field name="name">2Y</field><field name="sequence">0</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_kids_size_1" model="product.attribute.value"><field name="name">4Y</field><field name="sequence">1</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_kids_size_2" model="product.attribute.value"><field name="name">6Y</field><field name="sequence">2</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_kids_size_3" model="product.attribute.value"><field name="name">8Y</field><field name="sequence">3</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_kids_size_4" model="product.attribute.value"><field name="name">10Y</field><field name="sequence">4</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_kids_size_5" model="product.attribute.value"><field name="name">12Y</field><field name="sequence">5</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_kids_size_6" model="product.attribute.value"><field name="name">14Y</field><field name="sequence">6</field><field name="attribute_id" ref="attr_kids_size"/></record>
+        <record id="attr_shoe_size" model="product.attribute"><field name="name">Shoe Size</field><field name="display_type">pills</field><field name="create_variant">always</field></record>
+        <record id="attr_shoe_size_0" model="product.attribute.value"><field name="name">36</field><field name="sequence">0</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_1" model="product.attribute.value"><field name="name">37</field><field name="sequence">1</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_2" model="product.attribute.value"><field name="name">38</field><field name="sequence">2</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_3" model="product.attribute.value"><field name="name">39</field><field name="sequence">3</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_4" model="product.attribute.value"><field name="name">40</field><field name="sequence">4</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_5" model="product.attribute.value"><field name="name">41</field><field name="sequence">5</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_6" model="product.attribute.value"><field name="name">42</field><field name="sequence">6</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_7" model="product.attribute.value"><field name="name">43</field><field name="sequence">7</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_8" model="product.attribute.value"><field name="name">44</field><field name="sequence">8</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_shoe_size_9" model="product.attribute.value"><field name="name">45</field><field name="sequence">9</field><field name="attribute_id" ref="attr_shoe_size"/></record>
+        <record id="attr_color" model="product.attribute"><field name="name">Colour</field><field name="display_type">color</field><field name="create_variant">always</field></record>
+        <record id="attr_color_0" model="product.attribute.value"><field name="name">Black</field><field name="html_color">#000000</field><field name="sequence">0</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_1" model="product.attribute.value"><field name="name">White</field><field name="html_color">#FFFFFF</field><field name="sequence">1</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_2" model="product.attribute.value"><field name="name">Navy</field><field name="html_color">#1F2A44</field><field name="sequence">2</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_3" model="product.attribute.value"><field name="name">Grey</field><field name="html_color">#8A8F98</field><field name="sequence">3</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_4" model="product.attribute.value"><field name="name">Beige</field><field name="html_color">#D9C3A0</field><field name="sequence">4</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_5" model="product.attribute.value"><field name="name">Red</field><field name="html_color">#C0392B</field><field name="sequence">5</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_6" model="product.attribute.value"><field name="name">Blue</field><field name="html_color">#2E6FD8</field><field name="sequence">6</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_7" model="product.attribute.value"><field name="name">Green</field><field name="html_color">#2E8B57</field><field name="sequence">7</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_8" model="product.attribute.value"><field name="name">Pink</field><field name="html_color">#F4A7B9</field><field name="sequence">8</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="attr_color_9" model="product.attribute.value"><field name="name">Brown</field><field name="html_color">#7B4B2A</field><field name="sequence">9</field><field name="attribute_id" ref="attr_color"/></record>
+        <record id="pos_cat_men" model="pos.category"><field name="name">Men</field><field name="sequence">0</field><field name="color">4</field></record>
+        <record id="pos_cat_women" model="pos.category"><field name="name">Women</field><field name="sequence">1</field><field name="color">9</field></record>
+        <record id="pos_cat_kids" model="pos.category"><field name="name">Kids</field><field name="sequence">2</field><field name="color">3</field></record>
+        <record id="pos_cat_accessories" model="pos.category"><field name="name">Accessories</field><field name="sequence">3</field><field name="color">10</field></record>
+        <record id="pos_cat_sale" model="pos.category"><field name="name">Sale</field><field name="sequence">4</field><field name="color">1</field></record>
+        <record id="guide_men" model="clothing.size.guide"><field name="name">Men – Tops</field><field name="department">men</field>
+            <field name="table"><![CDATA[<table class="table table-sm"><tr><th>Size</th><th>Chest (cm)</th><th>Waist (cm)</th></tr><tr><td>S</td><td>88–96</td><td>74–80</td></tr><tr><td>M</td><td>96–104</td><td>80–88</td></tr><tr><td>L</td><td>104–112</td><td>88–96</td></tr><tr><td>XL</td><td>112–120</td><td>96–104</td></tr></table>]]></field></record>
+        <record id="guide_women" model="clothing.size.guide"><field name="name">Women – Tops</field><field name="department">women</field>
+            <field name="table"><![CDATA[<table class="table table-sm"><tr><th>Size</th><th>Bust (cm)</th><th>Waist (cm)</th></tr><tr><td>S</td><td>82–86</td><td>64–68</td></tr><tr><td>M</td><td>86–92</td><td>68–74</td></tr><tr><td>L</td><td>92–98</td><td>74–80</td></tr><tr><td>XL</td><td>98–106</td><td>80–88</td></tr></table>]]></field></record>
+        <record id="pricelist_wholesale" model="product.pricelist"><field name="name">Wholesale</field></record>
+    </data>
+</odoo>
