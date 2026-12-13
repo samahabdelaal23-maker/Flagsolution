@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_laundry_receipt" model="report.paperformat">
+        <field name="name">Laundry Receipt (80mm)</field>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">200</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">3</field><field name="margin_bottom">3</field>
+        <field name="margin_left">3</field><field name="margin_right">3</field>
+        <field name="header_spacing">0</field><field name="dpi">96</field>
+    </record>
+    <record id="paperformat_laundry_tag" model="report.paperformat">
+        <field name="name">Laundry Tag (50x30mm)</field>
+        <field name="format">custom</field>
+        <field name="page_width">50</field><field name="page_height">30</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">1</field><field name="margin_bottom">1</field>
+        <field name="margin_left">1</field><field name="margin_right">1</field>
+        <field name="header_spacing">0</field><field name="dpi">96</field>
+    </record>
+    <record id="report_laundry_receipt" model="ir.actions.report">
+        <field name="name">Receipt</field>
+        <field name="model">laundry.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_laundry.receipt</field>
+        <field name="report_file">sawatech_laundry.receipt</field>
+        <field name="paperformat_id" ref="paperformat_laundry_receipt"/>
+        <field name="binding_model_id" ref="model_laundry_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="report_laundry_tags" model="ir.actions.report">
+        <field name="name">Item Tags</field>
+        <field name="model">laundry.item</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_laundry.tags</field>
+        <field name="report_file">sawatech_laundry.tags</field>
+        <field name="paperformat_id" ref="paperformat_laundry_tag"/>
+        <field name="binding_model_id" ref="model_laundry_item"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="receipt">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-size: 11px;">
+                    <div class="text-center">
+                        <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)" style="max-height: 40px;" alt="Logo"/>
+                        <div class="fw-bold" t-esc="o.company_id.name"/>
+                        <div t-esc="o.company_id.phone"/>
+                    </div>
+                    <hr/>
+                    <div><b t-esc="o.name"/> · <span t-field="o.date_received"/></div>
+                    <div>Customer: <span t-esc="o.partner_id.name"/> <span t-esc="o.phone"/></div>
+                    <div>Ready by: <b><span t-field="o.date_due"/></b> (<span t-field="o.speed"/>)</div>
+                    <div t-if="o.preferences">Prefs: <span t-esc="o.preferences"/></div>
+                    <hr/>
+                    <table style="width: 100%;">
+                        <tr t-foreach="o.item_ids" t-as="i">
+                            <td><span t-esc="i.tag"/></td>
+                            <td><span t-esc="i.type_id.name"/> – <span t-esc="i.service_id.name"/></td>
+                            <td class="text-end"><span t-esc="'%.3f' % i.price"/></td>
+                        </tr>
+                        <tr t-if="o.amount_kg"><td/><td><span t-esc="o.kg_service_id.name"/> (<span t-esc="o.weight_kg"/> kg)</td>
+                            <td class="text-end"><span t-esc="'%.3f' % o.amount_kg"/></td></tr>
+                        <tr t-if="o.delivery_fee"><td/><td>Pickup / delivery</td><td class="text-end"><span t-esc="'%.3f' % o.delivery_fee"/></td></tr>
+                        <tr t-if="o.discount"><td/><td>Discount</td><td class="text-end">-<span t-esc="'%.3f' % o.discount"/></td></tr>
+                    </table>
+                    <hr/>
+                    <div class="d-flex justify-content-between fw-bold"><span>Total (excl. VAT)</span><span t-field="o.amount_total"/></div>
+                    <div t-if="o.invoice_id" class="d-flex justify-content-between"><span>Total incl. VAT</span><span t-field="o.invoice_id.amount_total"/></div>
+                    <div class="mt-2 small">Items: <span t-esc="o.item_count"/> · Bags: <span t-esc="o.bags"/></div>
+                    <div class="text-center mt-2 small">Please keep this receipt to collect your items.</div>
+                </div>
+            </t>
+        </t>
+    </template>
+    <template id="tags">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="i">
+                <div class="page" style="font-size: 9px; text-align: center; page-break-after: always;">
+                    <div style="font-weight: bold; font-size: 12px;" t-esc="i.tag"/>
+                    <img t-att-src="'/report/barcode/Code128/%s?width=360&amp;height=60' % i.tag" style="width: 90%; height: 28px;" alt="Barcode"/>
+                    <div><span t-esc="i.order_id.name"/> · <span t-esc="i.partner_id.name"/></div>
+                    <div><span t-esc="i.type_id.name"/> – <span t-esc="i.service_id.name"/></div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
