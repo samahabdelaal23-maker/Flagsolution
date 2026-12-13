@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_clothing_brand_user,clothing.brand.user,model_clothing_brand,group_clothing_user,1,0,0,0
+access_clothing_brand_manager,clothing.brand.manager,model_clothing_brand,group_clothing_manager,1,1,1,1
+access_clothing_size_guide_user,clothing.size.guide.user,model_clothing_size_guide,group_clothing_user,1,0,0,0
+access_clothing_size_guide_manager,clothing.size.guide.manager,model_clothing_size_guide,group_clothing_manager,1,1,1,1

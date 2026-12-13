@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_clothing" model="ir.module.category"><field name="name">Clothing Store</field></record>
+    <record id="group_clothing_user" model="res.groups">
+        <field name="name">Sales Staff</field>
+        <field name="category_id" ref="module_category_clothing"/>
+        <field name="implied_ids" eval="[(4, ref('point_of_sale.group_pos_user')), (4, ref('stock.group_stock_user')), (4, ref('product.group_product_variant'))]"/>
+    </record>
+    <record id="group_clothing_manager" model="res.groups">
+        <field name="name">Store Manager</field>
+        <field name="category_id" ref="module_category_clothing"/>
+        <field name="implied_ids" eval="[(4, ref('group_clothing_user')), (4, ref('point_of_sale.group_pos_manager')), (4, ref('stock.group_stock_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
