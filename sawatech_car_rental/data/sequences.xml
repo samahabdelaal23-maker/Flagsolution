@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_contract" model="ir.sequence">
+        <field name="name">Rental Contract</field>
+        <field name="code">sawa.rental.contract</field>
+        <field name="prefix">RC/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_reservation" model="ir.sequence">
+        <field name="name">Rental Reservation</field>
+        <field name="code">sawa.rental.reservation</field>
+        <field name="prefix">RS/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fine" model="ir.sequence">
+        <field name="name">Traffic Fine</field>
+        <field name="code">sawa.rental.fine</field>
+        <field name="prefix">FN/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_incident" model="ir.sequence">
+        <field name="name">Rental Incident</field>
+        <field name="code">sawa.rental.incident</field>
+        <field name="prefix">INC/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

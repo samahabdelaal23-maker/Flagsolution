@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_rental_service" model="product.product">
+        <field name="name">Car Rental Services</field>
+        <field name="type">service</field>
+        <field name="sale_ok" eval="True"/>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="branch_main" model="sawa.rental.branch">
+        <field name="name">Main Branch</field>
+        <field name="code">MAIN</field>
+    </record>
+    <record id="category_economy" model="sawa.rental.category">
+        <field name="name">Economy</field><field name="code">ECO</field><field name="sequence">10</field>
+        <field name="daily_price">12</field><field name="weekly_price">75</field><field name="monthly_price">250</field>
+        <field name="hourly_late_price">3</field><field name="km_per_day">250</field><field name="extra_km_price">0.1</field>
+        <field name="deposit_amount">100</field><field name="insurance_full_daily">3</field><field name="insurance_premium_daily">5</field>
+    </record>
+    <record id="category_compact" model="sawa.rental.category">
+        <field name="name">Compact</field><field name="code">CMP</field><field name="sequence">20</field>
+        <field name="daily_price">15</field><field name="weekly_price">95</field><field name="monthly_price">300</field>
+        <field name="hourly_late_price">3</field><field name="km_per_day">250</field><field name="extra_km_price">0.1</field>
+        <field name="deposit_amount">100</field><field name="insurance_full_daily">3</field><field name="insurance_premium_daily">6</field>
+    </record>
+    <record id="category_sedan" model="sawa.rental.category">
+        <field name="name">Sedan</field><field name="code">SED</field><field name="sequence">30</field>
+        <field name="daily_price">20</field><field name="weekly_price">125</field><field name="monthly_price">400</field>
+        <field name="hourly_late_price">4</field><field name="km_per_day">300</field><field name="extra_km_price">0.12</field>
+        <field name="deposit_amount">150</field><field name="insurance_full_daily">4</field><field name="insurance_premium_daily">7</field>
+    </record>
+    <record id="category_suv" model="sawa.rental.category">
+        <field name="name">SUV / 4x4</field><field name="code">SUV</field><field name="sequence">40</field>
+        <field name="daily_price">30</field><field name="weekly_price">190</field><field name="monthly_price">600</field>
+        <field name="hourly_late_price">6</field><field name="km_per_day">300</field><field name="extra_km_price">0.15</field>
+        <field name="deposit_amount">200</field><field name="insurance_full_daily">5</field><field name="insurance_premium_daily">9</field>
+    </record>
+    <record id="category_van" model="sawa.rental.category">
+        <field name="name">Van / Minibus</field><field name="code">VAN</field><field name="sequence">50</field>
+        <field name="daily_price">35</field><field name="weekly_price">220</field><field name="monthly_price">700</field>
+        <field name="hourly_late_price">7</field><field name="km_per_day">300</field><field name="extra_km_price">0.15</field>
+        <field name="deposit_amount">200</field><field name="insurance_full_daily">6</field><field name="insurance_premium_daily">10</field>
+    </record>
+    <record id="category_luxury" model="sawa.rental.category">
+        <field name="name">Luxury</field><field name="code">LUX</field><field name="sequence">60</field>
+        <field name="daily_price">60</field><field name="weekly_price">380</field><field name="monthly_price">1200</field>
+        <field name="hourly_late_price">12</field><field name="km_per_day">200</field><field name="extra_km_price">0.25</field>
+        <field name="deposit_amount">500</field><field name="insurance_full_daily">10</field><field name="insurance_premium_daily">18</field>
+    </record>
+    <record id="swap_breakdown" model="sawa.rental.swap.reason">
+        <field name="name">Breakdown / mechanical fault</field><field name="sequence">10</field><field name="payer">company</field>
+        <field name="price_policy">keep</field><field name="swap_fee">0</field>
+        <field name="requires_incident" eval="False"/><field name="old_vehicle_state">maintenance</field>
+    </record>
+    <record id="swap_accident_customer" model="sawa.rental.swap.reason">
+        <field name="name">Accident – customer at fault</field><field name="sequence">20</field><field name="payer">customer</field>
+        <field name="price_policy">keep</field><field name="swap_fee">0</field>
+        <field name="requires_incident" eval="True"/><field name="old_vehicle_state">accident</field>
+    </record>
+    <record id="swap_accident_third" model="sawa.rental.swap.reason">
+        <field name="name">Accident – third party at fault</field><field name="sequence">30</field><field name="payer">company</field>
+        <field name="price_policy">keep</field><field name="swap_fee">0</field>
+        <field name="requires_incident" eval="True"/><field name="old_vehicle_state">accident</field>
+    </record>
+    <record id="swap_upgrade" model="sawa.rental.swap.reason">
+        <field name="name">Customer requested upgrade</field><field name="sequence">40</field><field name="payer">customer</field>
+        <field name="price_policy">new</field><field name="swap_fee">2</field>
+        <field name="requires_incident" eval="False"/><field name="old_vehicle_state">available</field>
+    </record>
+    <record id="swap_downgrade" model="sawa.rental.swap.reason">
+        <field name="name">Customer requested downgrade</field><field name="sequence">50</field><field name="payer">customer</field>
+        <field name="price_policy">new</field><field name="swap_fee">2</field>
+        <field name="requires_incident" eval="False"/><field name="old_vehicle_state">available</field>
+    </record>
+    <record id="swap_service" model="sawa.rental.swap.reason">
+        <field name="name">Scheduled service</field><field name="sequence">60</field><field name="payer">company</field>
+        <field name="price_policy">keep</field><field name="swap_fee">0</field>
+        <field name="requires_incident" eval="False"/><field name="old_vehicle_state">maintenance</field>
+    </record>
+    <record id="swap_fleet" model="sawa.rental.swap.reason">
+        <field name="name">Company needs the vehicle</field><field name="sequence">70</field><field name="payer">company</field>
+        <field name="price_policy">lower</field><field name="swap_fee">0</field>
+        <field name="requires_incident" eval="False"/><field name="old_vehicle_state">available</field>
+    </record>
+</odoo>
