@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_member_code" model="ir.sequence">
+            <field name="name">Gym Member Card</field><field name="code">gym.member.code</field>
+            <field name="prefix">M</field><field name="padding">5</field><field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_membership" model="ir.sequence">
+            <field name="name">Gym Membership</field><field name="code">gym.membership</field>
+            <field name="prefix">MS/%(year)s/</field><field name="padding">5</field><field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_pt" model="ir.sequence">
+            <field name="name">PT Package</field><field name="code">gym.pt.package</field>
+            <field name="prefix">PT/%(year)s/</field><field name="padding">4</field><field name="company_id" eval="False"/>
+        </record>
+
+        <record id="plan_day" model="gym.plan"><field name="name">Day Pass</field><field name="sequence">1</field>
+            <field name="duration_value">1</field><field name="duration_unit">day</field><field name="price">5</field>
+            <field name="visits">1</field></record>
+        <record id="plan_10visits" model="gym.plan"><field name="name">10 Visits</field><field name="sequence">2</field>
+            <field name="duration_value">2</field><field name="duration_unit">month</field><field name="price">35</field>
+            <field name="visits">10</field></record>
+        <record id="plan_month" model="gym.plan"><field name="name">Monthly</field><field name="sequence">3</field>
+            <field name="duration_value">1</field><field name="duration_unit">month</field><field name="price">25</field>
+            <field name="freeze_days">7</field></record>
+        <record id="plan_3months" model="gym.plan"><field name="name">3 Months</field><field name="sequence">4</field>
+            <field name="duration_value">3</field><field name="duration_unit">month</field><field name="price">65</field>
+            <field name="freeze_days">14</field></record>
+        <record id="plan_6months" model="gym.plan"><field name="name">6 Months</field><field name="sequence">5</field>
+            <field name="duration_value">6</field><field name="duration_unit">month</field><field name="price">120</field>
+            <field name="freeze_days">21</field><field name="transferable" eval="True"/></record>
+        <record id="plan_year" model="gym.plan"><field name="name">Annual</field><field name="sequence">6</field>
+            <field name="duration_value">1</field><field name="duration_unit">year</field><field name="price">220</field>
+            <field name="freeze_days">30</field><field name="transferable" eval="True"/></record>
+        <record id="plan_student" model="gym.plan"><field name="name">Student Monthly</field><field name="sequence">7</field>
+            <field name="duration_value">1</field><field name="duration_unit">month</field><field name="price">18</field>
+            <field name="plan_kind">student</field><field name="access_from">6</field><field name="access_to">16</field></record>
+
+        <record id="class_type_yoga" model="gym.class.type"><field name="name">Yoga</field><field name="color">10</field></record>
+        <record id="class_type_crossfit" model="gym.class.type"><field name="name">CrossFit</field><field name="color">2</field></record>
+        <record id="class_type_spinning" model="gym.class.type"><field name="name">Spinning</field><field name="color">4</field></record>
+        <record id="class_type_zumba" model="gym.class.type"><field name="name">Zumba</field><field name="color">9</field></record>
+        <record id="class_type_swim" model="gym.class.type"><field name="name">Swimming</field><field name="color">8</field></record>
+
+        <record id="pos_cat_passes" model="pos.category"><field name="name">Passes</field><field name="sequence">1</field><field name="color">4</field></record>
+        <record id="pos_cat_supplements" model="pos.category"><field name="name">Supplements</field><field name="sequence">2</field><field name="color">2</field></record>
+        <record id="pos_cat_drinks" model="pos.category"><field name="name">Drinks</field><field name="sequence">3</field><field name="color">8</field></record>
+        <record id="pos_cat_snacks" model="pos.category"><field name="name">Snacks</field><field name="sequence">4</field><field name="color">3</field></record>
+        <record id="pos_cat_gear" model="pos.category"><field name="name">Gear</field><field name="sequence">5</field><field name="color">9</field></record>
+    </data>
+
+    <record id="cron_gym_daily" model="ir.cron">
+        <field name="name">Gym: freezes, expiries, renewal reminders</field>
+        <field name="model_id" ref="model_gym_membership"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_daily(); env['gym.pt.package']._cron_expire(); env['gym.locker']._cron_release()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
