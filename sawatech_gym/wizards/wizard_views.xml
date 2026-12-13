@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gym_freeze_wizard" model="ir.ui.view">
+        <field name="name">gym.freeze.wizard.form</field>
+        <field name="model">gym.freeze.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="membership_id" readonly="1"/>
+                    <field name="days_left"/>
+                    <field name="date_from"/>
+                    <field name="days"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Freeze" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_gym_upgrade_wizard" model="ir.ui.view">
+        <field name="name">gym.upgrade.wizard.form</field>
+        <field name="model">gym.upgrade.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="membership_id" readonly="1"/>
+                    <field name="new_plan_id"/>
+                    <field name="new_price"/>
+                    <field name="credit"/>
+                    <field name="to_pay"/>
+                    <field name="currency_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Change Plan" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
