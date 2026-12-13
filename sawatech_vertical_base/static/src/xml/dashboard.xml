@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_vertical_base.Dashboard">
+        <div class="o_sawa_vdash o_action h-100 overflow-auto">
+            <div t-if="!state.data" class="p-5 text-center text-muted"><i class="fa fa-spinner fa-spin fa-2x" title="Loading"/></div>
+            <div t-if="state.data" class="container-fluid py-3 px-4">
+                <t t-set="d" t-value="state.data"/>
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 gap-2">
+                    <div>
+                        <h2 class="mb-0 o_sawa_vdash_title" t-esc="d.title"/>
+                        <div class="text-muted small" t-esc="d.subtitle"/>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <t t-foreach="d.quick or []" t-as="q" t-key="q_index">
+                            <button t-attf-class="btn {{ q_first ? 'btn-primary' : 'btn-secondary' }}" t-on-click="() => this.create(q)">
+                                <i t-attf-class="fa {{ q.icon or 'fa-plus' }} me-1"/><t t-esc="q.label"/>
+                            </button>
+                        </t>
+                        <button class="btn btn-light" title="Refresh" t-on-click="() => this.load()"><i class="fa fa-refresh"/></button>
+                    </div>
+                </div>
+
+                <div t-if="d.strip and d.strip.length" class="o_sawa_vdash_strip mb-3">
+                    <div t-if="d.ring" class="o_sawa_vdash_ringbox">
+                        <div class="o_sawa_vdash_ring" t-attf-style="--p: {{ d.ring.value }}"><span><t t-esc="d.ring.value"/>%</span></div>
+                        <div><div class="fw-bold" t-esc="d.ring.label"/><div class="small o_sawa_muted" t-esc="d.ring.sub"/></div>
+                    </div>
+                    <t t-foreach="d.strip" t-as="s" t-key="s.key">
+                        <div class="o_sawa_vdash_state" t-attf-style="border-top-color: {{ s.color or '#9aa9bd' }}" t-on-click="() => this.open(s.action)">
+                            <div class="o_sawa_vdash_state_count" t-esc="s.count"/>
+                            <div class="o_sawa_vdash_state_label" t-esc="s.label"/>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="o_sawa_vdash_kpis mb-3">
+                    <t t-foreach="d.kpis or []" t-as="k" t-key="k.key">
+                        <div t-attf-class="o_sawa_vdash_kpi {{ k.alert ? 'o_sawa_alert' : '' }}" t-on-click="() => this.open(k.action)">
+                            <div class="o_sawa_vdash_icon"><i t-attf-class="fa {{ k.icon }}" t-att-title="k.label"/></div>
+                            <div>
+                                <div class="o_sawa_vdash_label" t-esc="k.label"/>
+                                <div class="o_sawa_vdash_value" t-esc="fmt(k.value, k.money)"/>
+                                <div class="o_sawa_vdash_sub" t-if="k.sub" t-esc="k.sub"/>
+                                <div t-if="k.delta !== undefined and k.delta !== null"
+                                     t-attf-class="o_sawa_vdash_sub {{ k.delta >= 0 ? 'text-success' : 'text-danger' }}">
+                                    <i t-attf-class="fa {{ k.delta >= 0 ? 'fa-arrow-up' : 'fa-arrow-down' }} me-1" title="Trend"/>
+                                    <t t-esc="Math.abs(k.delta)"/>% vs last month
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="row g-3">
+                    <t t-foreach="d.lists or []" t-as="l" t-key="l_index">
+                        <div class="col-lg-4">
+                            <div class="o_sawa_vdash_panel">
+                                <div t-attf-class="o_sawa_vdash_panel_head {{ l.tone ? 'text-' + l.tone : '' }}">
+                                    <i t-attf-class="fa {{ l.icon }} me-1" t-att-title="l.title"/><t t-esc="l.title"/>
+                                </div>
+                                <div t-if="!l.rows.length" class="o_sawa_vdash_empty" t-esc="l.empty or 'Nothing here'"/>
+                                <t t-foreach="l.rows" t-as="r" t-key="r_index">
+                                    <div class="o_sawa_vdash_row" t-on-click="() => this.openRecord(r)">
+                                        <div>
+                                            <div class="fw-bold" t-esc="r.title"/>
+                                            <div class="small text-muted" t-esc="r.subtitle"/>
+                                        </div>
+                                        <span t-if="r.badge" t-attf-class="badge text-bg-{{ r.badge_tone or 'secondary' }}" t-esc="r.badge"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                    <div class="col-lg-4" t-if="d.bars">
+                        <div class="o_sawa_vdash_panel">
+                            <div class="o_sawa_vdash_panel_head"><i class="fa fa-bar-chart me-1" title="Chart"/><t t-esc="d.bars.title"/></div>
+                            <div t-if="!d.bars.rows.length" class="o_sawa_vdash_empty">No data yet</div>
+                            <t t-foreach="d.bars.rows" t-as="b" t-key="b_index">
+                                <div class="mb-2">
+                                    <div class="d-flex justify-content-between small">
+                                        <span t-esc="b.name"/><span class="fw-bold" t-esc="fmt(b.amount, d.bars.money)"/>
+                                    </div>
+                                    <div class="o_sawa_vdash_bar"><div t-attf-style="width: {{ barWidth(b) }}%"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
