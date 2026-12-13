@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_price_list" model="ir.ui.view">
+        <field name="name">laundry.price.list</field>
+        <field name="model">laundry.price</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="type_id"/>
+                <field name="service_id"/>
+                <field name="price"/>
+                <field name="price_express"/>
+                <field name="price_same_day"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_laundry_price_pivot" model="ir.ui.view">
+        <field name="name">laundry.price.pivot</field>
+        <field name="model">laundry.price</field>
+        <field name="arch" type="xml">
+            <pivot><field name="type_id" type="row"/><field name="service_id" type="col"/><field name="price" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_laundry_price" model="ir.actions.act_window">
+        <field name="name">Price List</field>
+        <field name="res_model">laundry.price</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+    <record id="view_laundry_type_list" model="ir.ui.view">
+        <field name="name">laundry.item.type.list</field>
+        <field name="model">laundry.item.type</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="category"/></list></field>
+    </record>
+    <record id="action_laundry_type" model="ir.actions.act_window">
+        <field name="name">Garment Types</field><field name="res_model">laundry.item.type</field><field name="view_mode">list</field>
+    </record>
+    <record id="view_laundry_service_list" model="ir.ui.view">
+        <field name="name">laundry.service.list</field>
+        <field name="model">laundry.service</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/>
+            <field name="stages"/><field name="by_kg"/><field name="price_per_kg"/><field name="express_per_kg"/></list></field>
+    </record>
+    <record id="action_laundry_service" model="ir.actions.act_window">
+        <field name="name">Services</field><field name="res_model">laundry.service</field><field name="view_mode">list</field>
+    </record>
+    <record id="view_laundry_defect_list" model="ir.ui.view">
+        <field name="name">laundry.defect.list</field>
+        <field name="model">laundry.defect</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="color" widget="color_picker"/></list></field>
+    </record>
+    <record id="action_laundry_defect" model="ir.actions.act_window">
+        <field name="name">Garment Conditions</field><field name="res_model">laundry.defect</field><field name="view_mode">list</field>
+    </record>
+    <record id="view_laundry_rack_list" model="ir.ui.view">
+        <field name="name">laundry.rack.list</field>
+        <field name="model">laundry.rack</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="capacity"/><field name="used"/></list></field>
+    </record>
+    <record id="action_laundry_rack" model="ir.actions.act_window">
+        <field name="name">Racks</field><field name="res_model">laundry.rack</field><field name="view_mode">list</field>
+    </record>
+
+    <record id="view_partner_form_laundry" model="ir.ui.view">
+        <field name="name">res.partner.form.laundry</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Laundry Preferences" name="laundry">
+                    <group>
+                        <group><field name="laundry_starch"/><field name="laundry_finish"/><field name="laundry_perfume"/></group>
+                        <group><field name="laundry_order_count"/></group>
+                    </group>
+                    <field name="laundry_notes" placeholder="Special instructions…"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

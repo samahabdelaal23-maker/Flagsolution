@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laundry_order_kanban" model="ir.ui.view">
+        <field name="name">laundry.order.kanban</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="false" sample="1">
+                <field name="is_late"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <span t-if="record.is_late.raw_value" class="badge text-bg-danger">Late</span>
+                        </div>
+                        <field name="partner_id" class="fs-6"/>
+                        <div class="small text-muted"><field name="item_count"/> items · <field name="speed"/></div>
+                        <div class="small"><i class="fa fa-clock-o me-1" title="Ready by"/><field name="date_due"/></div>
+                        <footer class="pt-1">
+                            <field name="amount_total" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="rack_id" class="ms-auto badge text-bg-light"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_laundry_order_list" model="ir.ui.view">
+        <field name="name">laundry.order.list</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_late" decoration-muted="state in ('delivered', 'cancel')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_received"/>
+                <field name="date_due"/>
+                <field name="speed"/>
+                <field name="item_count"/>
+                <field name="rack_id" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="payment_state" widget="badge" optional="show"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_laundry_order_form" model="ir.ui.view">
+        <field name="name">laundry.order.form</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm_intake" type="object" string="Confirm &amp; Print Receipt" class="btn-primary"
+                            invisible="state != 'received' or invoice_id"/>
+                    <button name="action_print_tags" type="object" string="Print Tags" invisible="not item_ids"/>
+                    <button name="action_start" type="object" string="Start Processing" invisible="state != 'received'"/>
+                    <button name="action_ready" type="object" string="Mark Ready" class="btn-primary" invisible="state != 'processing'"/>
+                    <button name="action_deliver" type="object" string="Hand Over" class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_force_deliver" type="object" string="Hand Over (unpaid)" invisible="state != 'ready'"
+                            groups="sawatech_laundry.group_laundry_manager" confirm="Hand over without payment?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('delivered', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="received,processing,ready,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info"><field name="payment_state" readonly="1"/><span class="o_stat_text">Invoice</span></div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Late" bg_color="text-bg-danger" invisible="not is_late"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-info" role="alert" invisible="not preferences">
+                        <i class="fa fa-star me-1" title="Preferences"/><field name="preferences"/>
+                    </div>
+                    <group>
+                        <group string="Customer">
+                            <field name="partner_id"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="payment_timing"/>
+                            <field name="invoice_id" invisible="1"/>
+                            <field name="is_late" invisible="1"/>
+                        </group>
+                        <group string="Timing">
+                            <field name="date_received"/>
+                            <field name="speed" readonly="invoice_id"/>
+                            <field name="date_due"/>
+                            <field name="rack_id"/>
+                            <field name="bags"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="item_ids" readonly="invoice_id and state != 'received'">
+                                <list editable="bottom" decoration-danger="state == 'issue'" decoration-success="state in ('ready', 'delivered')">
+                                    <field name="tag" readonly="1"/>
+                                    <field name="type_id"/>
+                                    <field name="service_id"/>
+                                    <field name="color" optional="show"/>
+                                    <field name="brand" optional="hide"/>
+                                    <field name="defect_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="photo" widget="image" optional="hide" options="{'size': [40, 40]}"/>
+                                    <field name="price" sum="Total"/>
+                                    <field name="state" widget="badge" readonly="1"/>
+                                    <button name="action_next_stage" type="object" icon="fa-forward" title="Next stage"
+                                            invisible="state in ('ready', 'delivered', 'issue')"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group string="By kg">
+                                    <field name="kg_service_id"/>
+                                    <field name="weight_kg"/>
+                                </group>
+                                <group class="oe_subtotal_footer">
+                                    <field name="amount_items"/>
+                                    <field name="amount_kg"/>
+                                    <field name="delivery_fee"/>
+                                    <field name="discount"/>
+                                    <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                    <field name="currency_id" invisible="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pickup &amp; Delivery" name="delivery">
+                            <group>
+                                <group><field name="pickup"/><field name="delivery"/><field name="slot"/><field name="driver_id"/></group>
+                                <group><field name="address"/></group>
+                            </group>
+                        </page>
+                        <page string="Claims" name="claims">
+                            <field name="claim_ids" context="{'default_order_id': id}">
+                                <list><field name="name"/><field name="item_id"/><field name="claim_type"/><field name="compensation"/>
+                                    <field name="state" widget="badge"/><field name="currency_id" column_invisible="1"/></list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_laundry_order_search" model="ir.ui.view">
+        <field name="name">laundry.order.search</field>
+        <field name="model">laundry.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="item_ids" string="Tag" filter_domain="[('item_ids.tag', 'ilike', self)]"/>
+                <filter name="open" string="In Shop" domain="[('state', 'in', ('received', 'processing', 'ready'))]"/>
+                <filter name="ready" string="Ready" domain="[('state', '=', 'ready')]"/>
+                <filter name="deliveries" string="Home Delivery" domain="[('delivery', '=', True)]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_rack" string="Rack" context="{'group_by': 'rack_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_laundry_order" model="ir.actions.act_window">
+        <field name="name">Orders</field>
+        <field name="res_model">laundry.order</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="view_laundry_item_list" model="ir.ui.view">
+        <field name="name">laundry.item.list</field>
+        <field name="model">laundry.item</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="tag"/><field name="order_id"/><field name="partner_id"/><field name="type_id"/>
+                <field name="service_id"/><field name="defect_ids" widget="many2many_tags"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_laundry_item_search" model="ir.ui.view">
+        <field name="name">laundry.item.search</field>
+        <field name="model">laundry.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="tag"/><field name="partner_id"/>
+                <filter name="in_work" string="In Work" domain="[('state', 'in', ('received', 'washing', 'drying', 'ironing'))]"/>
+                <filter name="group_state" string="Stage" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_laundry_item" model="ir.actions.act_window">
+        <field name="name">Items</field>
+        <field name="res_model">laundry.item</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_in_work': 1, 'search_default_group_state': 1}</field>
+    </record>
+
+    <record id="view_laundry_claim_list" model="ir.ui.view">
+        <field name="name">laundry.claim.list</field>
+        <field name="model">laundry.claim</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="order_id"/><field name="partner_id"/><field name="claim_type"/>
+                <field name="compensation" sum="Total"/><field name="resolution"/><field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/></list>
+        </field>
+    </record>
+    <record id="view_laundry_claim_form" model="ir.ui.view">
+        <field name="name">laundry.claim.form</field>
+        <field name="model">laundry.claim</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_investigate" type="object" string="Investigate" invisible="state != 'open'"/>
+                    <button name="action_resolve" type="object" string="Resolve" class="btn-primary" invisible="state == 'resolved'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="order_id"/><field name="partner_id"/><field name="item_id"/><field name="claim_type"/></group>
+                        <group><field name="resolution"/><field name="compensation"/><field name="currency_id" invisible="1"/></group>
+                    </group>
+                    <field name="description"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_laundry_claim" model="ir.actions.act_window">
+        <field name="name">Claims</field>
+        <field name="res_model">laundry.claim</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

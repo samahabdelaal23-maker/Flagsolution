@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_laundry_dashboard" model="ir.actions.client">
+        <field name="name">Laundry Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'laundry.order'}</field>
+    </record>
+    <record id="action_laundry_scan" model="ir.actions.client">
+        <field name="name">Scan Station</field>
+        <field name="tag">sawa_laundry_scan</field>
+    </record>
+    <menuitem id="menu_laundry_root" name="Laundry" sequence="5" web_icon="sawatech_laundry,static/description/icon.png"
+              groups="sawatech_laundry.group_laundry_user"/>
+    <menuitem id="menu_laundry_dashboard" name="Dashboard" parent="menu_laundry_root" sequence="1" action="action_laundry_dashboard"/>
+    <menuitem id="menu_laundry_orders" name="Orders" parent="menu_laundry_root" sequence="5" action="action_laundry_order"/>
+    <menuitem id="menu_laundry_scan" name="Scan Station" parent="menu_laundry_root" sequence="6" action="action_laundry_scan"/>
+    <menuitem id="menu_laundry_ops" name="Operations" parent="menu_laundry_root" sequence="10"/>
+    <menuitem id="menu_laundry_items" name="Items in Work" parent="menu_laundry_ops" sequence="1" action="action_laundry_item"/>
+    <menuitem id="menu_laundry_claims" name="Claims" parent="menu_laundry_ops" sequence="2" action="action_laundry_claim"/>
+    <menuitem id="menu_laundry_racks" name="Racks" parent="menu_laundry_ops" sequence="3" action="action_laundry_rack"/>
+    <menuitem id="menu_laundry_config" name="Configuration" parent="menu_laundry_root" sequence="90" groups="sawatech_laundry.group_laundry_manager"/>
+    <menuitem id="menu_laundry_prices" name="Price List" parent="menu_laundry_config" sequence="1" action="action_laundry_price"/>
+    <menuitem id="menu_laundry_types" name="Garment Types" parent="menu_laundry_config" sequence="2" action="action_laundry_type"/>
+    <menuitem id="menu_laundry_services" name="Services" parent="menu_laundry_config" sequence="3" action="action_laundry_service"/>
+    <menuitem id="menu_laundry_defects" name="Garment Conditions" parent="menu_laundry_config" sequence="4" action="action_laundry_defect"/>
+</odoo>
