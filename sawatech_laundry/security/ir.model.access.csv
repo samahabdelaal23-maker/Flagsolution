@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laundry_item_type_user,laundry_item_type.user,model_laundry_item_type,group_laundry_user,1,0,0,0
+access_laundry_item_type_manager,laundry_item_type.manager,model_laundry_item_type,group_laundry_manager,1,1,1,1
+access_laundry_service_user,laundry_service.user,model_laundry_service,group_laundry_user,1,0,0,0
+access_laundry_service_manager,laundry_service.manager,model_laundry_service,group_laundry_manager,1,1,1,1
+access_laundry_price_user,laundry_price.user,model_laundry_price,group_laundry_user,1,0,0,0
+access_laundry_price_manager,laundry_price.manager,model_laundry_price,group_laundry_manager,1,1,1,1
+access_laundry_defect_user,laundry_defect.user,model_laundry_defect,group_laundry_user,1,0,0,0
+access_laundry_defect_manager,laundry_defect.manager,model_laundry_defect,group_laundry_manager,1,1,1,1
+access_laundry_rack_user,laundry_rack.user,model_laundry_rack,group_laundry_user,1,0,0,0
+access_laundry_rack_manager,laundry_rack.manager,model_laundry_rack,group_laundry_manager,1,1,1,1
+access_laundry_order_user,laundry_order.user,model_laundry_order,group_laundry_user,1,1,1,0
+access_laundry_order_manager,laundry_order.manager,model_laundry_order,group_laundry_manager,1,1,1,1
+access_laundry_item_user,laundry_item.user,model_laundry_item,group_laundry_user,1,1,1,1
+access_laundry_claim_user,laundry_claim.user,model_laundry_claim,group_laundry_user,1,1,1,0
+access_laundry_claim_manager,laundry_claim.manager,model_laundry_claim,group_laundry_manager,1,1,1,1
