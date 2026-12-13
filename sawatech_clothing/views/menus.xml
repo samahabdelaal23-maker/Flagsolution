@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_clothing_dashboard" model="ir.actions.client">
+        <field name="name">Store Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'pos.order'}</field>
+    </record>
+    <menuitem id="menu_clothing_root" name="Clothing Store" sequence="5" web_icon="sawatech_clothing,static/description/icon.png"
+              groups="sawatech_clothing.group_clothing_user"/>
+    <menuitem id="menu_clothing_dashboard" name="Dashboard" parent="menu_clothing_root" sequence="1" action="action_clothing_dashboard"/>
+    <menuitem id="menu_clothing_pos" name="Point of Sale" parent="menu_clothing_root" sequence="2" action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_clothing_sales" name="Sales" parent="menu_clothing_root" sequence="5"/>
+    <menuitem id="menu_clothing_orders" name="Receipts" parent="menu_clothing_sales" sequence="1" action="point_of_sale.action_pos_pos_form"/>
+    <menuitem id="menu_clothing_customers" name="Customers" parent="menu_clothing_sales" sequence="2" action="account.res_partner_action_customer"/>
+    <menuitem id="menu_clothing_loyalty" name="Gift Cards &amp; Store Credit" parent="menu_clothing_sales" sequence="3" action="loyalty.loyalty_program_gift_ewallet_action"/>
+    <menuitem id="menu_clothing_products" name="Products" parent="menu_clothing_root" sequence="10"/>
+    <menuitem id="menu_clothing_models" name="Models" parent="menu_clothing_products" sequence="1" action="action_clothing_models"/>
+    <menuitem id="menu_clothing_variants" name="Variants &amp; Barcodes" parent="menu_clothing_products" sequence="2" action="action_clothing_variants"/>
+    <menuitem id="menu_clothing_stock" name="Stock" parent="menu_clothing_root" sequence="20"/>
+    <menuitem id="menu_clothing_onhand" name="Stock by Branch" parent="menu_clothing_stock" sequence="1" action="stock.dashboard_open_quants"/>
+    <menuitem id="menu_clothing_transfers" name="Transfers" parent="menu_clothing_stock" sequence="2" action="stock.action_picking_tree_all"/>
+    <menuitem id="menu_clothing_count" name="Stock Count" parent="menu_clothing_stock" sequence="3" action="stock.action_view_inventory_tree"/>
+    <menuitem id="menu_clothing_reports" name="Reports" parent="menu_clothing_root" sequence="30"/>
+    <menuitem id="menu_clothing_report_sales" name="Sales Analysis" parent="menu_clothing_reports" sequence="1" action="point_of_sale.action_report_pos_order_all"/>
+    <menuitem id="menu_clothing_config" name="Configuration" parent="menu_clothing_root" sequence="90" groups="sawatech_clothing.group_clothing_manager"/>
+    <menuitem id="menu_clothing_brands" name="Brands" parent="menu_clothing_config" sequence="1" action="action_clothing_brand"/>
+    <menuitem id="menu_clothing_guides" name="Size Guides" parent="menu_clothing_config" sequence="2" action="action_clothing_guide"/>
+    <menuitem id="menu_clothing_attributes" name="Sizes &amp; Colours" parent="menu_clothing_config" sequence="3" action="product.attribute_action"/>
+    <menuitem id="menu_clothing_warehouses" name="Branches / Warehouses" parent="menu_clothing_config" sequence="4" action="stock.action_warehouse_form"/>
+</odoo>
