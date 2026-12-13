@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_gym.Kiosk">
+        <div class="o_sawa_kiosk o_action h-100 overflow-auto">
+            <div class="o_sawa_kiosk_box">
+                <h2 class="o_sawa_kiosk_title"><i class="fa fa-sign-in me-2" title="Check-in"/>Member Check-in</h2>
+                <form t-on-submit="submit" class="d-flex gap-2 mb-3">
+                    <input t-ref="code" class="form-control form-control-lg" placeholder="Scan card / QR or type the member code or phone"
+                           t-model="state.code" autocomplete="off"/>
+                    <button class="btn btn-primary btn-lg" type="submit" t-att-disabled="state.busy">Check in</button>
+                </form>
+                <t t-set="r" t-value="state.result"/>
+                <div t-if="r" t-attf-class="o_sawa_kiosk_result {{ r.ok ? 'ok' : 'ko' }}">
+                    <img t-if="r.image" t-att-src="r.image" class="o_sawa_kiosk_avatar" alt="Member"/>
+                    <div class="flex-grow-1">
+                        <div class="fs-3 fw-bold" t-esc="r.name or 'Unknown'"/>
+                        <div t-if="r.ok" class="fs-5"><i class="fa fa-check-circle me-1" title="Allowed"/>Welcome! Access granted</div>
+                        <div t-else="" class="fs-5"><i class="fa fa-times-circle me-1" title="Refused"/><t t-esc="r.reason"/></div>
+                        <div class="small mt-1" t-if="r.plan">
+                            <t t-esc="r.plan"/> · until <t t-esc="r.until"/> (<t t-esc="r.days_left"/> days left)
+                            <t t-if="r.visits_left !== null and r.visits_left !== undefined"> · <t t-esc="r.visits_left"/> visits left</t>
+                            <t t-if="r.pt_left"> · <t t-esc="r.pt_left"/> PT sessions</t>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="state.history.length" class="mt-4">
+                    <div class="fw-bold mb-2">Recent</div>
+                    <t t-foreach="state.history" t-as="h" t-key="h_index">
+                        <div class="d-flex justify-content-between border-bottom py-1 small">
+                            <span><i t-attf-class="fa {{ h.ok ? 'fa-check text-success' : 'fa-times text-danger' }} me-2" title="Result"/><t t-esc="h.name or h.reason"/></span>
+                            <span class="text-muted" t-esc="h.time"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
