@@ -1,0 +1,58 @@
+// SawaTech look for the POS: navy header, pill categories, soft cards, gradient pay button
+$sp-navy: #0b2a5b;
+$sp-blue: #1e63d6;
+$sp-cyan: #12c6ee;
+
+.pos {
+    .pos-topheader {
+        background: linear-gradient(90deg, $sp-navy, #123b7a) !important;
+        border-bottom: 0 !important;
+        color: #fff;
+        .btn, .btn-light, a, .fa { color: #fff; }
+        .btn-light, .btn { background: rgba(255, 255, 255, .08); border-color: transparent; }
+        .btn:hover { background: rgba(255, 255, 255, .18); }
+    }
+
+    .product-screen { background: #f3f7fc; }
+
+    .category-list {
+        padding: 10px 8px 4px;
+        .category-button {
+            min-height: 56px;
+            border-radius: 16px !important;
+            background: #fff;
+            border: 1px solid #dde7f4;
+            box-shadow: 0 2px 6px rgba(11, 42, 91, .06);
+            font-weight: 600;
+            color: $sp-navy;
+            justify-content: center;
+            transition: transform .1s, box-shadow .1s;
+            &:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(11, 42, 91, .12); }
+            img { border-radius: 10px; }
+        }
+    }
+
+    .product-list {
+        gap: 10px !important;
+        article.product {
+            background: #fff;
+            border: 1px solid #e2eaf5;
+            border-radius: 16px !important;
+            box-shadow: 0 2px 8px rgba(11, 42, 91, .05);
+            overflow: hidden;
+            &:hover { border-color: $sp-cyan; box-shadow: 0 8px 18px rgba(18, 198, 238, .18); }
+            .product-name { font-weight: 600; color: $sp-navy; }
+            .price-tag, .product-price { color: $sp-blue; font-weight: 700; }
+        }
+    }
+
+    .pay-order-button, .button.pay {
+        background: linear-gradient(135deg, $sp-blue, $sp-cyan) !important;
+        border: 0 !important;
+        border-radius: 14px !important;
+        font-weight: 700;
+    }
+    .numpad-button { border-radius: 12px !important; }
+    .control-button { border-radius: 12px !important; }
+    .order-container .orderline.selected { background: rgba(18, 198, 238, .10); }
+}
