@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_flower" model="ir.ui.view">
+        <field name="name">product.template.form.flower</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Recipe &amp; Occasion" name="flower">
+                    <group>
+                        <group>
+                            <field name="flower_occasion_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="flower_size"/>
+                            <field name="flower_is_addon"/>
+                        </group>
+                        <group>
+                            <field name="flower_recipe_cost"/>
+                            <field name="flower_margin" string="Margin %" digits="[16, 1]"/>
+                        </group>
+                    </group>
+                    <field name="flower_recipe_ids">
+                        <list editable="bottom">
+                            <field name="material_id"/>
+                            <field name="qty"/>
+                            <field name="cost" sum="Cost"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_flower_products" model="ir.actions.act_window">
+        <field name="name">Bouquets &amp; Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'default_sale_ok': True, 'default_available_in_pos': True, 'default_type': 'consu'}</field>
+    </record>
+    <record id="action_flower_occasion" model="ir.actions.act_window">
+        <field name="name">Occasions</field>
+        <field name="res_model">flower.occasion</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_flower_occasion_list" model="ir.ui.view">
+        <field name="name">flower.occasion.list</field>
+        <field name="model">flower.occasion</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="name"/><field name="color" widget="color_picker"/></list></field>
+    </record>
+    <record id="action_flower_zone" model="ir.actions.act_window">
+        <field name="name">Delivery Zones</field>
+        <field name="res_model">flower.zone</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_flower_zone_list" model="ir.ui.view">
+        <field name="name">flower.zone.list</field>
+        <field name="model">flower.zone</field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="fee"/></list></field>
+    </record>
+</odoo>

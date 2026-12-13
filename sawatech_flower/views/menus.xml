@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_flower_dashboard" model="ir.actions.client">
+        <field name="name">Flower Shop Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'flower.order'}</field>
+    </record>
+    <menuitem id="menu_flower_root" name="Flower Shop" sequence="5" web_icon="sawatech_flower,static/description/icon.png"
+              groups="sawatech_flower.group_flower_user"/>
+    <menuitem id="menu_flower_dashboard" name="Dashboard" parent="menu_flower_root" sequence="1" action="action_flower_dashboard"/>
+    <menuitem id="menu_flower_orders_top" name="Orders" parent="menu_flower_root" sequence="10"/>
+    <menuitem id="menu_flower_orders" name="Orders Board" parent="menu_flower_orders_top" sequence="1" action="action_flower_order"/>
+    <menuitem id="menu_flower_subs" name="Subscriptions" parent="menu_flower_orders_top" sequence="2" action="action_flower_subscription"/>
+    <menuitem id="menu_flower_pos" name="Shop Counter (POS)" parent="menu_flower_orders_top" sequence="3" action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_flower_stock" name="Fresh Stock" parent="menu_flower_root" sequence="20"/>
+    <menuitem id="menu_flower_batches" name="Received Batches" parent="menu_flower_stock" sequence="1" action="action_flower_batch"/>
+    <menuitem id="menu_flower_materials" name="Raw Materials" parent="menu_flower_stock" sequence="2" action="action_flower_material"/>
+    <menuitem id="menu_flower_waste" name="Wastage" parent="menu_flower_stock" sequence="3" action="action_flower_waste"/>
+    <menuitem id="menu_flower_catalog" name="Catalog" parent="menu_flower_root" sequence="30"/>
+    <menuitem id="menu_flower_products" name="Bouquets &amp; Products" parent="menu_flower_catalog" sequence="1" action="action_flower_products"/>
+    <menuitem id="menu_flower_config" name="Configuration" parent="menu_flower_root" sequence="90" groups="sawatech_flower.group_flower_manager"/>
+    <menuitem id="menu_flower_occasions" name="Occasions" parent="menu_flower_config" sequence="1" action="action_flower_occasion"/>
+    <menuitem id="menu_flower_zones" name="Delivery Zones" parent="menu_flower_config" sequence="2" action="action_flower_zone"/>
+</odoo>

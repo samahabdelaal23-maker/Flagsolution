@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_flower_material_list" model="ir.ui.view">
+        <field name="name">flower.material.list</field>
+        <field name="model">flower.material</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="low_stock">
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="color"/>
+                <field name="unit"/>
+                <field name="unit_cost"/>
+                <field name="shelf_life"/>
+                <field name="qty_available"/>
+                <field name="qty_expiring"/>
+                <field name="min_qty" optional="show"/>
+                <field name="low_stock" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_flower_material_form" model="ir.ui.view">
+        <field name="name">flower.material.form</field>
+        <field name="model">flower.material</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Red Rose"/></h1></div>
+                    <group>
+                        <group><field name="kind"/><field name="color"/><field name="unit"/><field name="supplier_id"/></group>
+                        <group><field name="unit_cost"/><field name="shelf_life"/><field name="min_qty"/>
+                            <field name="qty_available"/><field name="qty_expiring"/><field name="currency_id" invisible="1"/></group>
+                    </group>
+                    <field name="batch_ids" readonly="1">
+                        <list decoration-warning="state == 'expiring'" decoration-muted="state in ('expired', 'finished')">
+                            <field name="name"/><field name="date_received"/><field name="date_expiry"/>
+                            <field name="qty_received"/><field name="qty_left"/><field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_flower_material_search" model="ir.ui.view">
+        <field name="name">flower.material.search</field>
+        <field name="model">flower.material</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="low" string="Low Stock" domain="[('low_stock', '=', True)]"/>
+                <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_flower_material" model="ir.actions.act_window">
+        <field name="name">Raw Materials</field>
+        <field name="res_model">flower.material</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_flower_batch_list" model="ir.ui.view">
+        <field name="name">flower.batch.list</field>
+        <field name="model">flower.batch</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-warning="state == 'expiring'" decoration-muted="state in ('expired', 'finished')">
+                <field name="name" readonly="1"/>
+                <field name="material_id"/>
+                <field name="supplier_id"/>
+                <field name="date_received"/>
+                <field name="date_expiry"/>
+                <field name="qty_received"/>
+                <field name="qty_left"/>
+                <field name="unit_cost"/>
+                <field name="state" widget="badge" readonly="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_flower_batch_search" model="ir.ui.view">
+        <field name="name">flower.batch.search</field>
+        <field name="model">flower.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="material_id"/>
+                <filter name="live" string="In Stock" domain="[('state', 'in', ('fresh', 'expiring'))]"/>
+                <filter name="expiring" string="Expiring" domain="[('state', '=', 'expiring')]"/>
+                <filter name="group_material" string="Material" context="{'group_by': 'material_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_flower_batch" model="ir.actions.act_window">
+        <field name="name">Received Batches</field>
+        <field name="res_model">flower.batch</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_live': 1}</field>
+    </record>
+
+    <record id="view_flower_waste_list" model="ir.ui.view">
+        <field name="name">flower.waste.list</field>
+        <field name="model">flower.waste</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="date"/><field name="material_id"/><field name="batch_id"/>
+                <field name="qty"/><field name="reason"/><field name="cost" sum="Cost"/><field name="note"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_flower_waste_pivot" model="ir.ui.view">
+        <field name="name">flower.waste.pivot</field>
+        <field name="model">flower.waste</field>
+        <field name="arch" type="xml">
+            <pivot><field name="material_id" type="row"/><field name="date" interval="month" type="col"/>
+                <field name="cost" type="measure"/></pivot>
+        </field>
+    </record>
+    <record id="action_flower_waste" model="ir.actions.act_window">
+        <field name="name">Wastage</field>
+        <field name="res_model">flower.waste</field>
+        <field name="view_mode">list,pivot</field>
+    </record>
+</odoo>
