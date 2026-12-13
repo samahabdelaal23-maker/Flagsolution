@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_order" model="ir.sequence"><field name="name">Flower Order</field><field name="code">flower.order</field>
+            <field name="prefix">FO/%(year)s/</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+        <record id="seq_batch" model="ir.sequence"><field name="name">Flower Batch</field><field name="code">flower.batch</field>
+            <field name="prefix">B%(y)s%(month)s-</field><field name="padding">4</field><field name="company_id" eval="False"/></record>
+
+        <record id="occ_birthday" model="flower.occasion"><field name="name">Birthday</field><field name="color">2</field></record>
+        <record id="occ_wedding" model="flower.occasion"><field name="name">Wedding</field><field name="color">9</field></record>
+        <record id="occ_baby" model="flower.occasion"><field name="name">New Baby</field><field name="color">4</field></record>
+        <record id="occ_graduation" model="flower.occasion"><field name="name">Graduation</field><field name="color">10</field></record>
+        <record id="occ_sorry" model="flower.occasion"><field name="name">Apology</field><field name="color">6</field></record>
+        <record id="occ_condolence" model="flower.occasion"><field name="name">Condolence</field><field name="color">11</field></record>
+        <record id="occ_love" model="flower.occasion"><field name="name">Love</field><field name="color">1</field></record>
+
+        <record id="zone_muscat" model="flower.zone"><field name="name">Muscat – same area</field><field name="fee">1.5</field></record>
+        <record id="zone_seeb" model="flower.zone"><field name="name">Seeb / Mabela</field><field name="fee">2.5</field></record>
+        <record id="zone_far" model="flower.zone"><field name="name">Outside Muscat</field><field name="fee">5</field></record>
+
+        <record id="pos_cat_bouquets" model="pos.category"><field name="name">Bouquets</field><field name="sequence">1</field><field name="color">1</field></record>
+        <record id="pos_cat_boxes" model="pos.category"><field name="name">Boxes</field><field name="sequence">2</field><field name="color">9</field></record>
+        <record id="pos_cat_vases" model="pos.category"><field name="name">Vases</field><field name="sequence">3</field><field name="color">4</field></record>
+        <record id="pos_cat_plants" model="pos.category"><field name="name">Plants</field><field name="sequence">4</field><field name="color">10</field></record>
+        <record id="pos_cat_addons" model="pos.category"><field name="name">Add-ons</field><field name="sequence">5</field><field name="color">3</field></record>
+    </data>
+    <record id="cron_flower_daily" model="ir.cron">
+        <field name="name">Flower Shop: freshness, wastage and subscriptions</field>
+        <field name="model_id" ref="model_flower_batch"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_freshness(); env['flower.subscription']._cron_generate()</field>
+        <field name="interval_number">6</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>
