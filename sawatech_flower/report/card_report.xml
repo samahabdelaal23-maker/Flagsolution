@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_flower_card" model="report.paperformat">
+        <field name="name">Flower Card (A6)</field>
+        <field name="format">A6</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+    <record id="report_flower_card" model="ir.actions.report">
+        <field name="name">Gift Card</field>
+        <field name="model">flower.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_flower.report_card</field>
+        <field name="report_file">sawatech_flower.report_card</field>
+        <field name="paperformat_id" ref="paperformat_flower_card"/>
+        <field name="binding_model_id" ref="model_flower_order"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="report_card">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: Georgia, serif; text-align: center; padding-top: 30px;">
+                    <div style="font-size: 22px; line-height: 1.6; white-space: pre-line;" t-esc="o.card_text"/>
+                    <div t-if="o.card_from and not o.card_anonymous" style="margin-top: 26px; font-size: 18px; font-style: italic;">
+                        — <t t-esc="o.card_from"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
