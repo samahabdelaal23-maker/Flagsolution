@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rental_return_wizard" model="ir.ui.view">
+        <field name="name">sawa.rental.return.wizard.form</field>
+        <field name="model">sawa.rental.return.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-warning" role="alert" invisible="not late_info">
+                    <field name="late_info"/>
+                </div>
+                <group>
+                    <group string="Vehicle">
+                        <field name="contract_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="vehicle_id"/>
+                        <field name="date_end"/>
+                        <field name="return_datetime"/>
+                        <field name="km_out"/>
+                        <field name="km_in"/>
+                        <field name="fuel_out"/>
+                        <field name="fuel_in"/>
+                    </group>
+                    <group string="Condition">
+                        <field name="vehicle_state" widget="radio"/>
+                        <field name="damage_found"/>
+                        <field name="damage_description" invisible="not damage_found" required="damage_found"/>
+                        <field name="damage_charge" invisible="not damage_found"/>
+                        <field name="photo_ids" widget="many2many_binary"/>
+                        <field name="create_invoice"/>
+                    </group>
+                </group>
+                <field name="notes" placeholder="Condition notes…"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm Return" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rental_swap_wizard" model="ir.ui.view">
+        <field name="name">sawa.rental.swap.wizard.form</field>
+        <field name="model">sawa.rental.swap.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group string="Returned Vehicle">
+                        <field name="contract_id" invisible="1"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="old_vehicle_id"/>
+                        <field name="old_rate" digits="[16, 3]"/>
+                        <field name="swap_datetime"/>
+                        <field name="km_in"/>
+                        <field name="fuel_in"/>
+                        <field name="reason_id" options="{'no_create': True}"/>
+                        <field name="old_vehicle_state" widget="radio"/>
+                    </group>
+                    <group string="Replacement Vehicle">
+                        <field name="new_vehicle_id" options="{'no_create': True}"/>
+                        <field name="km_out"/>
+                        <field name="fuel_out"/>
+                        <field name="new_rate" digits="[16, 3]"/>
+                    </group>
+                </group>
+                <field name="notes" placeholder="Notes…"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="Swap" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rental_extend_wizard" model="ir.ui.view">
+        <field name="name">sawa.rental.extend.wizard.form</field>
+        <field name="model">sawa.rental.extend.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="contract_id" invisible="1"/>
+                    <field name="current_end"/>
+                    <field name="new_end"/>
+                    <field name="note"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Extend" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
