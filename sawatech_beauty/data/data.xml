@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_beauty_appointment" model="ir.sequence"><field name="name">Appointment</field><field name="code">beauty.appointment</field><field name="prefix">AP/%(year)s/</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+        <record id="seq_beauty_package" model="ir.sequence"><field name="name">Package</field><field name="code">beauty.package</field><field name="prefix">PK-</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+        <record id="skill_0" model="beauty.skill"><field name="name">Hair Cut</field></record>
+        <record id="skill_1" model="beauty.skill"><field name="name">Hair Colour</field></record>
+        <record id="skill_2" model="beauty.skill"><field name="name">Nails</field></record>
+        <record id="skill_3" model="beauty.skill"><field name="name">Facial</field></record>
+        <record id="skill_4" model="beauty.skill"><field name="name">Laser</field></record>
+        <record id="skill_5" model="beauty.skill"><field name="name">Makeup</field></record>
+        <record id="skill_6" model="beauty.skill"><field name="name">Massage</field></record>
+        <record id="res_chair1" model="beauty.resource"><field name="name">Hair Chair 1</field><field name="kind">chair</field></record>
+        <record id="res_chair2" model="beauty.resource"><field name="name">Hair Chair 2</field><field name="kind">chair</field></record>
+        <record id="res_nail1" model="beauty.resource"><field name="name">Nail Station 1</field><field name="kind">chair</field></record>
+        <record id="res_room1" model="beauty.resource"><field name="name">Facial Room</field><field name="kind">room</field></record>
+        <record id="res_room2" model="beauty.resource"><field name="name">Massage Room</field><field name="kind">room</field></record>
+        <record id="res_laser" model="beauty.resource"><field name="name">Laser Device</field><field name="kind">device</field></record>
+        <record id="svc_cut" model="beauty.service"><field name="name">Haircut &amp; Blow-dry</field><field name="sequence">0</field><field name="category">hair</field><field name="duration">1.0</field><field name="price">8</field><field name="senior_extra">2</field><field name="skill_id" ref="skill_0"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_chair1'),ref('res_chair2')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_color" model="beauty.service"><field name="name">Hair Colour (roots)</field><field name="sequence">1</field><field name="category">hair</field><field name="duration">2.0</field><field name="price">20</field><field name="senior_extra">5</field><field name="skill_id" ref="skill_1"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_chair1'),ref('res_chair2')])]"/><field name="needs_consent" eval="True"/><field name="consent_questions">Any allergies or skin sensitivity? Any medication? Pregnant? Previous reaction to this treatment?</field></record>
+        <record id="svc_blow" model="beauty.service"><field name="name">Blow-dry</field><field name="sequence">2</field><field name="category">hair</field><field name="duration">0.75</field><field name="price">6</field><field name="senior_extra">1</field><field name="skill_id" ref="skill_0"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_chair1'),ref('res_chair2')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_mani" model="beauty.service"><field name="name">Manicure</field><field name="sequence">3</field><field name="category">nails</field><field name="duration">0.75</field><field name="price">6</field><field name="senior_extra">0</field><field name="skill_id" ref="skill_2"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_nail1')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_pedi" model="beauty.service"><field name="name">Pedicure</field><field name="sequence">4</field><field name="category">nails</field><field name="duration">1.0</field><field name="price">8</field><field name="senior_extra">0</field><field name="skill_id" ref="skill_2"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_nail1')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_gel" model="beauty.service"><field name="name">Gel Nails</field><field name="sequence">5</field><field name="category">nails</field><field name="duration">1.25</field><field name="price">12</field><field name="senior_extra">2</field><field name="skill_id" ref="skill_2"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_nail1')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_facial" model="beauty.service"><field name="name">Classic Facial</field><field name="sequence">6</field><field name="category">skin</field><field name="duration">1.0</field><field name="price">18</field><field name="senior_extra">3</field><field name="skill_id" ref="skill_3"/><field name="resource_kind">room</field><field name="resource_ids" eval="[(6, 0, [ref('res_room1')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_laser" model="beauty.service"><field name="name">Laser Session</field><field name="sequence">7</field><field name="category">laser</field><field name="duration">0.5</field><field name="price">25</field><field name="senior_extra">0</field><field name="skill_id" ref="skill_4"/><field name="resource_kind">device</field><field name="resource_ids" eval="[(6, 0, [ref('res_laser')])]"/><field name="needs_consent" eval="True"/><field name="consent_questions">Any allergies or skin sensitivity? Any medication? Pregnant? Previous reaction to this treatment?</field></record>
+        <record id="svc_makeup" model="beauty.service"><field name="name">Event Makeup</field><field name="sequence">8</field><field name="category">makeup</field><field name="duration">1.0</field><field name="price">25</field><field name="senior_extra">5</field><field name="skill_id" ref="skill_5"/><field name="resource_kind">chair</field><field name="resource_ids" eval="[(6, 0, [ref('res_chair1'),ref('res_chair2')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="svc_massage" model="beauty.service"><field name="name">Relax Massage (60m)</field><field name="sequence">9</field><field name="category">massage</field><field name="duration">1.0</field><field name="price">22</field><field name="senior_extra">0</field><field name="skill_id" ref="skill_6"/><field name="resource_kind">room</field><field name="resource_ids" eval="[(6, 0, [ref('res_room2')])]"/><field name="needs_consent" eval="False"/></record>
+        <record id="pos_cat_hair" model="pos.category"><field name="name">Hair Care</field><field name="sequence">0</field><field name="color">4</field></record>
+        <record id="pos_cat_skin" model="pos.category"><field name="name">Skin Care</field><field name="sequence">1</field><field name="color">10</field></record>
+        <record id="pos_cat_nails" model="pos.category"><field name="name">Nail Care</field><field name="sequence">2</field><field name="color">9</field></record>
+        <record id="pos_cat_makeup" model="pos.category"><field name="name">Makeup</field><field name="sequence">3</field><field name="color">1</field></record>
+        <record id="pos_cat_gifts" model="pos.category"><field name="name">Gift Cards</field><field name="sequence">4</field><field name="color">3</field></record>
+    </data>
+    <record id="cron_beauty_daily" model="ir.cron">
+        <field name="name">Beauty: expire packages</field>
+        <field name="model_id" ref="model_beauty_package"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_expire()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
