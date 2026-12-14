@@ -67,6 +67,11 @@
         <xpath expr="//input[@id='password']" position="attributes">
             <attribute name="placeholder">Enter your password</attribute>
         </xpath>
+        <!-- No database picker on the login page: the database comes from the
+             link (?db=SawaTech_xxx). The value is kept in a hidden field. -->
+        <xpath expr="//div[@t-if='databases and len(databases) &gt; 1']" position="replace">
+            <input type="hidden" name="db" t-att-value="request.db"/>
+        </xpath>
     </template>
 
     <!-- "Powered by Odoo" badge used in portal / frontend pages -->
