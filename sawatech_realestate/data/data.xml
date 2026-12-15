@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_lease" model="ir.sequence"><field name="name">Lease</field><field name="code">re.lease</field>
+            <field name="prefix">LS-%(y)s-</field><field name="padding">4</field><field name="company_id" eval="False"/></record>
+        <record id="seq_maintenance" model="ir.sequence"><field name="name">Maintenance Request</field><field name="code">re.maintenance</field>
+            <field name="prefix">MR-</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+    </data>
+    <record id="cron_re_invoice" model="ir.cron">
+        <field name="name">Real Estate: invoice rent due</field>
+        <field name="model_id" ref="model_re_installment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_invoice_due()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="cron_re_overdue" model="ir.cron">
+        <field name="name">Real Estate: overdue rent alerts</field>
+        <field name="model_id" ref="model_re_installment"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_overdue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="cron_re_leases" model="ir.cron">
+        <field name="name">Real Estate: lease ends and renewal reminders</field>
+        <field name="model_id" ref="model_re_lease"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_leases()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>
