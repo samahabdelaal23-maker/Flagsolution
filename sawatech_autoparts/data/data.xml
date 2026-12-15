@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="make_toyota" model="parts.make"><field name="name">Toyota</field><field name="sequence">1</field></record>
+        <record id="make_lexus" model="parts.make"><field name="name">Lexus</field><field name="sequence">2</field></record>
+        <record id="make_nissan" model="parts.make"><field name="name">Nissan</field><field name="sequence">3</field></record>
+        <record id="make_mitsubishi" model="parts.make"><field name="name">Mitsubishi</field><field name="sequence">4</field></record>
+        <record id="make_hyundai" model="parts.make"><field name="name">Hyundai</field><field name="sequence">5</field></record>
+        <record id="make_kia" model="parts.make"><field name="name">Kia</field><field name="sequence">6</field></record>
+        <record id="make_honda" model="parts.make"><field name="name">Honda</field><field name="sequence">7</field></record>
+        <record id="make_mazda" model="parts.make"><field name="name">Mazda</field><field name="sequence">8</field></record>
+        <record id="make_ford" model="parts.make"><field name="name">Ford</field><field name="sequence">9</field></record>
+        <record id="make_chevrolet" model="parts.make"><field name="name">Chevrolet</field><field name="sequence">10</field></record>
+        <record id="make_gmc" model="parts.make"><field name="name">GMC</field><field name="sequence">11</field></record>
+        <record id="make_suzuki" model="parts.make"><field name="name">Suzuki</field><field name="sequence">12</field></record>
+        <record id="make_isuzu" model="parts.make"><field name="name">Isuzu</field><field name="sequence">13</field></record>
+        <record id="make_land_rover" model="parts.make"><field name="name">Land Rover</field><field name="sequence">14</field></record>
+        <record id="make_mercedes_benz" model="parts.make"><field name="name">Mercedes-Benz</field><field name="sequence">15</field></record>
+        <record id="make_bmw" model="parts.make"><field name="name">BMW</field><field name="sequence">16</field></record>
+        <record id="brand_toyota_genuine" model="parts.brand"><field name="name">Toyota Genuine</field><field name="quality">genuine</field><field name="country">Japan</field></record>
+        <record id="brand_nissan_genuine" model="parts.brand"><field name="name">Nissan Genuine</field><field name="quality">genuine</field><field name="country">Japan</field></record>
+        <record id="brand_hyundai_mobis" model="parts.brand"><field name="name">Hyundai Mobis</field><field name="quality">genuine</field><field name="country">Korea</field></record>
+        <record id="brand_denso" model="parts.brand"><field name="name">Denso</field><field name="quality">oem</field><field name="country">Japan</field></record>
+        <record id="brand_aisin" model="parts.brand"><field name="name">Aisin</field><field name="quality">oem</field><field name="country">Japan</field></record>
+        <record id="brand_bosch" model="parts.brand"><field name="name">Bosch</field><field name="quality">oem</field><field name="country">Germany</field></record>
+        <record id="brand_ngk" model="parts.brand"><field name="name">NGK</field><field name="quality">oem</field><field name="country">Japan</field></record>
+        <record id="brand_kyb" model="parts.brand"><field name="name">KYB</field><field name="quality">oem</field><field name="country">Japan</field></record>
+        <record id="brand_brembo" model="parts.brand"><field name="name">Brembo</field><field name="quality">aftermarket</field><field name="country">Italy</field></record>
+        <record id="brand_mann_filter" model="parts.brand"><field name="name">Mann-Filter</field><field name="quality">aftermarket</field><field name="country">Germany</field></record>
+        <record id="brand_sakura" model="parts.brand"><field name="name">Sakura</field><field name="quality">aftermarket</field><field name="country">Japan</field></record>
+        <record id="brand_acdelco" model="parts.brand"><field name="name">ACDelco</field><field name="quality">oem</field><field name="country">USA</field></record>
+        <record id="brand_mobil" model="parts.brand"><field name="name">Mobil</field><field name="quality">aftermarket</field><field name="country">USA</field></record>
+        <record id="brand_castrol" model="parts.brand"><field name="name">Castrol</field><field name="quality">aftermarket</field><field name="country">UK</field></record>
+        <record id="brand_valeo" model="parts.brand"><field name="name">Valeo</field><field name="quality">oem</field><field name="country">France</field></record>
+        <record id="brand_gates" model="parts.brand"><field name="name">Gates</field><field name="quality">aftermarket</field><field name="country">USA</field></record>
+        <record id="pos_cat_engine" model="pos.category"><field name="name">Engine &amp; Filters</field><field name="sequence">1</field><field name="color">4</field></record>
+        <record id="pos_cat_brakes" model="pos.category"><field name="name">Brakes</field><field name="sequence">2</field><field name="color">1</field></record>
+        <record id="pos_cat_suspension" model="pos.category"><field name="name">Suspension &amp; Steering</field><field name="sequence">3</field><field name="color">9</field></record>
+        <record id="pos_cat_electrical" model="pos.category"><field name="name">Electrical &amp; Batteries</field><field name="sequence">4</field><field name="color">3</field></record>
+        <record id="pos_cat_oils" model="pos.category"><field name="name">Oils &amp; Fluids</field><field name="sequence">5</field><field name="color">10</field></record>
+        <record id="pos_cat_body" model="pos.category"><field name="name">Body &amp; Lights</field><field name="sequence">6</field><field name="color">2</field></record>
+        <record id="pos_cat_acc" model="pos.category"><field name="name">Accessories</field><field name="sequence">7</field><field name="color">6</field></record>
+        <record id="pricelist_workshop" model="product.pricelist"><field name="name">Workshop Price (-10%)</field></record>
+        <record id="pricelist_workshop_rule" model="product.pricelist.item"><field name="pricelist_id" ref="pricelist_workshop"/><field name="applied_on">3_global</field><field name="compute_price">percentage</field><field name="percent_price">10</field></record>
+        <record id="pricelist_fleet" model="product.pricelist"><field name="name">Fleet Price (-7%)</field></record>
+        <record id="pricelist_fleet_rule" model="product.pricelist.item"><field name="pricelist_id" ref="pricelist_fleet"/><field name="applied_on">3_global</field><field name="compute_price">percentage</field><field name="percent_price">7</field></record>
+    </data>
+</odoo>
