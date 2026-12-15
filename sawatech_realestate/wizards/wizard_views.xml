@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_re_renew_wizard" model="ir.ui.view">
+        <field name="name">re.lease.renew.wizard.form</field>
+        <field name="model">re.lease.renew.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group><field name="lease_id" readonly="1"/><field name="date_start" required="1"/><field name="months"/><field name="activate"/></group>
+                    <group><field name="old_rent"/><field name="increase_percent"/><field name="new_rent"/><field name="currency_id" invisible="1"/></group>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Renew" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_re_terminate_wizard" model="ir.ui.view">
+        <field name="name">re.lease.terminate.wizard.form</field>
+        <field name="model">re.lease.terminate.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group><field name="lease_id" readonly="1"/><field name="termination_date"/><field name="reason"/><field name="unit_state"/></group>
+                    <group><field name="penalty_months"/><field name="penalty_amount"/><field name="currency_id" invisible="1"/></group>
+                </group>
+                <p class="text-muted">Rent installments that start after the last day are cancelled. A penalty, if any, is invoiced to the tenant.</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Terminate" class="btn-primary"
+                            confirm="Terminate this lease? Future rent installments will be cancelled."/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_re_deposit_wizard" model="ir.ui.view">
+        <field name="name">re.deposit.wizard.form</field>
+        <field name="model">re.deposit.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group><field name="lease_id" readonly="1"/><field name="deposit_amount"/><field name="balance_due"/>
+                        <field name="deduct_rent"/><field name="damages"/><field name="note"/></group>
+                    <group><field name="deduction"/><field name="refund" class="fw-bold"/><field name="currency_id" invisible="1"/></group>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Settle" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_re_owner_statement" model="ir.ui.view">
+        <field name="name">re.owner.statement.form</field>
+        <field name="model">re.owner.statement</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group><field name="owner_id"/></group>
+                    <group><field name="date_from"/><field name="date_to"/></group>
+                </group>
+                <field name="line_ids" readonly="1">
+                    <list><field name="property_id"/><field name="occupancy"/><field name="rent_collected" sum="t"/>
+                        <field name="management_fee" sum="t"/><field name="maintenance_cost" sum="t"/><field name="net" sum="t"/>
+                        <field name="currency_id" column_invisible="1"/></list>
+                </field>
+                <group class="oe_subtotal_footer">
+                    <field name="rent_collected"/><field name="management_fee"/><field name="maintenance_cost"/>
+                    <field name="net_to_owner" class="oe_subtotal_footer_separator"/><field name="currency_id" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_compute" type="object" string="Calculate" class="btn-primary"/>
+                    <button name="action_print" type="object" string="Print PDF"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_re_owner_statement" model="ir.actions.act_window">
+        <field name="name">Owner Statement</field>
+        <field name="res_model">re.owner.statement</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
