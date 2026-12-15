@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_re" model="ir.ui.view">
+        <field name="name">res.partner.form.re</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_re_leases" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not re_tenant">
+                    <field name="re_lease_count" widget="statinfo" string="Leases"/>
+                </button>
+                <button name="action_re_properties" type="object" class="oe_stat_button" icon="fa-building" invisible="not re_owner">
+                    <field name="re_property_count" widget="statinfo" string="Properties"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Real Estate" name="re">
+                    <group>
+                        <group><field name="re_tenant"/><field name="re_owner"/><field name="re_civil_id"/><field name="re_cr_number"/></group>
+                        <group><field name="re_balance"/></group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_partner_list_re" model="ir.ui.view">
+        <field name="name">res.partner.list.re</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="phone"/><field name="email"/><field name="re_civil_id"/>
+                <field name="re_lease_count" string="Leases"/><field name="re_balance"/></list>
+        </field>
+    </record>
+    <record id="action_re_tenant" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_partner_list_re"/>
+        <field name="domain">[('re_tenant', '=', True)]</field>
+        <field name="context">{'default_re_tenant': True}</field>
+    </record>
+    <record id="action_re_owner" model="ir.actions.act_window">
+        <field name="name">Owners</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('re_owner', '=', True)]</field>
+        <field name="context">{'default_re_owner': True}</field>
+    </record>
+</odoo>

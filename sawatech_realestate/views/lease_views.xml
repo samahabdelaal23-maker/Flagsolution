@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_re_lease_list" model="ir.ui.view">
+        <field name="name">re.lease.list</field>
+        <field name="model">re.lease</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('cancel', 'expired', 'renewed', 'terminated')">
+                <field name="name"/><field name="tenant_id"/><field name="unit_id"/>
+                <field name="date_start"/><field name="date_end"/><field name="rent_amount"/>
+                <field name="payment_frequency" optional="show"/>
+                <field name="amount_due" sum="Due" optional="show"/><field name="amount_overdue" sum="Overdue" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_re_lease_form" model="ir.ui.view">
+        <field name="name">re.lease.form</field>
+        <field name="model">re.lease</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate Lease" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_invoice_due" type="object" string="Invoice Due Rent" invisible="state != 'active'"/>
+                    <button name="action_open_renew" type="object" string="Renew" invisible="state not in ('active', 'expired') or next_lease_id"/>
+                    <button name="action_open_terminate" type="object" string="Terminate" invisible="state != 'active'"/>
+                    <button name="action_open_deposit" type="object" string="Settle Deposit"
+                            invisible="deposit_state != 'held' or state in ('draft', 'active')"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o">
+                            <div class="o_stat_info"><span class="o_stat_text">Invoices</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Tenant &amp; Unit">
+                            <field name="tenant_id" context="{'default_re_tenant': True}" readonly="state != 'draft'"/>
+                            <field name="unit_id" readonly="state != 'draft'"/>
+                            <field name="property_id"/><field name="owner_id"/>
+                            <field name="is_commercial" string="Commercial (VAT)"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group string="Term &amp; Rent">
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state != 'draft'"/>
+                            <field name="duration_months"/>
+                            <field name="rent_amount" readonly="state != 'draft'"/>
+                            <field name="payment_frequency" readonly="state != 'draft'"/>
+                            <field name="total_rent"/><field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rent Schedule" name="schedule">
+                            <field name="installment_ids" readonly="1">
+                                <list decoration-danger="state == 'overdue'" decoration-success="state == 'paid'" decoration-muted="state == 'cancel'">
+                                    <field name="due_date"/><field name="period_from"/><field name="period_to"/><field name="months"/>
+                                    <field name="amount" sum="Total"/><field name="amount_due" sum="Due"/>
+                                    <field name="invoice_id"/><field name="paid_date"/>
+                                    <field name="state" widget="badge" decoration-danger="state == 'overdue'"
+                                           decoration-success="state == 'paid'" decoration-info="state == 'invoiced'"/>
+                                    <button name="action_create_invoice" type="object" string="Invoice" icon="fa-file-text-o"
+                                            invisible="state != 'planned'"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_invoiced"/><field name="amount_paid"/>
+                                <field name="amount_overdue" invisible="not amount_overdue"/>
+                                <field name="amount_due" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Deposit &amp; Registration" name="deposit">
+                            <group>
+                                <group string="Security Deposit">
+                                    <field name="deposit_amount" readonly="state != 'draft'"/>
+                                    <field name="deposit_state"/>
+                                    <field name="deposit_deduction" invisible="deposit_state not in ('partial', 'forfeited')"/>
+                                    <field name="deposit_note" invisible="deposit_state not in ('partial', 'forfeited')"/>
+                                </group>
+                                <group string="Municipality">
+                                    <field name="municipality_reg_no"/>
+                                    <field name="municipality_fee"/>
+                                    <field name="bill_municipality_fee" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Renewal &amp; End" name="renewal">
+                            <group>
+                                <group>
+                                    <field name="notice_days"/><field name="annual_increase_percent"/>
+                                    <field name="previous_lease_id"/><field name="next_lease_id"/>
+                                </group>
+                                <group>
+                                    <field name="termination_date" invisible="not termination_date"/>
+                                    <field name="termination_reason" invisible="not termination_date"/>
+                                    <field name="extra_invoice_ids" widget="many2many_tags"/>
+                                </group>
+                            </group>
+                            <field name="notes" placeholder="Special conditions…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_re_lease_search" model="ir.ui.view">
+        <field name="name">re.lease.search</field>
+        <field name="model">re.lease</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="tenant_id"/><field name="unit_id"/><field name="property_id"/>
+                <filter name="active_l" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="ending" string="Ending in 60 days"
+                        domain="[('state', '=', 'active'), ('date_end', '&lt;=', (context_today() + relativedelta(days=60)).strftime('%Y-%m-%d'))]"/>
+                <filter name="overdue" string="With Overdue Rent" domain="[('installment_ids.state', '=', 'overdue')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_property" string="Property" context="{'group_by': 'property_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_re_lease" model="ir.actions.act_window">
+        <field name="name">Leases</field>
+        <field name="res_model">re.lease</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active_l': 1}</field>
+    </record>
+
+    <record id="view_re_installment_list" model="ir.ui.view">
+        <field name="name">re.installment.list</field>
+        <field name="model">re.installment</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'overdue'" decoration-success="state == 'paid'" decoration-muted="state == 'cancel'">
+                <header>
+                    <button name="action_create_invoice" type="object" string="Create Invoices"/>
+                </header>
+                <field name="due_date"/><field name="tenant_id"/><field name="unit_id"/><field name="lease_id"/>
+                <field name="period_from" optional="hide"/><field name="period_to" optional="hide"/>
+                <field name="amount" sum="Total"/><field name="amount_due" sum="Due"/>
+                <field name="invoice_id" optional="show"/><field name="paid_date" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'overdue'" decoration-success="state == 'paid'"
+                       decoration-info="state == 'invoiced'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_re_installment_search" model="ir.ui.view">
+        <field name="name">re.installment.search</field>
+        <field name="model">re.installment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="tenant_id"/><field name="unit_id"/><field name="property_id"/><field name="lease_id"/>
+                <filter name="overdue" string="Overdue" domain="[('state', '=', 'overdue')]"/>
+                <filter name="unpaid" string="Unpaid" domain="[('state', 'in', ('invoiced', 'overdue'))]"/>
+                <filter name="planned" string="Not Invoiced Yet" domain="[('state', '=', 'planned')]"/>
+                <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="this_month" string="Due This Month"
+                        domain="[('due_date', '&gt;=', context_today().strftime('%Y-%m-01')), ('due_date', '&lt;', (context_today() + relativedelta(months=1)).strftime('%Y-%m-01'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_property" string="Property" context="{'group_by': 'property_id'}"/>
+                    <filter name="g_tenant" string="Tenant" context="{'group_by': 'tenant_id'}"/>
+                    <filter name="g_month" string="Due Month" context="{'group_by': 'due_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_re_installment" model="ir.actions.act_window">
+        <field name="name">Rent Collection</field>
+        <field name="res_model">re.installment</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="context">{'search_default_unpaid': 1}</field>
+    </record>
+</odoo>

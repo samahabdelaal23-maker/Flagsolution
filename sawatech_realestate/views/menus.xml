@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_re_dashboard" model="ir.actions.client">
+        <field name="name">Real Estate Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 're.lease'}</field>
+    </record>
+    <menuitem id="menu_re_root" name="Real Estate" sequence="5" web_icon="sawatech_realestate,static/description/icon.png"
+              groups="sawatech_realestate.group_re_user"/>
+    <menuitem id="menu_re_dashboard" name="Dashboard" parent="menu_re_root" sequence="1" action="action_re_dashboard"/>
+    <menuitem id="menu_re_leasing" name="Leasing" parent="menu_re_root" sequence="5"/>
+    <menuitem id="menu_re_leases" name="Leases" parent="menu_re_leasing" sequence="1" action="action_re_lease"/>
+    <menuitem id="menu_re_collection" name="Rent Collection" parent="menu_re_leasing" sequence="2" action="action_re_installment"/>
+    <menuitem id="menu_re_tenants" name="Tenants" parent="menu_re_leasing" sequence="3" action="action_re_tenant"/>
+    <menuitem id="menu_re_props" name="Properties" parent="menu_re_root" sequence="10"/>
+    <menuitem id="menu_re_properties" name="Properties" parent="menu_re_props" sequence="1" action="action_re_property"/>
+    <menuitem id="menu_re_units" name="Units" parent="menu_re_props" sequence="2" action="action_re_unit"/>
+    <menuitem id="menu_re_vacant" name="Vacant Units" parent="menu_re_props" sequence="3" action="action_re_unit_vacant"/>
+    <menuitem id="menu_re_maint" name="Maintenance" parent="menu_re_root" sequence="20" action="action_re_maintenance"/>
+    <menuitem id="menu_re_owners_top" name="Owners" parent="menu_re_root" sequence="30" groups="sawatech_realestate.group_re_manager"/>
+    <menuitem id="menu_re_owners" name="Owners" parent="menu_re_owners_top" sequence="1" action="action_re_owner"/>
+    <menuitem id="menu_re_owner_statement" name="Owner Statement" parent="menu_re_owners_top" sequence="2" action="action_re_owner_statement"/>
+    <menuitem id="menu_re_billing" name="Billing" parent="menu_re_root" sequence="40"/>
+    <menuitem id="menu_re_invoices" name="Invoices" parent="menu_re_billing" sequence="1" action="account.action_move_out_invoice_type"/>
+    <menuitem id="menu_re_payments" name="Payments" parent="menu_re_billing" sequence="2" action="account.action_account_payments"/>
+    <menuitem id="menu_re_config" name="Configuration" parent="menu_re_root" sequence="90" groups="sawatech_realestate.group_re_manager"/>
+    <menuitem id="menu_re_settings" name="Settings" parent="menu_re_config" sequence="1" action="action_re_settings_server"/>
+    <menuitem id="menu_re_contractors" name="Contractors" parent="menu_re_config" sequence="2" action="account.res_partner_action_supplier"/>
+</odoo>
