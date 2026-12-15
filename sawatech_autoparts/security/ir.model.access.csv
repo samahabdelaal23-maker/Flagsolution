@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_parts_make_user,parts.make.user,model_parts_make,group_parts_user,1,0,0,0
+access_parts_make_manager,parts.make.manager,model_parts_make,group_parts_manager,1,1,1,1
+access_parts_vehicle_user,parts.vehicle.user,model_parts_vehicle,group_parts_user,1,1,1,0
+access_parts_vehicle_manager,parts.vehicle.manager,model_parts_vehicle,group_parts_manager,1,1,1,1
+access_parts_brand_user,parts.brand.user,model_parts_brand,group_parts_user,1,1,1,0
+access_parts_brand_manager,parts.brand.manager,model_parts_brand,group_parts_manager,1,1,1,1
+access_parts_alt_number_user,parts.alt.number.user,model_parts_alt_number,group_parts_user,1,1,1,1
+access_parts_lost_sale_user,parts.lost.sale.user,model_parts_lost_sale,group_parts_user,1,1,1,0
+access_parts_lost_sale_manager,parts.lost.sale.manager,model_parts_lost_sale,group_parts_manager,1,1,1,1
+access_parts_finder_user,parts.finder.user,model_parts_finder,group_parts_user,1,1,1,1
