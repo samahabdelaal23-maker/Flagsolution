@@ -58,6 +58,9 @@ ICON_BY_MODULE = {
     'sawatech_clothing': 'clothing',
     'sawatech_accessories': 'accessories',
     'sawatech_beauty': 'beauty',
+    'sawatech_pharmacy': 'pharmacy',
+    'sawatech_realestate': 'realestate',
+    'sawatech_autoparts': 'autoparts',
 }
 
 FALLBACK_SVG = (
@@ -87,7 +90,7 @@ def _letter_icon(app_name):
 
 # Bump this when the icon set changes: it changes the menus hash, so browsers
 # download the menus again instead of showing old cached icons.
-ICONS_VERSION = '5'
+ICONS_VERSION = '6'
 
 
 class IrUiMenu(models.Model):
