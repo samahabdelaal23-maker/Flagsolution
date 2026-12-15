@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_parts" model="ir.ui.view">
+        <field name="name">sale.order.form.parts</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="part_vehicle_id"/>
+                <field name="part_plate"/>
+                <field name="part_vin"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="after">
+                <field name="part_number" optional="show"/>
+                <field name="part_brand_id" optional="show"/>
+                <field name="part_shelf" optional="hide"/>
+                <field name="part_available" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_order_search_parts" model="ir.ui.view">
+        <field name="name">sale.order.search.parts</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="part_plate"/><field name="part_vin"/><field name="part_vehicle_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

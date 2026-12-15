@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_lost_sale_list" model="ir.ui.view">
+        <field name="name">parts.lost.sale.list</field>
+        <field name="model">parts.lost.sale</field>
+        <field name="arch" type="xml">
+            <list editable="top" decoration-muted="state == 'closed'">
+                <field name="date"/><field name="part_request"/><field name="part_number"/><field name="vehicle_id"/>
+                <field name="quantity"/><field name="partner_id"/><field name="phone"/><field name="reason"/>
+                <field name="product_id" optional="hide"/><field name="user_id" optional="hide"/><field name="notes" optional="show"/>
+                <field name="state" widget="badge" decoration-danger="state == 'open'" decoration-info="state == 'ordered'"
+                       decoration-success="state == 'called'"/>
+                <button name="action_ordered" type="object" string="Ordered" invisible="state != 'open'"/>
+                <button name="action_called" type="object" string="Called" invisible="state not in ('open', 'ordered')"/>
+                <button name="action_close" type="object" icon="fa-check" title="Close" invisible="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_parts_lost_sale_search" model="ir.ui.view">
+        <field name="name">parts.lost.sale.search</field>
+        <field name="model">parts.lost.sale</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="part_request"/><field name="part_number"/><field name="vehicle_id"/><field name="partner_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('open', 'ordered'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_part" string="Part" context="{'group_by': 'part_request'}"/>
+                    <filter name="g_reason" string="Reason" context="{'group_by': 'reason'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_parts_lost_sale" model="ir.actions.act_window">
+        <field name="name">Part Requests (Lost Sales)</field>
+        <field name="res_model">parts.lost.sale</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>

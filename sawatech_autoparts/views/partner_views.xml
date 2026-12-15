@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_parts" model="ir.ui.view">
+        <field name="name">res.partner.form.parts</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Spare Parts" name="parts">
+                    <group>
+                        <group><field name="part_customer_type"/><field name="property_product_pricelist" string="Price List"/></group>
+                        <group><field name="part_credit_limit"/><field name="part_balance"/></group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_parts_workshops" model="ir.actions.act_window">
+        <field name="name">Workshops &amp; Fleets</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('part_customer_type', 'in', ('workshop', 'fleet'))]</field>
+        <field name="context">{'default_part_customer_type': 'workshop', 'default_is_company': True}</field>
+    </record>
+</odoo>

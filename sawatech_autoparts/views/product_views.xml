@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_parts" model="ir.ui.view">
+        <field name="name">product.template.form.parts</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Spare Part" name="part">
+                    <group>
+                        <group string="Identification">
+                            <field name="part_number"/>
+                            <field name="part_brand_id"/><field name="part_quality"/>
+                            <field name="part_condition"/><field name="part_position"/>
+                        </group>
+                        <group string="Shop">
+                            <field name="part_shelf"/><field name="part_warranty_months"/>
+                            <field name="part_alternative_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <separator string="Fits Vehicles"/>
+                    <field name="part_vehicle_ids">
+                        <list><field name="make_id"/><field name="model"/><field name="year_from"/><field name="year_to"/><field name="engine"/></list>
+                    </field>
+                    <separator string="Cross-Reference Numbers"/>
+                    <field name="part_alt_ids">
+                        <list editable="bottom"><field name="number"/><field name="brand_id"/><field name="note"/></list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_product_template_search_parts" model="ir.ui.view">
+        <field name="name">product.template.search.parts</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="part_numbers_index" string="Part Number"/>
+                <field name="part_vehicle_ids" string="Vehicle"/>
+                <field name="part_brand_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='services']" position="before">
+                <filter name="in_stock" string="In Stock" domain="[('qty_available', '>', 0)]"/>
+                <filter name="genuine" string="Genuine" domain="[('part_quality', '=', 'genuine')]"/>
+                <filter name="aftermarket" string="Aftermarket" domain="[('part_quality', '=', 'aftermarket')]"/>
+                <filter name="used" string="Used" domain="[('part_condition', '=', 'used')]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_product_template_list_parts" model="ir.ui.view">
+        <field name="name">product.template.list.parts</field>
+        <field name="model">product.template</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="part_number"/><field name="name"/><field name="part_brand_id"/>
+                <field name="part_quality" optional="show"/><field name="part_condition" optional="hide"/>
+                <field name="part_shelf" optional="show"/><field name="list_price"/>
+                <field name="qty_available" string="In Stock"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_parts_products" model="ir.actions.act_window">
+        <field name="name">Parts</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="view_product_template_list_parts"/>
+        <field name="context">{'default_sale_ok': True, 'default_is_storable': True}</field>
+    </record>
+</odoo>

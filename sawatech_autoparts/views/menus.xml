@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_parts_dashboard" model="ir.actions.client">
+        <field name="name">Spare Parts Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'sale.order'}</field>
+    </record>
+    <menuitem id="menu_parts_root" name="Spare Parts" sequence="5" web_icon="sawatech_autoparts,static/description/icon.png"
+              groups="sawatech_autoparts.group_parts_user"/>
+    <menuitem id="menu_parts_dashboard" name="Dashboard" parent="menu_parts_root" sequence="1" action="action_parts_dashboard"/>
+    <menuitem id="menu_parts_pos" name="Counter (POS)" parent="menu_parts_root" sequence="2" action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_parts_finder" name="Find Parts" parent="menu_parts_root" sequence="3" action="action_parts_finder"/>
+    <menuitem id="menu_parts_sales" name="Sales" parent="menu_parts_root" sequence="10"/>
+    <menuitem id="menu_parts_quotes" name="Quotations" parent="menu_parts_sales" sequence="1" action="sale.action_quotations_with_onboarding"/>
+    <menuitem id="menu_parts_orders" name="Sales Orders" parent="menu_parts_sales" sequence="2" action="sale.action_orders"/>
+    <menuitem id="menu_parts_counter" name="Counter Receipts" parent="menu_parts_sales" sequence="3" action="point_of_sale.action_pos_pos_form"/>
+    <menuitem id="menu_parts_workshops" name="Workshops &amp; Fleets" parent="menu_parts_sales" sequence="4" action="action_parts_workshops"/>
+    <menuitem id="menu_parts_customers" name="All Customers" parent="menu_parts_sales" sequence="5" action="account.res_partner_action_customer"/>
+    <menuitem id="menu_parts_lost" name="Part Requests (Lost Sales)" parent="menu_parts_sales" sequence="6" action="action_parts_lost_sale"/>
+    <menuitem id="menu_parts_invoices" name="Invoices" parent="menu_parts_sales" sequence="7" action="account.action_move_out_invoice_type"/>
+    <menuitem id="menu_parts_catalog" name="Catalog" parent="menu_parts_root" sequence="20"/>
+    <menuitem id="menu_parts_parts" name="Parts" parent="menu_parts_catalog" sequence="1" action="action_parts_products"/>
+    <menuitem id="menu_parts_vehicles" name="Vehicles" parent="menu_parts_catalog" sequence="2" action="action_parts_vehicle"/>
+    <menuitem id="menu_parts_brands" name="Part Brands" parent="menu_parts_catalog" sequence="3" action="action_parts_brand"/>
+    <menuitem id="menu_parts_makes" name="Car Makes" parent="menu_parts_catalog" sequence="4" action="action_parts_make"/>
+    <menuitem id="menu_parts_stock" name="Stock &amp; Purchasing" parent="menu_parts_root" sequence="30"/>
+    <menuitem id="menu_parts_onhand" name="On Hand" parent="menu_parts_stock" sequence="1" action="stock.dashboard_open_quants"/>
+    <menuitem id="menu_parts_purchase" name="Purchase Orders" parent="menu_parts_stock" sequence="2" action="purchase.purchase_rfq"/>
+    <menuitem id="menu_parts_receipts" name="Transfers / Receipts" parent="menu_parts_stock" sequence="3" action="stock.action_picking_tree_all"/>
+    <menuitem id="menu_parts_reorder" name="Reordering Rules" parent="menu_parts_stock" sequence="4" action="stock.action_orderpoint"/>
+    <menuitem id="menu_parts_count" name="Stock Count" parent="menu_parts_stock" sequence="5" action="stock.action_view_inventory_tree"/>
+    <menuitem id="menu_parts_suppliers" name="Suppliers" parent="menu_parts_stock" sequence="6" action="account.res_partner_action_supplier"/>
+    <menuitem id="menu_parts_config" name="Configuration" parent="menu_parts_root" sequence="90" groups="sawatech_autoparts.group_parts_manager"/>
+    <menuitem id="menu_parts_pricelists" name="Price Lists" parent="menu_parts_config" sequence="1" action="product.product_pricelist_action2"/>
+</odoo>

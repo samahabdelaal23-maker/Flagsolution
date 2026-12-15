@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_make_list" model="ir.ui.view">
+        <field name="name">parts.make.list</field>
+        <field name="model">parts.make</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/></list>
+        </field>
+    </record>
+    <record id="action_parts_make" model="ir.actions.act_window">
+        <field name="name">Car Makes</field>
+        <field name="res_model">parts.make</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_parts_vehicle_list" model="ir.ui.view">
+        <field name="name">parts.vehicle.list</field>
+        <field name="model">parts.vehicle</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="make_id"/><field name="model"/><field name="year_from"/><field name="year_to"/>
+                <field name="engine"/><field name="body" optional="hide"/><field name="product_count"/>
+                <button name="action_view_parts" type="object" string="Parts" icon="fa-cogs"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_parts_vehicle_search" model="ir.ui.view">
+        <field name="name">parts.vehicle.search</field>
+        <field name="model">parts.vehicle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="make_id"/><field name="model"/><field name="engine"/>
+                <group expand="0" string="Group By"><filter name="g_make" string="Make" context="{'group_by': 'make_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="action_parts_vehicle" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">parts.vehicle</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_g_make': 1}</field>
+    </record>
+    <record id="view_parts_brand_list" model="ir.ui.view">
+        <field name="name">parts.brand.list</field>
+        <field name="model">parts.brand</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="name"/><field name="quality"/><field name="country"/></list>
+        </field>
+    </record>
+    <record id="action_parts_brand" model="ir.actions.act_window">
+        <field name="name">Part Brands</field>
+        <field name="res_model">parts.brand</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>
