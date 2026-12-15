@@ -1,7 +1,7 @@
 {
     'name': 'SawaTech Theme',
     'summary': 'SawaTech backend: glass login, light top bar, sidebar menu, home screen, custom app icons',
-    'version': '18.0.3.9.0',
+    'version': '18.0.3.10.0',
     'category': 'Themes/Backend',
     'author': 'SawaTech',
     'license': 'LGPL-3',
