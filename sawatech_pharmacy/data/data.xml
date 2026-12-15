@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_prescription" model="ir.sequence"><field name="name">Prescription</field><field name="code">pharma.prescription</field>
+            <field name="prefix">RX-%(y)s-</field><field name="padding">5</field><field name="company_id" eval="False"/></record>
+        <record id="categ_medicines" model="product.category"><field name="name">Medicines</field>
+            <field name="removal_strategy_id" ref="product_expiry.removal_fefo"/></record>
+        <record id="pos_cat_otc" model="pos.category"><field name="name">Medicines (OTC)</field><field name="sequence">1</field><field name="color">4</field></record>
+        <record id="pos_cat_vitamins" model="pos.category"><field name="name">Vitamins &amp; Supplements</field><field name="sequence">2</field><field name="color">10</field></record>
+        <record id="pos_cat_care" model="pos.category"><field name="name">Personal Care</field><field name="sequence">3</field><field name="color">9</field></record>
+        <record id="pos_cat_baby" model="pos.category"><field name="name">Mother &amp; Baby</field><field name="sequence">4</field><field name="color">3</field></record>
+        <record id="pos_cat_devices" model="pos.category"><field name="name">Medical Devices</field><field name="sequence">5</field><field name="color">1</field></record>
+        <record id="ing_paracetamol" model="pharma.ingredient"><field name="name">Paracetamol</field></record>
+        <record id="ing_ibuprofen" model="pharma.ingredient"><field name="name">Ibuprofen</field></record>
+        <record id="ing_aspirin" model="pharma.ingredient"><field name="name">Aspirin</field></record>
+        <record id="ing_warfarin" model="pharma.ingredient"><field name="name">Warfarin</field></record>
+        <record id="ing_sildenafil" model="pharma.ingredient"><field name="name">Sildenafil</field></record>
+        <record id="ing_glyceryl_trinitrate" model="pharma.ingredient"><field name="name">Glyceryl trinitrate</field></record>
+        <record id="ing_simvastatin" model="pharma.ingredient"><field name="name">Simvastatin</field></record>
+        <record id="ing_clarithromycin" model="pharma.ingredient"><field name="name">Clarithromycin</field></record>
+        <record id="ing_clopidogrel" model="pharma.ingredient"><field name="name">Clopidogrel</field></record>
+        <record id="ing_omeprazole" model="pharma.ingredient"><field name="name">Omeprazole</field></record>
+        <record id="ing_ciprofloxacin" model="pharma.ingredient"><field name="name">Ciprofloxacin</field></record>
+        <record id="ing_aluminium__magnesium_hydroxide" model="pharma.ingredient"><field name="name">Aluminium / magnesium hydroxide</field></record>
+        <record id="ing_lisinopril" model="pharma.ingredient"><field name="name">Lisinopril</field></record>
+        <record id="ing_spironolactone" model="pharma.ingredient"><field name="name">Spironolactone</field></record>
+        <record id="ing_fluoxetine" model="pharma.ingredient"><field name="name">Fluoxetine</field></record>
+        <record id="ing_tramadol" model="pharma.ingredient"><field name="name">Tramadol</field></record>
+        <record id="ing_methotrexate" model="pharma.ingredient"><field name="name">Methotrexate</field></record>
+        <record id="ing_trimethoprim" model="pharma.ingredient"><field name="name">Trimethoprim</field></record>
+        <record id="ing_amoxicillin" model="pharma.ingredient"><field name="name">Amoxicillin</field></record>
+        <record id="ing_metformin" model="pharma.ingredient"><field name="name">Metformin</field></record>
+        <record id="ing_cetirizine" model="pharma.ingredient"><field name="name">Cetirizine</field></record>
+        <record id="ing_salbutamol" model="pharma.ingredient"><field name="name">Salbutamol</field></record>
+        <record id="int_1" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_warfarin"/><field name="ingredient_b_id" ref="ing_aspirin"/><field name="severity">3_major</field><field name="note">Higher bleeding risk. Avoid unless the doctor confirms.</field></record>
+        <record id="int_2" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_warfarin"/><field name="ingredient_b_id" ref="ing_ibuprofen"/><field name="severity">3_major</field><field name="note">Higher bleeding risk. Prefer paracetamol for pain.</field></record>
+        <record id="int_3" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_aspirin"/><field name="ingredient_b_id" ref="ing_ibuprofen"/><field name="severity">2_moderate</field><field name="note">Ibuprofen can weaken aspirin heart protection and raise stomach bleeding risk.</field></record>
+        <record id="int_4" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_sildenafil"/><field name="ingredient_b_id" ref="ing_glyceryl_trinitrate"/><field name="severity">3_major</field><field name="note">Severe drop in blood pressure. Do not combine.</field></record>
+        <record id="int_5" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_simvastatin"/><field name="ingredient_b_id" ref="ing_clarithromycin"/><field name="severity">3_major</field><field name="note">Risk of muscle damage. Pause simvastatin or change antibiotic.</field></record>
+        <record id="int_6" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_clopidogrel"/><field name="ingredient_b_id" ref="ing_omeprazole"/><field name="severity">2_moderate</field><field name="note">Omeprazole may reduce clopidogrel effect. Consider another stomach protector.</field></record>
+        <record id="int_7" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_ciprofloxacin"/><field name="ingredient_b_id" ref="ing_aluminium__magnesium_hydroxide"/><field name="severity">2_moderate</field><field name="note">Antacid blocks absorption. Take ciprofloxacin 2 h before or 6 h after.</field></record>
+        <record id="int_8" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_lisinopril"/><field name="ingredient_b_id" ref="ing_spironolactone"/><field name="severity">2_moderate</field><field name="note">Risk of high potassium. Monitor potassium.</field></record>
+        <record id="int_9" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_fluoxetine"/><field name="ingredient_b_id" ref="ing_tramadol"/><field name="severity">3_major</field><field name="note">Risk of serotonin syndrome and seizures.</field></record>
+        <record id="int_10" model="pharma.interaction"><field name="ingredient_a_id" ref="ing_methotrexate"/><field name="ingredient_b_id" ref="ing_trimethoprim"/><field name="severity">3_major</field><field name="note">Risk of serious blood toxicity.</field></record>
+    </data>
+</odoo>
