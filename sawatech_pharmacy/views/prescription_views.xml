@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pharma_prescription_list" model="ir.ui.view">
+        <field name="name">pharma.prescription.list</field>
+        <field name="model">pharma.prescription</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-danger="state == 'draft' and warning_level in ('3_major', 'allergy')">
+                <field name="name"/><field name="date"/><field name="patient_id"/><field name="doctor"/>
+                <field name="insurance_id" optional="show"/>
+                <field name="warning_level" widget="badge" decoration-danger="warning_level in ('3_major', 'allergy')"
+                       decoration-warning="warning_level == '2_moderate'" decoration-success="warning_level == 'none'"/>
+                <field name="amount_total" sum="Total"/><field name="patient_amount" sum="Patient" optional="show"/>
+                <field name="insurer_amount" sum="Insurer" optional="show"/><field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'dispensed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pharma_prescription_form" model="ir.ui.view">
+        <field name="name">pharma.prescription.form</field>
+        <field name="model">pharma.prescription</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_dispense" type="object" string="Dispense" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Collect Payment" class="btn-primary"
+                            invisible="state != 'dispensed' or not patient_invoice_id"/>
+                    <button name="action_print_labels" type="object" string="Print Labels" invisible="state == 'cancel'"/>
+                    <button name="action_refill" type="object" string="Refill" invisible="state != 'dispensed' or refills_left &lt;= 0"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_reset" type="object" string="Reset" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,dispensed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o"
+                                invisible="not invoice_count">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger mb-2" role="alert" invisible="warning_level not in ('3_major', 'allergy')">
+                        <strong>Safety warning – check before dispensing</strong>
+                        <field name="warning_text" class="d-block" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="warning_level not in ('1_minor', '2_moderate')">
+                        <field name="warning_text" class="d-block" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Patient">
+                            <field name="patient_id" context="{'default_pharma_patient': True}" readonly="state != 'draft'"/>
+                            <field name="patient_phone"/>
+                            <field name="patient_age" invisible="not patient_age"/>
+                            <field name="insurance_id" readonly="state != 'draft'"/>
+                            <field name="insurance_valid" invisible="not insurance_id"/>
+                        </group>
+                        <group string="Prescription">
+                            <field name="doctor" readonly="state != 'draft'"/>
+                            <field name="clinic" readonly="state != 'draft'"/>
+                            <field name="prescription_ref" readonly="state != 'draft'"/>
+                            <field name="prescription_date" readonly="state != 'draft'"/>
+                            <field name="refills_allowed" readonly="state != 'draft'" invisible="parent_id"/>
+                            <field name="parent_id" invisible="not parent_id"/>
+                            <field name="date"/><field name="user_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="ingredients" optional="show"/>
+                                    <field name="dosage"/>
+                                    <field name="duration_days" optional="show"/>
+                                    <field name="available_qty" optional="show"/>
+                                    <field name="quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="covered" optional="show"/>
+                                    <field name="subtotal" sum="Total"/>
+                                    <field name="lot_info" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_total"/>
+                                <field name="insurer_amount" invisible="not insurer_amount"/>
+                                <field name="patient_amount" class="oe_subtotal_footer_separator"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                            <field name="warning_ack" invisible="warning_level not in ('3_major', 'allergy') or state != 'draft'"/>
+                            <label for="warning_ack" invisible="warning_level not in ('3_major', 'allergy') or state != 'draft'"/>
+                        </page>
+                        <page string="Prescription Photo" name="photo">
+                            <field name="prescription_image" widget="image"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                            <group><field name="picking_id"/><field name="patient_invoice_id"/><field name="refills_left"/></group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_pharma_prescription_search" model="ir.ui.view">
+        <field name="name">pharma.prescription.search</field>
+        <field name="model">pharma.prescription</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="patient_id"/><field name="doctor"/><field name="prescription_ref"/>
+                <field name="line_ids" string="Medicine" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="todo" string="To Dispense" domain="[('state', '=', 'draft')]"/>
+                <filter name="dispensed" string="Dispensed" domain="[('state', '=', 'dispensed')]"/>
+                <filter name="warn" string="With Warnings" domain="[('warning_level', '!=', 'none')]"/>
+                <filter name="insured" string="Insured" domain="[('insurer_amount', '>', 0)]"/>
+                <separator/>
+                <filter name="today" string="Today" domain="[('date', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_insurance" string="Insurance" context="{'group_by': 'insurance_id'}"/>
+                    <filter name="g_doctor" string="Doctor" context="{'group_by': 'doctor'}"/>
+                    <filter name="g_date" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_pharma_prescription" model="ir.actions.act_window">
+        <field name="name">Prescriptions</field>
+        <field name="res_model">pharma.prescription</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_todo': 1}</field>
+    </record>
+
+    <record id="paperformat_pharma_label" model="report.paperformat">
+        <field name="name">Pharmacy Label 70x40</field>
+        <field name="format">custom</field>
+        <field name="page_width">70</field>
+        <field name="page_height">40</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">2</field><field name="margin_bottom">2</field>
+        <field name="margin_left">2</field><field name="margin_right">2</field>
+        <field name="header_spacing">0</field><field name="disable_shrinking" eval="True"/><field name="dpi">90</field>
+    </record>
+    <record id="report_pharma_label" model="ir.actions.report">
+        <field name="name">Medicine Labels</field>
+        <field name="model">pharma.prescription</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_pharmacy.report_pharma_label_document</field>
+        <field name="print_report_name">'Labels - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_pharma_label"/>
+        <field name="binding_model_id" ref="model_pharma_prescription"/>
+    </record>
+    <template id="report_pharma_label_document">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="rx">
+                <t t-foreach="rx.line_ids" t-as="line">
+                    <div class="page" style="font-size: 9px; line-height: 1.25; page-break-after: always;">
+                        <div style="font-weight: bold; font-size: 10px;" t-esc="rx.company_id.name"/>
+                        <div style="font-weight: bold; font-size: 11px; margin-top: 2px;" t-esc="line.product_id.display_name"/>
+                        <div style="font-size: 10px; margin: 2px 0;" t-esc="line.dosage or ''"/>
+                        <div>Patient: <t t-esc="rx.patient_id.name"/></div>
+                        <div>Dr: <t t-esc="rx.doctor or '-'"/> · <t t-esc="rx.name"/></div>
+                        <div>Qty: <t t-esc="line.quantity"/><t t-if="line.duration_days"> · <t t-esc="line.duration_days"/> days</t>
+                            · <t t-esc="rx.date" t-options="{'widget': 'date'}"/></div>
+                        <div t-if="line.lot_info">Batch: <t t-esc="line.lot_info"/></div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

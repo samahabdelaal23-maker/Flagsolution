@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pharma_expiry_list" model="ir.ui.view">
+        <field name="name">stock.quant.pharma.expiry</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" default_order="expiration_date asc">
+                <header>
+                    <button name="action_pharma_scrap" type="object" string="Remove from Stock (Scrap)"
+                            confirm="Remove the selected batches from stock as scrap? This cannot be undone."
+                            groups="sawatech_pharmacy.group_pharma_manager"/>
+                </header>
+                <field name="product_id"/><field name="lot_id"/><field name="location_id" optional="hide"/>
+                <field name="expiration_date" widget="remaining_days"/>
+                <field name="quantity" sum="Total"/><field name="product_uom_id" string="Unit"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_pharma_expiry_search" model="ir.ui.view">
+        <field name="name">stock.quant.pharma.expiry.search</field>
+        <field name="model">stock.quant</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/><field name="lot_id"/>
+                <filter name="expired" string="Expired" domain="[('expiration_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="d30" string="Expires in 30 days"
+                        domain="[('expiration_date', '&gt;=', context_today().strftime('%Y-%m-%d')), ('expiration_date', '&lt;', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="d90" string="Expires in 90 days"
+                        domain="[('expiration_date', '&gt;=', context_today().strftime('%Y-%m-%d')), ('expiration_date', '&lt;', (context_today() + relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="g_month" string="Expiry Month" context="{'group_by': 'expiration_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_pharma_expiry" model="ir.actions.act_window">
+        <field name="name">Expiry Watch</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_pharma_expiry_list"/>
+        <field name="search_view_id" ref="view_pharma_expiry_search"/>
+        <field name="domain">[('location_id.usage', '=', 'internal'), ('quantity', '>', 0), ('lot_id.expiration_date', '!=', False)]</field>
+        <field name="context">{'search_default_d90': 1}</field>
+    </record>
+</odoo>

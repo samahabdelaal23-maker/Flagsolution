@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_pharma_dashboard" model="ir.actions.client">
+        <field name="name">Pharmacy Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'pharma.prescription'}</field>
+    </record>
+    <record id="action_pharma_insurer_invoices" model="ir.actions.act_window">
+        <field name="name">Insurance Claims</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', '=', 'out_invoice'), ('partner_id.pharma_insurer', '=', True)]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+    <menuitem id="menu_pharma_root" name="Pharmacy" sequence="5" web_icon="sawatech_pharmacy,static/description/icon.png"
+              groups="sawatech_pharmacy.group_pharma_user"/>
+    <menuitem id="menu_pharma_dashboard" name="Dashboard" parent="menu_pharma_root" sequence="1" action="action_pharma_dashboard"/>
+    <menuitem id="menu_pharma_pos" name="Counter (POS)" parent="menu_pharma_root" sequence="2" action="point_of_sale.action_pos_config_kanban"/>
+    <menuitem id="menu_pharma_rx_top" name="Prescriptions" parent="menu_pharma_root" sequence="5"/>
+    <menuitem id="menu_pharma_rx" name="Prescriptions" parent="menu_pharma_rx_top" sequence="1" action="action_pharma_prescription"/>
+    <menuitem id="menu_pharma_patients" name="Patients" parent="menu_pharma_rx_top" sequence="2" action="action_pharma_patient"/>
+    <menuitem id="menu_pharma_products_top" name="Products" parent="menu_pharma_root" sequence="10"/>
+    <menuitem id="menu_pharma_products" name="Medicines &amp; Products" parent="menu_pharma_products_top" sequence="1" action="action_pharma_products"/>
+    <menuitem id="menu_pharma_lots" name="Batches" parent="menu_pharma_products_top" sequence="2" action="stock.action_production_lot_form"/>
+    <menuitem id="menu_pharma_ingredients" name="Active Ingredients" parent="menu_pharma_products_top" sequence="3" action="action_pharma_ingredient"/>
+    <menuitem id="menu_pharma_interactions" name="Drug Interactions" parent="menu_pharma_products_top" sequence="4" action="action_pharma_interaction"/>
+    <menuitem id="menu_pharma_stock" name="Stock" parent="menu_pharma_root" sequence="20"/>
+    <menuitem id="menu_pharma_expiry" name="Expiry Watch" parent="menu_pharma_stock" sequence="1" action="action_pharma_expiry"/>
+    <menuitem id="menu_pharma_onhand" name="On Hand" parent="menu_pharma_stock" sequence="2" action="stock.dashboard_open_quants"/>
+    <menuitem id="menu_pharma_purchase" name="Purchase Orders" parent="menu_pharma_stock" sequence="3" action="purchase.purchase_rfq"/>
+    <menuitem id="menu_pharma_receipts" name="Transfers / Receipts" parent="menu_pharma_stock" sequence="4" action="stock.action_picking_tree_all"/>
+    <menuitem id="menu_pharma_reorder" name="Reordering Rules" parent="menu_pharma_stock" sequence="5" action="stock.action_orderpoint"/>
+    <menuitem id="menu_pharma_count" name="Stock Count" parent="menu_pharma_stock" sequence="6" action="stock.action_view_inventory_tree"/>
+    <menuitem id="menu_pharma_billing" name="Billing" parent="menu_pharma_root" sequence="30"/>
+    <menuitem id="menu_pharma_receipts_pos" name="Counter Receipts" parent="menu_pharma_billing" sequence="1" action="point_of_sale.action_pos_pos_form"/>
+    <menuitem id="menu_pharma_invoices" name="Invoices" parent="menu_pharma_billing" sequence="2" action="account.action_move_out_invoice_type"/>
+    <menuitem id="menu_pharma_claims" name="Insurance Claims" parent="menu_pharma_billing" sequence="3" action="action_pharma_insurer_invoices"/>
+    <menuitem id="menu_pharma_config" name="Configuration" parent="menu_pharma_root" sequence="90" groups="sawatech_pharmacy.group_pharma_manager"/>
+    <menuitem id="menu_pharma_insurance" name="Insurance Plans" parent="menu_pharma_config" sequence="1" action="action_pharma_insurance"/>
+    <menuitem id="menu_pharma_suppliers" name="Suppliers" parent="menu_pharma_config" sequence="2" action="account.res_partner_action_supplier"/>
+</odoo>

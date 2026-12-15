@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_pharma" model="ir.ui.view">
+        <field name="name">product.template.form.pharma</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Medicine" name="pharma">
+                    <group>
+                        <group string="Medicine">
+                            <field name="pharma_is_medicine"/>
+                            <field name="pharma_ingredient_ids" widget="many2many_tags" invisible="not pharma_is_medicine"/>
+                            <field name="pharma_strength" invisible="not pharma_is_medicine"/>
+                            <field name="pharma_form" invisible="not pharma_is_medicine"/>
+                            <field name="pharma_manufacturer"/>
+                        </group>
+                        <group string="Control &amp; Storage">
+                            <field name="pharma_rx" invisible="not pharma_is_medicine"/>
+                            <field name="pharma_controlled" invisible="not pharma_is_medicine"/>
+                            <field name="pharma_storage"/>
+                            <field name="pharma_shelf"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="not pharma_is_medicine">
+                        Medicines are tracked by batch with an expiry date, sold first-expiry-first-out, and carry no VAT.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_product_template_search_pharma" model="ir.ui.view">
+        <field name="name">product.template.search.pharma</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="pharma_ingredient_ids" string="Active Ingredient"/>
+            </xpath>
+            <xpath expr="//filter[@name='services']" position="before">
+                <filter name="pharma_medicine" string="Medicines" domain="[('pharma_is_medicine', '=', True)]"/>
+                <filter name="pharma_rx_f" string="Prescription Only" domain="[('pharma_rx', '=', True)]"/>
+                <filter name="pharma_otc" string="Over the Counter" domain="[('pharma_is_medicine', '=', True), ('pharma_rx', '=', False)]"/>
+                <filter name="pharma_fridge" string="Fridge" domain="[('pharma_storage', '=', 'fridge')]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_product_template_list_pharma" model="ir.ui.view">
+        <field name="name">product.template.list.pharma</field>
+        <field name="model">product.template</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/><field name="pharma_strength"/><field name="pharma_form"/>
+                <field name="pharma_ingredient_ids" widget="many2many_tags"/>
+                <field name="pharma_rx" string="Rx"/><field name="pharma_shelf"/>
+                <field name="list_price"/><field name="qty_available" string="In Stock"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_pharma_products" model="ir.actions.act_window">
+        <field name="name">Medicines &amp; Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="view_product_template_list_pharma"/>
+        <field name="context">{'default_sale_ok': True, 'default_is_storable': True}</field>
+    </record>
+
+    <record id="view_pharma_ingredient_list" model="ir.ui.view">
+        <field name="name">pharma.ingredient.list</field>
+        <field name="model">pharma.ingredient</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="name"/><field name="atc_code"/><field name="product_count"/></list>
+        </field>
+    </record>
+    <record id="action_pharma_ingredient" model="ir.actions.act_window">
+        <field name="name">Active Ingredients</field>
+        <field name="res_model">pharma.ingredient</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_pharma_interaction_list" model="ir.ui.view">
+        <field name="name">pharma.interaction.list</field>
+        <field name="model">pharma.interaction</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-danger="severity == '3_major'" decoration-warning="severity == '2_moderate'">
+                <field name="ingredient_a_id"/><field name="ingredient_b_id"/><field name="severity"/><field name="note"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_pharma_interaction" model="ir.actions.act_window">
+        <field name="name">Drug Interactions</field>
+        <field name="res_model">pharma.interaction</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Starter list of well-known interactions. Review and extend it with your pharmacist in charge.</p></field>
+    </record>
+    <record id="view_pharma_insurance_list" model="ir.ui.view">
+        <field name="name">pharma.insurance.list</field>
+        <field name="model">pharma.insurance</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/><field name="partner_id"/><field name="coverage_percent"/>
+                <field name="max_per_claim"/><field name="covers_otc"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_pharma_insurance" model="ir.actions.act_window">
+        <field name="name">Insurance Plans</field>
+        <field name="res_model">pharma.insurance</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>
