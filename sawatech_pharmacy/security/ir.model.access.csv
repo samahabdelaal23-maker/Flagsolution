@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pharma_ingredient_user,pharma.ingredient.user,model_pharma_ingredient,group_pharma_user,1,0,0,0
+access_pharma_ingredient_manager,pharma.ingredient.manager,model_pharma_ingredient,group_pharma_manager,1,1,1,1
+access_pharma_interaction_user,pharma.interaction.user,model_pharma_interaction,group_pharma_user,1,0,0,0
+access_pharma_interaction_manager,pharma.interaction.manager,model_pharma_interaction,group_pharma_manager,1,1,1,1
+access_pharma_insurance_user,pharma.insurance.user,model_pharma_insurance,group_pharma_user,1,0,0,0
+access_pharma_insurance_manager,pharma.insurance.manager,model_pharma_insurance,group_pharma_manager,1,1,1,1
+access_pharma_prescription_user,pharma.prescription.user,model_pharma_prescription,group_pharma_user,1,1,1,0
+access_pharma_prescription_manager,pharma.prescription.manager,model_pharma_prescription,group_pharma_manager,1,1,1,1
+access_pharma_prescription_line_user,pharma.prescription.line.user,model_pharma_prescription_line,group_pharma_user,1,1,1,1
