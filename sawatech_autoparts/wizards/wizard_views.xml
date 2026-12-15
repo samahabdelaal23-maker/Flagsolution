@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parts_finder" model="ir.ui.view">
+        <field name="name">parts.finder.form</field>
+        <field name="model">parts.finder</field>
+        <field name="arch" type="xml">
+            <form string="Find Parts">
+                <group>
+                    <group string="Vehicle">
+                        <field name="make_id"/><field name="model" placeholder="e.g. Land Cruiser"/><field name="year"/>
+                        <field name="vehicle_id"/>
+                    </group>
+                    <group string="Part">
+                        <field name="keyword" placeholder="brake pad, 04465-0K240 …"/><field name="categ_id"/><field name="in_stock"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_search" type="object" string="Search" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_parts_finder" model="ir.actions.act_window">
+        <field name="name">Find Parts</field>
+        <field name="res_model">parts.finder</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
