@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_re_property_user,re.property.user,model_re_property,group_re_user,1,1,1,0
+access_re_property_manager,re.property.manager,model_re_property,group_re_manager,1,1,1,1
+access_re_unit_user,re.unit.user,model_re_unit,group_re_user,1,1,1,0
+access_re_unit_manager,re.unit.manager,model_re_unit,group_re_manager,1,1,1,1
+access_re_lease_user,re.lease.user,model_re_lease,group_re_user,1,1,1,0
+access_re_lease_manager,re.lease.manager,model_re_lease,group_re_manager,1,1,1,1
+access_re_installment_user,re.installment.user,model_re_installment,group_re_user,1,1,1,0
+access_re_installment_manager,re.installment.manager,model_re_installment,group_re_manager,1,1,1,1
+access_re_maintenance_user,re.maintenance.user,model_re_maintenance,group_re_user,1,1,1,0
+access_re_maintenance_manager,re.maintenance.manager,model_re_maintenance,group_re_manager,1,1,1,1
+access_re_lease_renew_wizard_user,re.lease.renew.wizard.user,model_re_lease_renew_wizard,group_re_user,1,1,1,1
+access_re_lease_terminate_wizard_user,re.lease.terminate.wizard.user,model_re_lease_terminate_wizard,group_re_user,1,1,1,1
+access_re_deposit_wizard_user,re.deposit.wizard.user,model_re_deposit_wizard,group_re_user,1,1,1,1
+access_re_owner_statement_manager,re.owner.statement.manager,model_re_owner_statement,group_re_manager,1,1,1,1
+access_re_owner_statement_line_manager,re.owner.statement.line.manager,model_re_owner_statement_line,group_re_manager,1,1,1,1
