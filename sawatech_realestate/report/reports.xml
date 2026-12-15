@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_lease_contract" model="ir.actions.report">
+        <field name="name">Lease Contract</field>
+        <field name="model">re.lease</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_realestate.report_lease_document</field>
+        <field name="print_report_name">'Lease - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_re_lease"/>
+    </record>
+    <template id="report_lease_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Lease Contract <span t-field="o.name"/></h2>
+                        <div class="row mt-3">
+                            <div class="col-6"><strong>Tenant</strong><div t-field="o.tenant_id"
+                                t-options="{'widget': 'contact', 'fields': ['name', 'address', 'phone', 'email'], 'no_marker': True}"/>
+                                <div t-if="o.tenant_id.re_civil_id">ID: <span t-field="o.tenant_id.re_civil_id"/></div></div>
+                            <div class="col-6"><strong>Property</strong>
+                                <div><span t-field="o.property_id"/> – Unit <span t-field="o.unit_id.name"/></div>
+                                <div><span t-field="o.unit_id.unit_type"/>, <span t-field="o.unit_id.area"/> m²</div>
+                                <div t-if="o.property_id.plot_number">Plot: <span t-field="o.property_id.plot_number"/></div></div>
+                        </div>
+                        <table class="table table-sm mt-3">
+                            <tr><th>Term</th><td><span t-field="o.date_start"/> to <span t-field="o.date_end"/></td></tr>
+                            <tr><th>Rent per month</th><td><span t-field="o.rent_amount"/></td></tr>
+                            <tr><th>Payment</th><td><span t-field="o.payment_frequency"/></td></tr>
+                            <tr><th>Security deposit</th><td><span t-field="o.deposit_amount"/></td></tr>
+                            <tr t-if="o.municipality_reg_no"><th>Municipality registration</th><td><span t-field="o.municipality_reg_no"/></td></tr>
+                        </table>
+                        <h5>Rent Schedule</h5>
+                        <table class="table table-sm">
+                            <thead><tr><th>Due</th><th>Period</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody><tr t-foreach="o.installment_ids.filtered(lambda i: i.state != 'cancel')" t-as="i">
+                                <td><span t-field="i.due_date"/></td><td><span t-field="i.period_from"/> – <span t-field="i.period_to"/></td>
+                                <td class="text-end"><span t-field="i.amount"/></td></tr></tbody>
+                        </table>
+                        <div t-if="o.company_id.re_lease_terms" class="mt-3"><h5>Terms &amp; Conditions</h5><div t-field="o.company_id.re_lease_terms"/></div>
+                        <div class="row mt-5">
+                            <div class="col-6">Landlord / Agent signature<br/><br/>____________________</div>
+                            <div class="col-6">Tenant signature<br/><br/>____________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_owner_statement" model="ir.actions.report">
+        <field name="name">Owner Statement</field>
+        <field name="model">re.owner.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_realestate.report_owner_statement_document</field>
+        <field name="print_report_name">'Owner Statement - %s' % object.owner_id.name</field>
+    </record>
+    <template id="report_owner_statement_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Owner Statement</h2>
+                        <p><strong t-field="o.owner_id.name"/> · <span t-field="o.date_from"/> to <span t-field="o.date_to"/></p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Property</th><th class="text-end">Occupancy</th><th class="text-end">Rent Collected</th>
+                                <th class="text-end">Management Fee</th><th class="text-end">Maintenance</th><th class="text-end">Net</th></tr></thead>
+                            <tbody><tr t-foreach="o.line_ids" t-as="l">
+                                <td><span t-field="l.property_id"/></td><td class="text-end"><t t-esc="round(l.occupancy)"/>%</td>
+                                <td class="text-end"><span t-field="l.rent_collected"/></td><td class="text-end"><span t-field="l.management_fee"/></td>
+                                <td class="text-end"><span t-field="l.maintenance_cost"/></td><td class="text-end"><span t-field="l.net"/></td></tr></tbody>
+                        </table>
+                        <table class="table table-sm w-50 ms-auto">
+                            <tr><th>Rent collected</th><td class="text-end"><span t-field="o.rent_collected"/></td></tr>
+                            <tr><th>Management fee</th><td class="text-end">- <span t-field="o.management_fee"/></td></tr>
+                            <tr><th>Maintenance</th><td class="text-end">- <span t-field="o.maintenance_cost"/></td></tr>
+                            <tr class="fw-bold"><th>Net to owner</th><td class="text-end"><span t-field="o.net_to_owner"/></td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
