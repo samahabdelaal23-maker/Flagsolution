@@ -34,6 +34,7 @@ class RentalCharge(models.Model):
     invoiced = fields.Boolean(compute='_compute_invoiced', store=True)
     fine_id = fields.Many2one('sawa.rental.fine', readonly=True)
     incident_id = fields.Many2one('sawa.rental.incident', readonly=True)
+    schedule_id = fields.Many2one('sawa.rental.schedule', readonly=True, index=True)
 
     @api.depends('quantity', 'price_unit', 'taxable', 'charge_type', 'company_id.rental_tax_id')
     def _compute_amounts(self):

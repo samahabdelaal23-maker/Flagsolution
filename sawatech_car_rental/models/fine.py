@@ -68,6 +68,8 @@ class RentalFine(models.Model):
             if line:
                 fine.contract_id.message_post(body=_('Traffic fine %(n)s (%(a).3f) matched to this contract.',
                                                      n=fine.reference or fine.name, a=fine.amount))
+                if fine.company_id.rental_fine_auto_charge:
+                    fine.action_charge_customer()
 
     def action_match(self):
         self._auto_link()

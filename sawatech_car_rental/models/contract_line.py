@@ -34,6 +34,7 @@ class RentalContractLine(models.Model):
                                     string='Photos In')
     swap_reason_id = fields.Many2one('sawa.rental.swap.reason', string='Swap Reason')
     daily_rate = fields.Float('Price / Day', digits=(16, 6))
+    monthly_rate = fields.Monetary('Price / Month', help='Monthly and yearly contracts only.')
 
     @api.depends('km_out', 'km_in', 'checkout_datetime', 'checkin_datetime')
     def _compute_usage(self):

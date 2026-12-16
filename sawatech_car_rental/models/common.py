@@ -23,11 +23,16 @@ CONTRACT_TYPES = [
     ('daily', 'Daily'),
     ('weekly', 'Weekly'),
     ('monthly', 'Monthly'),
+    ('yearly', 'Yearly'),
     ('long_term', 'Long Term'),
     ('lease_to_own', 'Lease to Own'),
 ]
 
-PERIODIC_TYPES = ('monthly', 'long_term', 'lease_to_own')
+PERIODIC_TYPES = ('monthly', 'yearly', 'long_term', 'lease_to_own')
+
+# unit used for the contract duration of each type
+DURATION_UNITS = {'daily': 'days', 'weekly': 'weeks', 'monthly': 'months', 'yearly': 'years',
+                  'long_term': 'months', 'lease_to_own': 'months'}
 
 
 def days_between(start, end):
