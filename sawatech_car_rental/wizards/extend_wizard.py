@@ -21,6 +21,8 @@ class RentalExtendWizard(models.TransientModel):
         old = c.date_end
         c.date_end = self.new_end
         c._check_eligibility()
+        if c.billing_mode == 'periodic':
+            c._build_schedule()
         c._log_amendment('extend', self.note or _('Extension'), fields.Datetime.to_string(old),
                          fields.Datetime.to_string(self.new_end))
         c.activity_ids.filtered(lambda a: a.summary == _('Overdue return')).unlink()

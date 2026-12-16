@@ -69,7 +69,10 @@ class RentalReturnWizard(models.TransientModel):
         state = 'accident' if self.damage_found and self.vehicle_state == 'available' else self.vehicle_state
         self.line_id._close(when, self.km_in, self.fuel_in, self.notes, self.photo_ids.ids, state)
         # rent up to the planned return (or the actual return if earlier), then late fee
-        c._bill_rental(min(when, c.date_end), exact=c.billing_mode == 'periodic')
+        if c.billing_mode == 'periodic':
+            c._bill_periodic_until(min(when, c.date_end))
+        else:
+            c._bill_rental(min(when, c.date_end))
         if when > c.date_end:
             c._bill_late_return(when)
         c._bill_extra_km(when)

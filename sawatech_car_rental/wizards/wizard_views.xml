@@ -47,19 +47,29 @@
                     <group string="Returned Vehicle">
                         <field name="contract_id" invisible="1"/>
                         <field name="currency_id" invisible="1"/>
+                        <field name="is_periodic" invisible="1"/>
                         <field name="old_vehicle_id"/>
-                        <field name="old_rate" digits="[16, 3]"/>
+                        <field name="old_rate" digits="[16, 3]" invisible="is_periodic"/>
+                        <field name="old_monthly_rate" invisible="not is_periodic"/>
                         <field name="swap_datetime"/>
                         <field name="km_in"/>
                         <field name="fuel_in"/>
                         <field name="reason_id" options="{'no_create': True}"/>
                         <field name="old_vehicle_state" widget="radio"/>
+                        <field name="fault_description" invisible="old_vehicle_state == 'available'"
+                               placeholder="e.g. Gearbox fault"/>
+                        <field name="garage_id" invisible="old_vehicle_state == 'available'"/>
                     </group>
                     <group string="Replacement Vehicle">
                         <field name="new_vehicle_id" options="{'no_create': True}"/>
                         <field name="km_out"/>
                         <field name="fuel_out"/>
-                        <field name="new_rate" digits="[16, 3]"/>
+                        <field name="new_vehicle_list_price" invisible="not new_vehicle_id"/>
+                        <field name="new_rate" digits="[16, 3]" invisible="is_periodic"/>
+                        <field name="new_monthly_rate" invisible="not is_periodic"/>
+                        <div colspan="2" class="text-muted small" invisible="not is_periodic">
+                            Months already invoiced stay as they are; a price difference goes on the next invoice.
+                        </div>
                     </group>
                 </group>
                 <field name="notes" placeholder="Notes…"/>
