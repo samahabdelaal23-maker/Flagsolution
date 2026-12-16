@@ -95,7 +95,7 @@
                                 </div>
                             </div>
                         </t>
-                        <div t-if="o.company_id.rental_terms" class="mt-3 small" t-field="o.company_id.rental_terms"/>
+                        <div t-if="o.terms" class="mt-3 small" t-field="o.terms"/>
                         <div class="row mt-5">
                             <div class="col-6 text-center">
                                 <t t-if="o.customer_signature">
