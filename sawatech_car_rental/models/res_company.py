@@ -27,6 +27,29 @@ class ResCompany(models.Model):
     rental_auto_invoice_periodic = fields.Boolean(
         'Auto-invoice Monthly Contracts', default=True,
         help='Create a draft invoice automatically each time a monthly period is billed.')
+    rental_require_documents = fields.Boolean(
+        'Require ID & Licence Images', default=True,
+        help='A contract cannot start until the customer (and every driver) has an ID card and a licence image.')
+    rental_require_signature = fields.Boolean(
+        'Require Customer Signature', default=True,
+        help='The customer must sign the contract before the vehicle is handed over.')
+    rental_bill_in_advance = fields.Boolean(
+        'Invoice Monthly Contracts in Advance', default=True,
+        help='On: each month is invoiced on its first day. Off: at the end of the month.')
+    rental_auto_post_periodic = fields.Boolean(
+        'Post Monthly Invoices Automatically', default=False,
+        help='Post the monthly invoices (and their journal entries) as soon as they are created.')
+    rental_end_alert_days = fields.Integer(
+        'Contract End Alert (days)', default=30,
+        help='Monthly / yearly contracts: remind the responsible to renew or collect the vehicle this many days '
+             'before the end. 0 = no alert.')
+    rental_invoice_alert_days = fields.Integer(
+        'Monthly Invoice Alert (days)', default=3,
+        help='Remind the responsible this many days before each monthly invoice. 0 = no alert.')
+    rental_fine_auto_charge = fields.Boolean(
+        'Charge Fines to the Customer Automatically', default=True,
+        help='When a traffic fine is matched to a contract it is charged to the customer (with the admin fee) '
+             'and added to the next invoice.')
     rental_terms = fields.Html('Rental Terms & Conditions', translate=True)
 
     def _sawa_rental_setup_defaults(self):
@@ -48,9 +71,9 @@ class ResCompany(models.Model):
                     ('amount_type', '=', 'percent'), ('amount', '=', 5.0),
                 ], limit=1)
                 if not tax:
-                    group = self.env['account.tax.group'].sudo().search(
-                        [('company_id', '=', company.id)], limit=1) or self.env['account.tax.group'].sudo().create(
-                        {'name': 'VAT 5%', 'company_id': company.id})
+                    Group = self.env['account.tax.group'].sudo()
+                    group = Group.search([('company_id', '=', company.id), ('name', 'ilike', '5%')], limit=1) \
+                        or Group.create({'name': 'VAT 5%', 'company_id': company.id})
                     tax = Tax.with_company(company).create({
                         'name': 'VAT 5%', 'amount': 5.0, 'amount_type': 'percent',
                         'type_tax_use': 'sale', 'company_id': company.id, 'tax_group_id': group.id,

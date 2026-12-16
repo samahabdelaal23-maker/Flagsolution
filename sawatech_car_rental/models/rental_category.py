@@ -1,5 +1,7 @@
 from odoo import api, fields, models
 
+from .common import PERIODIC_TYPES
+
 
 class RentalCategory(models.Model):
     _name = 'sawa.rental.category'
@@ -17,6 +19,9 @@ class RentalCategory(models.Model):
     daily_price = fields.Monetary('Daily Price', required=True)
     weekly_price = fields.Monetary('Weekly Price')
     monthly_price = fields.Monetary('Monthly Price')
+    yearly_monthly_price = fields.Monetary('Monthly Price on Yearly Contract',
+                                           help='Price per month when the customer signs for a year or more. '
+                                                'Empty = the monthly price.')
     hourly_late_price = fields.Monetary('Late Hour Price')
     km_per_day = fields.Integer('Free km / Day', help='0 = unlimited mileage')
     extra_km_price = fields.Monetary('Extra km Price')
@@ -39,9 +44,16 @@ class RentalCategory(models.Model):
         self.ensure_one()
         if contract_type == 'weekly' and self.weekly_price:
             return self.weekly_price / 7.0
-        if contract_type in ('monthly', 'long_term', 'lease_to_own') and self.monthly_price:
-            return self.monthly_price / 30.0
+        if contract_type in PERIODIC_TYPES and self._monthly_rate_for(contract_type):
+            return self._monthly_rate_for(contract_type) / 30.0
         return self.daily_price
+
+    def _monthly_rate_for(self, contract_type):
+        """Price per month for monthly / yearly / long-term contracts."""
+        self.ensure_one()
+        if contract_type in ('yearly', 'long_term', 'lease_to_own') and self.yearly_monthly_price:
+            return self.yearly_monthly_price
+        return self.monthly_price or self.daily_price * 30.0
 
     def _insurance_daily_for(self, insurance_type):
         self.ensure_one()

@@ -29,10 +29,13 @@ class FleetVehicle(models.Model):
     rental_fine_count = fields.Integer(compute='_compute_rental_kpis')
     rental_incident_count = fields.Integer(compute='_compute_rental_kpis')
     rental_maintenance_count = fields.Integer(compute='_compute_rental_kpis')
+    rental_maintenance_cost = fields.Monetary(compute='_compute_rental_kpis', string='Maintenance Cost',
+                                              currency_field='currency_id')
     rental_doc_alert = fields.Boolean(compute='_compute_rental_doc_alert', search='_search_rental_doc_alert',
                                       string='Documents Expiring')
     rental_service_due = fields.Boolean(compute='_compute_rental_service_due', string='Service Due')
 
+    @api.depends('rental_line_ids.state', 'rental_line_ids.contract_id')
     def _compute_current_contract(self):
         lines = self.env['sawa.rental.contract.line'].search([
             ('vehicle_id', 'in', self.ids), ('state', '=', 'open')])
@@ -51,7 +54,11 @@ class FleetVehicle(models.Model):
                 [('vehicle_id', 'in', self.ids)], ['vehicle_id'], ['vehicle_id']) if g['vehicle_id']}
         fines, incidents, maint = (counts('sawa.rental.fine'), counts('sawa.rental.incident'),
                                    counts('sawa.rental.maintenance'))
+        costs = {g['vehicle_id'][0]: g['cost'] for g in self.env['sawa.rental.maintenance'].read_group(
+            [('vehicle_id', 'in', self.ids), ('state', '!=', 'cancel')], ['cost:sum'], ['vehicle_id'])
+            if g['vehicle_id']}
         for v in self:
+            v.rental_maintenance_cost = costs.get(v.id, 0.0)
             v.rental_revenue = revenue.get(v.id, 0.0)
             v.rental_fine_count = fines.get(v.id, 0)
             v.rental_incident_count = incidents.get(v.id, 0)

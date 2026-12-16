@@ -1,10 +1,13 @@
+import base64
 import math
 from datetime import timedelta
+
+from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from .common import (CONTRACT_TYPES, FUEL_LEVELS, PERIODIC_TYPES, billable_days,
+from .common import (CONTRACT_TYPES, DURATION_UNITS, FUEL_LEVELS, PERIODIC_TYPES, billable_days,
                      days_between, utc_day_bounds)
 
 
@@ -36,13 +39,18 @@ class RentalContract(models.Model):
                                   string='Authorised Drivers')
 
     contract_type = fields.Selection(CONTRACT_TYPES, default='daily', required=True, tracking=True)
-    billing_mode = fields.Selection([('on_return', 'On Return'), ('periodic', 'Every 30 Days')],
+    billing_mode = fields.Selection([('on_return', 'On Return'), ('periodic', 'Every Month')],
                                     compute='_compute_billing_mode', store=True)
     category_id = fields.Many2one('sawa.rental.category', string='Category', required=True, tracking=True)
     date_start = fields.Datetime('Pick-up', required=True, default=fields.Datetime.now, tracking=True)
     date_end = fields.Datetime('Planned Return', required=True, tracking=True,
                                default=lambda s: fields.Datetime.now() + timedelta(days=1))
     date_returned = fields.Datetime('Returned On', readonly=True, copy=False, tracking=True)
+    duration = fields.Integer('Duration', default=1,
+                              help='Number of days / weeks / months / years, depending on the contract type. '
+                                   'Fills in the planned return.')
+    duration_unit = fields.Selection([('days', 'Days'), ('weeks', 'Weeks'), ('months', 'Months'),
+                                      ('years', 'Years')], compute='_compute_duration_unit', string='Unit')
     planned_days = fields.Integer(compute='_compute_planned_days')
     is_overdue = fields.Boolean(compute='_compute_is_overdue', search='_search_is_overdue', string='Overdue')
     overdue_hours = fields.Integer(compute='_compute_is_overdue')
@@ -56,10 +64,13 @@ class RentalContract(models.Model):
     insurance_type = fields.Selection([('basic', 'Basic (included)'), ('full', 'Full Cover'),
                                        ('premium', 'Premium / Zero Excess')], default='basic', required=True)
     insurance_daily = fields.Monetary('Insurance / Day', compute='_compute_pricing', store=True, readonly=False)
+    monthly_rate = fields.Monetary('Price / Month', compute='_compute_monthly_rate', store=True, readonly=False,
+                                   tracking=True, help='Monthly, yearly and long-term contracts are invoiced '
+                                                       'at this price every month.')
     estimated_amount = fields.Monetary(compute='_compute_planned_days', string='Estimated Rental')
 
     # deposit
-    deposit_amount = fields.Monetary('Deposit', compute='_compute_pricing', store=True, readonly=False)
+    deposit_amount = fields.Monetary('Deposit', compute='_compute_deposit', store=True, readonly=False)
     deposit_method = fields.Selection([('cash', 'Cash'), ('card_hold', 'Card Pre-authorisation'),
                                        ('cheque', 'Cheque'), ('transfer', 'Bank Transfer'),
                                        ('none', 'Waived')], default='card_hold')
@@ -92,6 +103,18 @@ class RentalContract(models.Model):
     incident_ids = fields.One2many('sawa.rental.incident', 'contract_id', string='Incidents')
     amendment_ids = fields.One2many('sawa.rental.amendment', 'contract_id', string='Amendments')
     invoice_ids = fields.One2many('account.move', 'rental_contract_id', string='Invoices')
+    schedule_ids = fields.One2many('sawa.rental.schedule', 'contract_id', string='Payment Schedule')
+    next_invoice_date = fields.Date(compute='_compute_next_invoice', string='Next Invoice')
+    next_invoice_amount = fields.Monetary(compute='_compute_next_invoice')
+    schedule_invoiced_count = fields.Integer(compute='_compute_next_invoice')
+    schedule_count = fields.Integer(compute='_compute_next_invoice')
+
+    # signature
+    customer_signature = fields.Image('Customer Signature', max_width=800, max_height=400, copy=False)
+    signed_by = fields.Char('Signed By', copy=False)
+    signed_on = fields.Datetime('Signed On', copy=False, readonly=True)
+    docs_missing = fields.Char(compute='_compute_docs_missing')
+    terms_preview = fields.Html(related='company_id.rental_terms', string='Terms')
     billed_until = fields.Datetime(copy=False, readonly=True)
 
     fine_pending_count = fields.Integer(compute='_compute_counts')
@@ -114,6 +137,41 @@ class RentalContract(models.Model):
         for c in self:
             c.billing_mode = 'periodic' if c.contract_type in PERIODIC_TYPES else 'on_return'
 
+    @api.depends('contract_type')
+    def _compute_duration_unit(self):
+        for c in self:
+            c.duration_unit = DURATION_UNITS.get(c.contract_type, 'days')
+
+    @api.onchange('contract_type', 'duration', 'date_start')
+    def _onchange_duration(self):
+        if self.state == 'draft' and self.date_start and self.duration and self.duration > 0:
+            unit = DURATION_UNITS.get(self.contract_type, 'days')
+            self.date_end = self.date_start + relativedelta(**{unit: self.duration})
+
+    @api.onchange('monthly_rate')
+    def _onchange_monthly_rate(self):
+        if self.contract_type in PERIODIC_TYPES and self.monthly_rate:
+            self.daily_rate = self.monthly_rate / 30.0
+
+    def _compute_next_invoice(self):
+        for c in self:
+            lines = c.schedule_ids.filtered(lambda s: s.state != 'cancel')
+            nxt = lines.filtered(lambda s: s.state == 'planned').sorted('sequence')[:1]
+            c.next_invoice_date = nxt.date_due
+            c.next_invoice_amount = nxt.amount
+            c.schedule_count = len(lines)
+            c.schedule_invoiced_count = len(lines.filtered(lambda s: s.state == 'invoiced'))
+
+    @api.depends('partner_id.rental_id_image', 'partner_id.rental_license_image',
+                 'driver_ids.rental_id_image', 'driver_ids.rental_license_image')
+    def _compute_docs_missing(self):
+        for c in self:
+            names = [p.name for p in (c._drivers_to_check() | c.partner_id.filtered(lambda p: not p.is_company))
+                     if not p.rental_docs_complete] if c.partner_id else []
+            c.docs_missing = ', '.join(names) or False
+
+    # Each price has its own compute: Odoo skips a whole compute method when one of its fields is
+    # given on create, so a deposit typed in must not stop the daily price from being filled in.
     @api.depends('category_id', 'contract_type', 'insurance_type')
     def _compute_pricing(self):
         for c in self:
@@ -124,15 +182,30 @@ class RentalContract(models.Model):
                 c.km_limit_per_day = c.km_limit_per_day
                 c.extra_km_price = c.extra_km_price
                 c.insurance_daily = c.insurance_daily
-                c.deposit_amount = c.deposit_amount
                 continue
             c.daily_rate = cat._daily_rate_for(c.contract_type)
             c.km_limit_per_day = cat.km_per_day
             c.extra_km_price = cat.extra_km_price
             c.insurance_daily = cat._insurance_daily_for(c.insurance_type)
-            c.deposit_amount = c.deposit_amount or cat.deposit_amount
 
-    @api.depends('date_start', 'date_end', 'daily_rate', 'insurance_daily')
+    @api.depends('category_id', 'contract_type')
+    def _compute_monthly_rate(self):
+        for c in self:
+            if not c.category_id or c.state not in ('draft', False):
+                c.monthly_rate = c.monthly_rate
+            else:
+                c.monthly_rate = c.category_id._monthly_rate_for(c.contract_type) \
+                    if c.contract_type in PERIODIC_TYPES else 0.0
+
+    @api.depends('category_id')
+    def _compute_deposit(self):
+        for c in self:
+            if c.category_id and c.state in ('draft', False):
+                c.deposit_amount = c.deposit_amount or c.category_id.deposit_amount
+            else:
+                c.deposit_amount = c.deposit_amount
+
+    @api.depends('date_start', 'date_end', 'daily_rate', 'insurance_daily', 'monthly_rate', 'contract_type')
     def _compute_planned_days(self):
         grace = self.env.company.rental_grace_minutes
         for c in self:
@@ -140,7 +213,14 @@ class RentalContract(models.Model):
                 c.planned_days = billable_days(c.date_start, c.date_end, grace)
             else:
                 c.planned_days = 0
-            c.estimated_amount = c.planned_days * ((c.daily_rate or 0.0) + (c.insurance_daily or 0.0))
+            if c.contract_type in PERIODIC_TYPES and c.monthly_rate and c.planned_days:
+                total = 0.0
+                for start, end in c._month_periods(c.date_start, c.date_end):
+                    total += c.monthly_rate * c._month_fraction(start, end)
+                    total += (c.insurance_daily or 0.0) * days_between(start, end)
+                c.estimated_amount = total
+            else:
+                c.estimated_amount = c.planned_days * ((c.daily_rate or 0.0) + (c.insurance_daily or 0.0))
 
     @api.depends('state', 'date_end')
     def _compute_is_overdue(self):
@@ -206,7 +286,17 @@ class RentalContract(models.Model):
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('sawa.rental.contract') or _('New')
+            if vals.get('customer_signature'):
+                vals.setdefault('signed_on', fields.Datetime.now())
+            if vals.get('monthly_rate') and 'daily_rate' not in vals \
+                    and vals.get('contract_type') in PERIODIC_TYPES:
+                vals['daily_rate'] = vals['monthly_rate'] / 30.0
         return super().create(vals_list)
+
+    def write(self, vals):
+        if 'customer_signature' in vals:
+            vals['signed_on'] = fields.Datetime.now() if vals['customer_signature'] else False
+        return super().write(vals)
 
     def unlink(self):
         if self.filtered(lambda c: c.state not in ('draft', 'cancel')):
@@ -246,6 +336,9 @@ class RentalContract(models.Model):
                                       name=d.name, date=d.rental_license_expiry))
                 if d.rental_id_expiry and d.rental_id_expiry < today:
                     raise UserError(_('The ID of %s has expired.', d.name))
+            if c.company_id.rental_require_documents and c.docs_missing:
+                raise UserError(_('Upload the ID card and driving licence images of: %s '
+                                  '(customer → Rental Profile).', c.docs_missing))
             limit = p.commercial_partner_id.rental_credit_limit or p.rental_credit_limit
             if limit and not self.env.user.has_group('sawatech_car_rental.group_rental_manager'):
                 exposure = p.commercial_partner_id.rental_amount_due + c.estimated_amount
@@ -261,6 +354,8 @@ class RentalContract(models.Model):
             if c.state != 'draft':
                 continue
             c._check_eligibility()
+            if c.company_id.rental_require_signature and not c.customer_signature:
+                raise UserError(_('The customer has not signed the contract yet (Contract & Signature tab).'))
             v = c.checkout_vehicle_id
             if not v:
                 raise UserError(_('Choose the vehicle to hand over.'))
@@ -276,6 +371,7 @@ class RentalContract(models.Model):
                 'contract_id': c.id, 'vehicle_id': v.id, 'checkout_datetime': start,
                 'km_out': km_out, 'fuel_out': c.checkout_fuel, 'checkout_notes': c.checkout_notes,
                 'photo_out_ids': [(6, 0, c.checkout_photo_ids.ids)], 'daily_rate': c.daily_rate,
+                'monthly_rate': c.monthly_rate if c.billing_mode == 'periodic' else 0.0,
             })
             if km_out > v.odometer:
                 v.sudo().odometer = km_out
@@ -284,6 +380,8 @@ class RentalContract(models.Model):
             if c.deposit_amount and c.deposit_method != 'none':
                 vals['deposit_state'] = 'held'
             c.write(vals)
+            if c.billing_mode == 'periodic':
+                c._build_schedule()
             if c.reservation_id and c.reservation_id.state == 'confirmed':
                 c.reservation_id.write({'state': 'converted', 'contract_id': c.id})
             c.message_post(body=_('Vehicle %(v)s handed over at %(km)s km.', v=v.display_name, km=km_out))
@@ -401,6 +499,128 @@ class RentalContract(models.Model):
                 self._add_charge('insurance', insurance, days, self.insurance_daily, vehicle_id=vehicle.id)
         self.billed_until = end
 
+    # ------------------------------------------------------- monthly schedule
+    @api.model
+    def _month_periods(self, start, end):
+        """Calendar-month periods between two datetimes (the last one may be shorter)."""
+        periods = []
+        n = 0
+        cur = start
+        while cur < end - timedelta(minutes=1):
+            n += 1
+            nxt = min(start + relativedelta(months=n), end)
+            periods.append((cur, nxt))
+            cur = nxt
+        return periods
+
+    @api.model
+    def _month_fraction(self, start, end):
+        """Share of a full month covered by [start, end): 1.0 for a whole calendar month."""
+        month = days_between(start, start + relativedelta(months=1))
+        return days_between(start, end) / month if month else 0.0
+
+    def _period_amounts(self, start, end):
+        """(rent, insurance) of one schedule period, priced per month and split by vehicle."""
+        self.ensure_one()
+        month = days_between(start, start + relativedelta(months=1))
+        rent = 0.0
+        for line in self.line_ids:
+            a = max(start, line.checkout_datetime)
+            b = min(end, line.checkin_datetime or end)
+            if b > a:
+                rate = line.monthly_rate or self.monthly_rate or line.daily_rate * 30.0
+                rent += rate * days_between(a, b) / month
+        if not self.line_ids:  # not handed over yet: planned price
+            rent = (self.monthly_rate or self.daily_rate * 30.0) * days_between(start, end) / month
+        insurance = (self.insurance_daily or 0.0) * days_between(start, end)
+        cur = self.currency_id
+        return cur.round(rent), cur.round(insurance)
+
+    def _local_date(self, dt):
+        return fields.Datetime.context_timestamp(self.with_context(tz=self.env.user.tz or 'Asia/Muscat'), dt).date()
+
+    def _build_schedule(self):
+        """(Re)plan the months not invoiced yet. Invoiced months never change."""
+        Schedule = self.env['sawa.rental.schedule']
+        for c in self:
+            if c.billing_mode != 'periodic':
+                continue
+            done = c.schedule_ids.filtered(lambda s: s.state == 'invoiced')
+            c.schedule_ids.filtered(lambda s: s.state == 'planned').unlink()
+            start = max(done.mapped('period_end') or [c.billed_until or c.date_start])
+            end = c.date_returned or c.date_end
+            advance = c.company_id.rental_bill_in_advance
+            seq = max(done.mapped('sequence') or [0])
+            vals = []
+            for a, b in c._month_periods(start, end):
+                seq += 1
+                rent, insurance = c._period_amounts(a, b)
+                vals.append({
+                    'contract_id': c.id, 'sequence': seq, 'period_start': a, 'period_end': b,
+                    'date_due': c._local_date(a if advance else b), 'vehicle_id': c._vehicle_at(a).id,
+                    'amount': rent + insurance,
+                })
+            Schedule.create(vals)
+
+    def _refresh_schedule_amounts(self):
+        """After a swap / price change: update the months not invoiced yet."""
+        for c in self:
+            for s in c.schedule_ids.filtered(lambda s: s.state == 'planned'):
+                rent, insurance = c._period_amounts(s.period_start, s.period_end)
+                s.write({'amount': rent + insurance, 'vehicle_id': c._vehicle_at(s.period_start).id})
+
+    def _adjust_invoiced_periods(self, since):
+        """A change inside months already invoiced: bill / credit the difference on the next invoice."""
+        for c in self:
+            for s in c.schedule_ids.filtered(lambda s: s.state == 'invoiced' and s.period_end > since):
+                rent, insurance = c._period_amounts(s.period_start, s.period_end)
+                billed = sum(s.charge_ids.filtered(lambda ch: ch.charge_type in ('rental', 'insurance', 'discount'))
+                             .mapped('amount'))
+                diff = c.currency_id.round(rent + insurance - billed)
+                if abs(diff) >= 0.001:
+                    c._add_charge('rental' if diff > 0 else 'discount',
+                                  _('Price adjustment for month %s (vehicle change)', s.sequence),
+                                  1, abs(diff), schedule_id=s.id)
+
+    def _invoice_schedule_line(self, line):
+        """Bill one month: rent (+ insurance) and any pending charge, in one invoice."""
+        self.ensure_one()
+        rent, insurance = self._period_amounts(line.period_start, line.period_end)
+        vehicle = self._vehicle_at(line.period_start)
+        a, b = self._local_date(line.period_start), self._local_date(line.period_end)
+        label = _('Rent month %(n)s: %(a)s → %(b)s', n=line.sequence, a=a, b=b)
+        self._add_charge('rental', label, 1, rent, vehicle_id=vehicle.id, schedule_id=line.id,
+                         date=line.date_due)
+        if insurance:
+            ins = dict(self._fields['insurance_type'].selection)[self.insurance_type]
+            self._add_charge('insurance', _('%(i)s insurance, month %(n)s', i=ins, n=line.sequence), 1, insurance,
+                             vehicle_id=vehicle.id, schedule_id=line.id, date=line.date_due)
+        if not self.billed_until or line.period_end > self.billed_until:
+            self.billed_until = line.period_end
+        moves = self._create_invoice(invoice_date=line.date_due, vehicle=vehicle, schedule=line)
+        line.write({'state': 'invoiced', 'invoice_id': moves[:1].id, 'amount': rent + insurance,
+                    'vehicle_id': vehicle.id})
+        if moves and self.company_id.rental_auto_post_periodic:
+            moves.action_post()
+        self.activity_ids.filtered(lambda act: act.summary == line._alert_summary()).action_feedback(
+            feedback=_('Invoiced'))
+        return moves
+
+    def _bill_periodic_until(self, end):
+        """Return of a monthly contract: bill the part of the month not invoiced yet, drop future months."""
+        self.ensure_one()
+        start = self.billed_until or self.date_start
+        if end > start + timedelta(minutes=1):
+            rent, insurance = self._period_amounts(start, end)
+            a, b = self._local_date(start), self._local_date(end)
+            vehicle = self._vehicle_at(end - timedelta(seconds=1))
+            self._add_charge('rental', _('Rent %(a)s → %(b)s (until return)', a=a, b=b), 1, rent,
+                             vehicle_id=vehicle.id)
+            if insurance:
+                self._add_charge('insurance', _('Insurance until return'), 1, insurance, vehicle_id=vehicle.id)
+            self.billed_until = end
+        self.schedule_ids.filtered(lambda s: s.state == 'planned').write({'state': 'cancel'})
+
     def _bill_late_return(self, returned):
         self.ensure_one()
         company = self.company_id
@@ -429,7 +649,7 @@ class RentalContract(models.Model):
             self._add_charge('extra_km', _('Extra km: %(d)s driven, %(a)s included', d=int(self.km_driven), a=allowed),
                              round(extra), self.extra_km_price)
 
-    def _create_invoice(self):
+    def _create_invoice(self, invoice_date=None, vehicle=None, schedule=None):
         """Invoice every charge not yet invoiced. Returns the invoices."""
         moves = self.env['account.move']
         for c in self:
@@ -450,11 +670,15 @@ class RentalContract(models.Model):
                 if product:
                     line['product_id'] = product.id
                 lines.append((0, 0, line))
-            move = self.env['account.move'].with_company(company).create({
+            move_vals = {
                 'move_type': 'out_invoice', 'partner_id': c.partner_id.commercial_partner_id.id,
                 'invoice_origin': c.name, 'rental_contract_id': c.id, 'invoice_line_ids': lines,
-                'ref': c.name,
-            })
+                'ref': c.name, 'rental_vehicle_id': (vehicle or c.vehicle_id).id,
+                'rental_schedule_id': schedule.id if schedule else False,
+            }
+            if invoice_date:
+                move_vals['invoice_date'] = invoice_date
+            move = self.env['account.move'].with_company(company).create(move_vals)
             charges.write({'invoice_id': move.id})
             moves |= move
         return moves
@@ -476,6 +700,12 @@ class RentalContract(models.Model):
     def action_view_invoices(self):
         self.ensure_one()
         return self._action_open_invoices(self.invoice_ids)
+
+    def action_view_schedule(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id('sawatech_car_rental.action_rental_schedule')
+        action.update(domain=[('contract_id', '=', self.id)], context={})
+        return action
 
     def action_view_fines(self):
         self.ensure_one()
@@ -509,22 +739,22 @@ class RentalContract(models.Model):
     # ------------------------------------------------------------------- crons
     @api.model
     def _cron_periodic_billing(self):
-        now = fields.Datetime.now()
+        today = fields.Date.context_today(self)
         for c in self.search([('state', '=', 'active'), ('billing_mode', '=', 'periodic')]):
-            start = c.billed_until or c.date_start
-            billed = False
-            while start + timedelta(days=30) <= now:
-                c._bill_rental(start + timedelta(days=30), exact=True)
-                start = c.billed_until
-                billed = True
-            if billed and c.company_id.rental_auto_invoice_periodic:
-                c._create_invoice()
+            if not c.schedule_ids:
+                c._build_schedule()  # contracts started before the schedule existed
+            if not c.company_id.rental_auto_invoice_periodic:
+                continue
+            for line in c.schedule_ids.filtered(lambda s: s.state == 'planned' and s.date_due <= today) \
+                    .sorted('sequence'):
+                c._invoice_schedule_line(line)
 
-    def _schedule_once(self, summary, note, user):
+    def _schedule_once(self, summary, note, user, date_deadline=None):
         for rec in self:
             if not rec.activity_ids.filtered(lambda a: a.summary == summary):
                 rec.activity_schedule('mail.mail_activity_data_todo', summary=summary, note=note,
-                                      user_id=(user or rec.env.user).id)
+                                      user_id=(user or rec.env.user).id,
+                                      date_deadline=date_deadline or fields.Date.context_today(rec))
 
     @api.model
     def _cron_alerts(self):
@@ -537,6 +767,26 @@ class RentalContract(models.Model):
                               ('deposit_release_date', '<=', today)]):
             c._schedule_once(_('Release deposit'), _('Hold period ended: settle the deposit and close.'),
                              c.user_id)
+        now = fields.Datetime.now()
+        for company in self.env['res.company'].search([]):
+            days = company.rental_end_alert_days
+            if days > 0:
+                ending = self.search([('company_id', '=', company.id), ('state', '=', 'active'),
+                                      ('billing_mode', '=', 'periodic'), ('date_end', '>', now),
+                                      ('date_end', '<=', now + timedelta(days=days))])
+                for c in ending:
+                    c._schedule_once(_('Contract ending: renew or collect'),
+                                     _('%(c)s ends on %(d)s. Extend it or plan to collect %(v)s.', c=c.name,
+                                       d=c._local_date(c.date_end), v=c.vehicle_id.display_name), c.user_id)
+            days = company.rental_invoice_alert_days
+            if days > 0:
+                due = self.env['sawa.rental.schedule'].search([
+                    ('company_id', '=', company.id), ('state', '=', 'planned'),
+                    ('contract_id.state', '=', 'active'), ('date_due', '<=', today + timedelta(days=days))])
+                for s in due:
+                    s.contract_id._schedule_once(s._alert_summary(), _('Monthly invoice of %(a).3f due on %(d)s.',
+                                                                        a=s.amount, d=s.date_due),
+                                                 s.contract_id.user_id)
         Vehicle = self.env['fleet.vehicle']
         for v in Vehicle.search([('rental_doc_alert', '=', True), ('rental_state', '!=', 'sold')]):
             if not v.activity_ids.filtered(lambda a: a.summary == _('Renew documents')):
@@ -587,6 +837,14 @@ class RentalContract(models.Model):
         fines_dom = [('state', 'in', ('new', 'linked'))]
         fines_open = Fine.search(fines_dom)
         held_dom = [('deposit_state', '=', 'held')]
+        Sched = env['sawa.rental.schedule']
+        end_days = env.company.rental_end_alert_days or 30
+        ending_dom = [('state', '=', 'active'), ('billing_mode', '=', 'periodic'),
+                      ('date_end', '<=', dt(now + timedelta(days=end_days)))]
+        sched_dom = [('state', '=', 'planned'), ('contract_id.state', '=', 'active'),
+                     ('date_due', '<=', fields.Date.to_string(today + timedelta(days=7)))]
+        sched_now_dom = [('state', '=', 'planned'), ('contract_id.state', '=', 'active'),
+                         ('date_due', '<=', fields.Date.to_string(today))]
         due_dom = [('state', 'in', ('active', 'returned', 'closed')), ('amount_due', '>', 0.001)]
 
         def contract_rows(records):
@@ -619,6 +877,13 @@ class RentalContract(models.Model):
                  'icon': 'fa-calendar-check-o', 'action': win(Res._name, _('Pick-ups Today'), pickups_dom)},
                 {'key': 'returns', 'label': _('Returns (48h)'), 'value': self.search_count(returns_dom),
                  'icon': 'fa-undo', 'action': win(self._name, _('Due Back'), returns_dom)},
+                {'key': 'ending', 'label': _('Contracts Ending (%s d)', end_days),
+                 'value': self.search_count(ending_dom), 'icon': 'fa-hourglass-end',
+                 'action': win(self._name, _('Contracts Ending'), ending_dom)},
+                {'key': 'monthly', 'label': _('Monthly Invoices (7 d)'), 'value': Sched.search_count(sched_dom),
+                 'icon': 'fa-calendar', 'sub': _('%s to invoice now', Sched.search_count(sched_now_dom)),
+                 'alert': bool(Sched.search_count(sched_now_dom)),
+                 'action': win(Sched._name, _('Monthly Invoices'), sched_dom)},
                 {'key': 'revenue', 'label': _('Revenue This Month'), 'value': rev_month, 'money': True,
                  'icon': 'fa-line-chart', 'delta': round(100.0 * (rev_month - rev_prev) / rev_prev, 1) if rev_prev else None,
                  'action': win(Charge._name, _('Revenue This Month'), [('date', '>=', fields.Date.to_string(month_start))],

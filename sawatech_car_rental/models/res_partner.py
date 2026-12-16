@@ -15,6 +15,9 @@ class ResPartner(models.Model):
     rental_license_number = fields.Char('Driving Licence No.')
     rental_license_country_id = fields.Many2one('res.country', string='Licence Country')
     rental_license_expiry = fields.Date('Licence Expiry')
+    rental_id_image = fields.Image('ID Card Image', max_width=1600, max_height=1600)
+    rental_license_image = fields.Image('Driving Licence Image', max_width=1600, max_height=1600)
+    rental_docs_complete = fields.Boolean(compute='_compute_rental_docs_complete', string='Documents Complete')
     rental_credit_limit = fields.Monetary(
         'Rental Credit Limit', currency_field='currency_id',
         help='Maximum outstanding balance allowed. 0 = no limit.')
@@ -24,6 +27,11 @@ class ResPartner(models.Model):
     rental_contract_count = fields.Integer(compute='_compute_rental_stats')
     rental_amount_due = fields.Monetary(compute='_compute_rental_stats', currency_field='currency_id',
                                         string='Rental Balance')
+
+    @api.depends('rental_id_image', 'rental_license_image')
+    def _compute_rental_docs_complete(self):
+        for partner in self:
+            partner.rental_docs_complete = bool(partner.rental_id_image and partner.rental_license_image)
 
     @api.depends('rental_contract_ids.amount_due', 'rental_contract_ids.state')
     def _compute_rental_stats(self):
