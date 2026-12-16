@@ -12,6 +12,9 @@
                             <field name="rental_tax_id"/>
                             <field name="rental_product_id"/>
                             <field name="rental_auto_invoice_periodic"/>
+                            <field name="rental_bill_in_advance"/>
+                            <field name="rental_auto_post_periodic"/>
+                            <field name="rental_fine_auto_charge"/>
                             <field name="rental_fine_admin_fee"/>
                             <field name="rental_fuel_price_eighth"/>
                         </group>
@@ -21,6 +24,34 @@
                             <field name="rental_deposit_hold_days"/>
                             <field name="rental_doc_alert_days"/>
                             <field name="rental_service_alert_km"/>
+                            <field name="rental_end_alert_days"/>
+                            <field name="rental_invoice_alert_days"/>
+                        </group>
+                        <group string="Before Hand-over">
+                            <field name="rental_require_documents"/>
+                            <field name="rental_require_signature"/>
+                        </group>
+                        <group string="Tracking Zone">
+                            <field name="rental_zone_name"/>
+                            <field name="rental_zone_lat"/>
+                            <field name="rental_zone_lng"/>
+                            <field name="rental_zone_radius_km"/>
+                        </group>
+                        <group string="GPS Trackers" groups="sawatech_car_rental.group_rental_manager">
+                            <field name="rental_gps_token" password="True"/>
+                            <button name="action_rental_new_gps_token" type="object" string="Generate New Token"
+                                    class="btn-secondary" colspan="2"
+                                    confirm="Trackers using the old token will stop sending positions. Continue?"/>
+                            <div colspan="2" class="text-muted small">
+                                Point the tracker (or Traccar event forwarding) to
+                                <code>/sawa_rental/gps?token=…&amp;id=&lt;tracker id&gt;&amp;lat=…&amp;lon=…&amp;speed=…</code>
+                                on this server.
+                            </div>
+                        </group>
+                        <group string="Demo">
+                            <button name="action_rental_load_demo" type="object" string="Load Motors Demo Data"
+                                    class="btn-secondary" groups="sawatech_car_rental.group_rental_manager"
+                                    confirm="Add sample vehicles, customers and contracts to this company?"/>
                         </group>
                     </group>
                     <separator string="Terms printed on the contract"/>

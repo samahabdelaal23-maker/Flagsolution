@@ -37,6 +37,7 @@
                             <field name="daily_price"/>
                             <field name="weekly_price"/>
                             <field name="monthly_price"/>
+                            <field name="yearly_monthly_price"/>
                             <field name="hourly_late_price"/>
                             <field name="currency_id" invisible="1"/>
                         </group>

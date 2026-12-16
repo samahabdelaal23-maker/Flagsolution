@@ -31,6 +31,9 @@
                 <button name="action_view_rental_maintenance" type="object" class="oe_stat_button" icon="fa-wrench">
                     <field name="rental_maintenance_count" widget="statinfo" string="Workshop"/>
                 </button>
+                <button name="action_view_rental_maintenance" type="object" class="oe_stat_button" icon="fa-money">
+                    <field name="rental_maintenance_cost" widget="statinfo" string="Maintenance Cost"/>
+                </button>
             </xpath>
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-warning mb-0" role="alert" invisible="not rental_doc_alert">
@@ -60,6 +63,59 @@
                             <field name="rental_doc_alert" invisible="1"/>
                         </group>
                     </group>
+                </page>
+                <page string="Tracking" name="rental_tracking">
+                    <div class="alert alert-danger" role="alert" invisible="not rental_outside_zone">
+                        Outside the allowed zone: <field name="rental_zone_distance" class="fw-bold"/> km from the centre.
+                    </div>
+                    <group>
+                        <group string="Last Position">
+                            <field name="rental_lat"/>
+                            <field name="rental_lng"/>
+                            <field name="rental_place"/>
+                            <field name="rental_located_at"/>
+                            <field name="rental_speed"/>
+                            <field name="rental_outside_zone" invisible="1"/>
+                        </group>
+                        <group string="Device">
+                            <field name="rental_tracker_id" placeholder="IMEI / Traccar id"/>
+                            <div colspan="2" class="d-flex gap-2 mt-2">
+                                <button name="action_rental_open_map" type="object" string="Show on Fleet Map"
+                                        icon="fa-map-marker" class="btn-primary"/>
+                                <button name="action_rental_open_google_maps" type="object" string="View in Google Maps"
+                                        icon="fa-external-link" class="btn-secondary" invisible="not rental_lat"/>
+                            </div>
+                        </group>
+                    </group>
+                    <field name="rental_location_ids" readonly="1">
+                        <list limit="15">
+                            <field name="recorded_at"/>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="speed"/>
+                            <field name="place"/>
+                            <field name="contract_id"/>
+                            <field name="source" widget="badge"/>
+                            <field name="outside_zone" widget="boolean"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Hand-over &amp; Return Log" name="rental_log">
+                    <field name="rental_line_ids" readonly="1">
+                        <list>
+                            <field name="contract_id"/>
+                            <field name="partner_id"/>
+                            <field name="checkout_datetime"/>
+                            <field name="km_out"/>
+                            <field name="fuel_out"/>
+                            <field name="checkin_datetime"/>
+                            <field name="km_in"/>
+                            <field name="fuel_in"/>
+                            <field name="km_driven" sum="km"/>
+                            <field name="swap_reason_id" optional="show"/>
+                            <field name="state" widget="badge" decoration-info="state == 'open'"/>
+                        </list>
+                    </field>
                 </page>
             </xpath>
         </field>

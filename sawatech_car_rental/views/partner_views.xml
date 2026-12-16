@@ -12,6 +12,11 @@
                 </button>
             </xpath>
             <xpath expr="//sheet" position="before">
+                <field name="rental_docs_complete" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="rental_docs_complete or not rental_contract_count and not rental_license_number">
+                    Upload the ID card and driving licence images (Rental Profile tab) before a contract can start.
+                </div>
                 <div class="alert alert-danger mb-0" role="alert" invisible="not rental_blacklisted">
                     Blacklisted for car rental: <field name="rental_blacklist_reason" readonly="1"/>
                 </div>
@@ -30,6 +35,14 @@
                             <field name="rental_license_number"/>
                             <field name="rental_license_country_id"/>
                             <field name="rental_license_expiry"/>
+                        </group>
+                        <group string="ID Card Image">
+                            <field name="rental_id_image" widget="image" nolabel="1" colspan="2"
+                                   options="{'size': [0, 180]}"/>
+                        </group>
+                        <group string="Driving Licence Image">
+                            <field name="rental_license_image" widget="image" nolabel="1" colspan="2"
+                                   options="{'size': [0, 180]}"/>
                         </group>
                         <group string="Credit">
                             <field name="rental_credit_limit"/>
