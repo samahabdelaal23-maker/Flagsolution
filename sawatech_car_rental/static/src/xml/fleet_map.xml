@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_car_rental.FleetMap">
+        <div class="o_sawa_fleet_map o_action h-100 d-flex flex-row overflow-hidden">
+            <aside class="o_sawa_map_side">
+                <div class="o_sawa_map_title">
+                    <i class="fa fa-map-marker me-2"/>Fleet Map
+                    <button class="btn btn-sm btn-light ms-auto" t-on-click="() => this.reload()" title="Refresh">
+                        <i class="fa fa-refresh"/>
+                    </button>
+                </div>
+                <button class="btn o_sawa_gmaps_btn" t-on-click="() => this.openGoogle()">
+                    <i class="fa fa-external-link me-1"/>View in Google Maps
+                </button>
+                <input class="form-control form-control-sm mb-2" placeholder="Search plate, customer, place…"
+                       t-on-input="onSearch" t-att-value="state.search"/>
+                <div class="o_sawa_chips" t-if="state.data">
+                    <span t-attf-class="o_sawa_chip {{ state.filter === 'all' ? 'active' : '' }}" t-on-click="() => this.setFilter('all')">
+                        All <b t-esc="countFor('all')"/>
+                    </span>
+                    <t t-foreach="state.data.states" t-as="s" t-key="s.key">
+                        <span t-if="countFor(s.key)" t-attf-class="o_sawa_chip {{ state.filter === s.key ? 'active' : '' }}"
+                              t-on-click="() => this.setFilter(s.key)">
+                            <span class="o_sawa_dot" t-attf-style="background: {{ s.color }}"/><t t-esc="s.label"/> <b t-esc="countFor(s.key)"/>
+                        </span>
+                    </t>
+                    <span t-if="countFor('outside')" t-attf-class="o_sawa_chip o_sawa_chip_out {{ state.filter === 'outside' ? 'active' : '' }}"
+                          t-on-click="() => this.setFilter('outside')">
+                        <i class="fa fa-exclamation-triangle"/> Outside zone <b t-esc="countFor('outside')"/>
+                    </span>
+                </div>
+                <div class="o_sawa_list_head"><i class="fa fa-list me-2"/>CARS</div>
+                <div class="o_sawa_car_list">
+                    <t t-foreach="visible" t-as="v" t-key="v.id">
+                        <div t-attf-class="o_sawa_car {{ state.selectedId === v.id ? 'active' : '' }} {{ v.outside ? 'outside' : '' }}"
+                             t-on-click="() => this.select(v.id)">
+                            <span class="o_sawa_dot" t-attf-style="background: {{ v.outside ? '#d93025' : v.color }}"/>
+                            <div class="o_sawa_car_body">
+                                <div class="o_sawa_car_name"><b t-esc="v.plate"/> – <t t-esc="v.name"/></div>
+                                <div class="o_sawa_car_sub">
+                                    <t t-esc="v.customer or v.state_label"/>
+                                    <t t-if="v.place"> · <t t-esc="v.place"/></t>
+                                </div>
+                                <div class="o_sawa_car_sub" t-if="v.located">
+                                    <i class="fa fa-clock-o me-1"/><t t-esc="shortTime(v.at)"/>
+                                    <span t-if="v.outside" class="text-danger fw-bold"> · <t t-esc="v.distance"/> km out</span>
+                                </div>
+                                <div class="o_sawa_car_sub text-muted" t-else="">No position yet</div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <div class="o_sawa_zone_info" t-if="state.data and state.data.zone.radius_km">
+                    <i class="fa fa-circle-o me-1"/>Zone: <t t-esc="state.data.zone.name"/> – <t t-esc="state.data.zone.radius_km"/> km
+                </div>
+            </aside>
+            <div class="o_sawa_map flex-grow-1" t-ref="map"/>
+        </div>
+    </t>
+</templates>
