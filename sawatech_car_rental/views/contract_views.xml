@@ -256,9 +256,11 @@
                             </field>
                         </page>
                         <page string="Contract &amp; Signature" name="signature">
-                            <div class="small mb-3" invisible="not company_id">
+                            <div class="mb-3">
                                 <field name="company_id" invisible="1"/>
-                                <field name="terms_preview" readonly="1" nolabel="1"/>
+                                <field name="terms" nolabel="1" readonly="state != 'draft'"
+                                       placeholder="Type the terms &amp; conditions… use the toolbar or / for headings and numbered lists"
+                                       options="{'resizable': true}"/>
                             </div>
                             <group>
                                 <group>
