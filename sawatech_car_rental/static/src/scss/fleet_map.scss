@@ -1,0 +1,49 @@
+.o_sawa_fleet_map {
+    flex-direction: row !important;
+    background: #fff;
+    .o_sawa_map_side {
+        width: 320px; min-width: 280px; border-right: 1px solid #dfe3e8; padding: 14px 14px 8px;
+        display: flex; flex-direction: column; background: #fbfcfd;
+    }
+    .o_sawa_map_title { display: flex; align-items: center; font-size: 1.25rem; font-weight: 600; margin-bottom: 10px; }
+    .o_sawa_gmaps_btn { background: #714b67; color: #fff; font-weight: 600; margin-bottom: 10px; align-self: flex-start;
+        &:hover { background: #5c3d54; color: #fff; } }
+    .o_sawa_chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .o_sawa_chip { font-size: .78rem; border: 1px solid #d5dbe1; border-radius: 14px; padding: 2px 9px; cursor: pointer;
+        background: #fff; white-space: nowrap;
+        b { margin-left: 3px; } &.active { background: #0b1f3a; color: #fff; border-color: #0b1f3a; }
+        &.o_sawa_chip_out { color: #d93025; border-color: #f1b8b3; &.active { background: #d93025; color: #fff; } } }
+    .o_sawa_dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; flex: none; }
+    .o_sawa_list_head { font-weight: 700; letter-spacing: .5px; margin: 6px 0 4px; color: #0b1f3a; }
+    .o_sawa_car_list { overflow-y: auto; flex: 1 1 auto; }
+    .o_sawa_car { display: flex; align-items: flex-start; gap: 4px; padding: 7px 8px; border-radius: 8px; cursor: pointer;
+        .o_sawa_dot { margin-top: 6px; }
+        &:hover { background: #eef3f8; } &.active { background: #dce9f7; } &.outside { box-shadow: inset 3px 0 0 #d93025; } }
+    .o_sawa_car_body { min-width: 0; }
+    .o_sawa_car_name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; font-size: .9rem; }
+    .o_sawa_car_sub { font-size: .76rem; color: #5b6673; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .o_sawa_zone_info { font-size: .78rem; color: #1f6fd1; border-top: 1px solid #e5e8ec; padding-top: 6px; margin-top: 6px; }
+    .o_sawa_map { position: relative; background: #aad3df; min-height: 400px; height: 100%; min-width: 0; }
+}
+.o_sawa_pin { position: relative; width: 32px; height: 42px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
+    svg { position: absolute; inset: 0; }
+    i { position: absolute; left: 0; right: 0; top: 9px; text-align: center; font-size: 11px; }
+    &.o_sawa_pin_sel { transform: scale(1.25); transform-origin: 50% 100%; z-index: 1000; }
+    &.o_sawa_pin_out::after { content: ""; position: absolute; left: 1px; top: 0; width: 30px; height: 30px; border-radius: 50%;
+        border: 3px solid #d93025; animation: o_sawa_pulse 1.6s ease-out infinite; } }
+@keyframes o_sawa_pulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+.o_sawa_pin_count { position: absolute; left: 18px; top: -8px; background: #e0414b; color: #fff; font-size: 11px;
+    font-weight: 700; border-radius: 10px; padding: 0 6px; line-height: 18px; border: 2px solid #fff; }
+.o_sawa_city { white-space: nowrap;
+    b { position: absolute; transform: translate(-50%, 4px); font-size: 13px; color: #4a3f36; font-weight: 600;
+        text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+    .o_sawa_city_dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #6d5f52;
+        background: #fff; transform: translate(-50%, -50%); } }
+.o_sawa_zone_label span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: rgba(31, 111, 209, .9);
+    color: #fff; font-size: 11px; padding: 1px 8px; border-radius: 10px; }
+.o_sawa_pop { font-size: .82rem; line-height: 1.55;
+    .o_sawa_pop_head { font-size: .95rem; font-weight: 600; margin-bottom: 3px; }
+    .o_sawa_plate { background: #0b1f3a; color: #fff; border-radius: 4px; padding: 0 6px; font-size: .8rem; }
+    .o_sawa_dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    .o_sawa_pop_btns { display: flex; gap: 6px; margin-top: 6px; } }
+.o_sawa_fleet_map .leaflet-container { background: #aad3df; font-family: inherit; }
