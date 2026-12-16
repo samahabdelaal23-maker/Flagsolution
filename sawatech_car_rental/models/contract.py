@@ -114,7 +114,15 @@ class RentalContract(models.Model):
     signed_by = fields.Char('Signed By', copy=False)
     signed_on = fields.Datetime('Signed On', copy=False, readonly=True)
     docs_missing = fields.Char(compute='_compute_docs_missing')
-    terms_preview = fields.Html(related='company_id.rental_terms', string='Terms')
+    terms = fields.Html('Terms & Conditions', compute='_compute_terms', store=True, readonly=False, copy=True,
+                        help='Starts from the company terms (Settings) and can be edited for this contract '
+                             'until the vehicle is handed over. Printed on the contract.')
+
+    @api.depends('company_id')
+    def _compute_terms(self):
+        for c in self:
+            if not c.terms:
+                c.terms = c.company_id.rental_terms
     billed_until = fields.Datetime(copy=False, readonly=True)
 
     fine_pending_count = fields.Integer(compute='_compute_counts')
