@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sawatech_laundry.Counter">
+        <div class="o_sawa_counter o_action h-100">
+            <t t-if="state.data">
+            <!-- ============ pictures ============ -->
+            <div class="o_lc_main">
+                <div class="o_lc_step"><span class="o_lc_num">1</span><span>Service</span></div>
+                <div class="o_lc_services">
+                    <t t-foreach="state.data.services" t-as="s" t-key="s.id">
+                        <button type="button" t-attf-class="o_lc_service {{ state.service === s.id ? 'active' : '' }}"
+                                t-attf-style="--lc-color: {{ s.color }}" t-on-click="() => this.pickService(s.id)">
+                            <img t-att-src="s.img" alt=""/>
+                            <span t-esc="s.name"/>
+                            <i t-if="state.service === s.id" class="fa fa-check-circle o_lc_tick" title="Selected"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="o_lc_step"><span class="o_lc_num">2</span><span>Tap the garments</span></div>
+                <div class="o_lc_cats">
+                    <button type="button" t-attf-class="o_lc_cat {{ state.category === 'all' ? 'active' : '' }}"
+                            t-on-click="() => this.pickCategory('all')"><i class="fa fa-th-large" title="All"/> All</button>
+                    <t t-foreach="state.data.categories" t-as="c" t-key="c.key">
+                        <button type="button" t-attf-class="o_lc_cat {{ state.category === c.key ? 'active' : '' }}"
+                                t-on-click="() => this.pickCategory(c.key)">
+                            <i t-attf-class="fa {{ c.key === 'men' ? 'fa-male' : c.key === 'women' ? 'fa-female' : c.key === 'kids' ? 'fa-child' : 'fa-home' }}" t-att-title="c.name"/>
+                            <t t-esc="c.name"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="o_lc_grid">
+                    <t t-foreach="types" t-as="t" t-key="t.id">
+                        <t t-set="p" t-value="price(t.id, state.service)"/>
+                        <t t-set="n" t-value="countFor(t.id)"/>
+                        <button type="button" t-attf-class="o_lc_type {{ p === null ? 'disabled' : '' }} {{ n ? 'picked' : '' }}"
+                                t-attf-style="--lc-color: {{ service ? service.color : '#1e88e5' }}" t-on-click="() => this.addType(t)">
+                            <span t-if="n" class="o_lc_badge" t-esc="n"/>
+                            <img t-att-src="t.img" alt=""/>
+                            <span class="o_lc_type_name" t-esc="t.name"/>
+                            <span class="o_lc_type_price"><t t-if="p !== null" t-esc="money(p)"/><t t-else="">—</t></span>
+                        </button>
+                    </t>
+                </div>
+            </div>
+
+            <!-- ============ ticket ============ -->
+            <div class="o_lc_ticket">
+                <div class="o_lc_step"><span class="o_lc_num">3</span><span>Customer</span></div>
+                <button type="button" t-attf-class="o_lc_customer {{ (state.partner or state.newName) ? 'set' : '' }}" t-on-click="openCustomer">
+                    <i class="fa fa-user-circle" title="Customer"/>
+                    <span t-if="state.partner"><b t-esc="state.partner.name"/><small t-esc="state.partner.phone"/></span>
+                    <span t-elif="state.newName"><b t-esc="state.newName"/><small><t t-esc="state.newPhone"/> · New</small></span>
+                    <span t-else="">Choose customer</span>
+                </button>
+
+                <div class="o_lc_speed">
+                    <t t-foreach="state.data.speeds" t-as="sp" t-key="sp.key">
+                        <button type="button" t-attf-class="{{ state.speed === sp.key ? 'active' : '' }}" t-on-click="() => this.state.speed = sp.key">
+                            <i t-attf-class="fa {{ sp.key === 'normal' ? 'fa-clock-o' : sp.key === 'express' ? 'fa-bolt' : 'fa-rocket' }}" t-att-title="sp.name"/>
+                            <span t-esc="sp.name"/>
+                        </button>
+                    </t>
+                </div>
+
+                <div class="o_lc_lines">
+                    <div t-if="!state.lines.length" class="o_lc_empty">
+                        <i class="fa fa-hand-pointer-o" title="Tap"/>
+                        <div>Tap a garment picture</div>
+                    </div>
+                    <t t-foreach="state.lines" t-as="l" t-key="l_index">
+                        <t t-set="info" t-value="lineInfo(l)"/>
+                        <div class="o_lc_line" t-attf-style="--lc-color: {{ info.service.color }}">
+                            <img t-att-src="info.type.img" alt=""/>
+                            <div class="o_lc_line_txt">
+                                <b t-esc="info.type.name"/>
+                                <small><img t-att-src="info.service.img" alt=""/><t t-esc="info.service.name"/></small>
+                            </div>
+                            <div class="o_lc_qty">
+                                <button type="button" t-on-click="() => this.minus(l)" title="Less"><i class="fa fa-minus"/></button>
+                                <span t-esc="l.qty"/>
+                                <button type="button" t-on-click="() => this.plus(l)" title="More"><i class="fa fa-plus"/></button>
+                            </div>
+                            <div class="o_lc_line_total" t-esc="money(info.total)"/>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="o_lc_pay">
+                    <button type="button" t-attf-class="{{ !state.paidNow ? 'active' : '' }}" t-on-click="() => this.state.paidNow = false">
+                        <i class="fa fa-hourglass-half" title="Pay later"/> Pay on collection</button>
+                    <button type="button" t-attf-class="{{ state.paidNow ? 'active' : '' }}" t-on-click="() => this.state.paidNow = true">
+                        <i class="fa fa-money" title="Paid"/> Paid now</button>
+                </div>
+                <div class="o_lc_total">
+                    <span><i class="fa fa-shopping-basket" title="Pieces"/> <t t-esc="pieces"/></span>
+                    <b t-esc="money(total)"/>
+                </div>
+                <div class="o_lc_actions">
+                    <button type="button" class="o_lc_clear" t-on-click="clearAll" title="Clear"><i class="fa fa-trash"/></button>
+                    <button type="button" class="o_lc_save" t-att-disabled="!canSave" t-on-click="save">
+                        <i t-attf-class="fa {{ state.saving ? 'fa-spinner fa-spin' : 'fa-print' }}" title="Save"/> Save &amp; print receipt
+                    </button>
+                </div>
+            </div>
+
+            <!-- ============ customer chooser ============ -->
+            <div t-if="state.customerOpen" class="o_lc_modal" t-on-click.self="closeCustomer">
+                <div class="o_lc_modal_box">
+                    <div class="o_lc_modal_head"><i class="fa fa-user-circle" title="Customer"/> Customer
+                        <button type="button" class="o_lc_x" t-on-click="closeCustomer" title="Close"><i class="fa fa-times"/></button></div>
+                    <div class="o_lc_search">
+                        <i class="fa fa-phone" title="Phone"/>
+                        <input type="search" inputmode="tel" class="form-control form-control-lg" placeholder="Phone or name"
+                               t-att-value="state.query" t-on-input="search" autofocus="autofocus"/>
+                    </div>
+                    <div class="o_lc_results">
+                        <t t-foreach="state.results" t-as="p" t-key="p.id">
+                            <button type="button" class="o_lc_result" t-on-click="() => this.choosePartner(p)">
+                                <i class="fa fa-user" title="Customer"/><b t-esc="p.name"/><span t-esc="p.phone"/>
+                            </button>
+                        </t>
+                        <div t-if="state.query.length &gt; 1 and !state.results.length" class="o_lc_none">No customer found</div>
+                    </div>
+                    <div class="o_lc_new">
+                        <div class="o_lc_new_title"><i class="fa fa-user-plus" title="New"/> New customer</div>
+                        <input type="text" class="form-control form-control-lg" placeholder="Name" t-model="state.newName"/>
+                        <input type="tel" class="form-control form-control-lg" placeholder="Phone" t-model="state.newPhone"/>
+                        <button type="button" class="o_lc_save" t-att-disabled="!state.newName.trim()" t-on-click="useNewCustomer">
+                            <i class="fa fa-check" title="OK"/> OK</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ saved ============ -->
+            <div t-if="state.done" class="o_lc_modal">
+                <div class="o_lc_modal_box o_lc_done">
+                    <i class="fa fa-check-circle" title="Saved"/>
+                    <div class="o_lc_done_no" t-esc="state.done.name"/>
+                    <div class="o_lc_done_sub"><t t-esc="state.done.customer"/> · <t t-esc="state.done.count"/> <i class="fa fa-shopping-basket" title="Pieces"/> · <b t-esc="money(state.done.total)"/></div>
+                    <div class="o_lc_done_btns">
+                        <button type="button" class="o_lc_save" t-on-click="newOrder"><i class="fa fa-plus" title="New"/> New order</button>
+                        <button type="button" class="o_lc_ghost" t-on-click="openOrder"><i class="fa fa-file-text-o" title="Open"/> Open order</button>
+                    </div>
+                </div>
+            </div>
+            </t>
+        </div>
+    </t>
+</templates>
