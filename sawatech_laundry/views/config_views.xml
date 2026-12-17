@@ -28,7 +28,7 @@
     <record id="view_laundry_type_list" model="ir.ui.view">
         <field name="name">laundry.item.type.list</field>
         <field name="model">laundry.item.type</field>
-        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="category"/></list></field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="image" widget="image" options="{'size': [40, 40]}"/><field name="name"/><field name="category"/></list></field>
     </record>
     <record id="action_laundry_type" model="ir.actions.act_window">
         <field name="name">Garment Types</field><field name="res_model">laundry.item.type</field><field name="view_mode">list</field>
@@ -36,8 +36,8 @@
     <record id="view_laundry_service_list" model="ir.ui.view">
         <field name="name">laundry.service.list</field>
         <field name="model">laundry.service</field>
-        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="name"/>
-            <field name="stages"/><field name="by_kg"/><field name="price_per_kg"/><field name="express_per_kg"/></list></field>
+        <field name="arch" type="xml"><list editable="bottom"><field name="sequence" widget="handle"/><field name="image" widget="image" options="{'size': [40, 40]}"/><field name="name"/>
+            <field name="color" widget="color"/><field name="stages"/><field name="by_kg"/><field name="price_per_kg"/><field name="express_per_kg"/></list></field>
     </record>
     <record id="action_laundry_service" model="ir.actions.act_window">
         <field name="name">Services</field><field name="res_model">laundry.service</field><field name="view_mode">list</field>
