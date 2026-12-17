@@ -57,4 +57,19 @@
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
     </record>
+    <data noupdate="1">
+        <record id="asset_category_gym" model="sawa.asset.category">
+            <field name="name">Gym Equipment</field>
+            <field name="useful_life_months">60</field>
+            <field name="salvage_percent">10</field>
+        </record>
+        <record id="cron_gym_sessions_missed" model="ir.cron">
+            <field name="name">Gym: mark missed training days</field>
+            <field name="model_id" ref="model_gym_member_session"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_mark_missed()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
 </odoo>
