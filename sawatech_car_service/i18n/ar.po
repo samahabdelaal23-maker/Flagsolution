@@ -1,0 +1,1589 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sawatech_car_service
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 11:48+0000\n"
+"PO-Revision-Date: 2026-12-17 11:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sawatech_car_service
+#: model:ir.actions.report,print_report_name:sawatech_car_service.report_carservice_job
+msgid "'Job Card - %s' % object.name.replace('/', '-')"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "(customer's part)"
+msgstr "(قطعة العميل)"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "<b>Customer request:</b>"
+msgstr "<b>طلب العميل:</b>"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "<b>Findings:</b>"
+msgstr "<b>ملاحظات الفني:</b>"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "<b>Inspection:</b>"
+msgstr "<b>الفحص:</b>"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "<b>Next service:</b>"
+msgstr "<b>الصيانة القادمة:</b>"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "<b>Recommended later:</b>"
+msgstr "<b>ننصح به لاحقا:</b>"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_kanban
+msgid "<i class=\"fa fa-clock-o me-1\" title=\"Promised\"/>"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_ac
+msgid "A/C"
+msgstr "التكييف"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_ac
+msgid "A/C Service & Gas"
+msgstr "صيانة التكييف وتعبئة الفريون"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__access_token
+msgid "Access Token"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_needaction
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__active
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__active
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__active
+msgid "Active"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_ids
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_exception_decoration
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_state
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_type_icon
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__actual_hours
+msgid "Actual Time (h)"
+msgstr "الوقت الفعلي (ساعة)"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Add at least one service or part before starting the work."
+msgstr "ضيف خدمة أو قطعة واحدة على الأقل قبل بدء الشغل."
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Add the customer mobile number first."
+msgstr "ضيف رقم موبايل العميل الأول."
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Add the services and parts first, so the customer sees the estimate."
+msgstr "ضيف الخدمات والقطع الأول عشان العميل يشوف التكلفة."
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_service_type__part_ids
+msgid "Added to the job card when this service is chosen."
+msgstr "بتتضاف لأمر الشغل لما الخدمة دي تتختار."
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Advisor"
+msgstr "مستشار الخدمة"
+
+#. module: sawatech_car_service
+#: model:res.groups,name:sawatech_car_service.group_carservice_user
+msgid "Advisor / Technician"
+msgstr "مستشار خدمة / فني"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Amount"
+msgstr "المبلغ"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_res_company__carservice_apply_tax
+msgid "Apply VAT on car service invoices"
+msgstr "تطبيق ضريبة القيمة المضافة على فواتير الصيانة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__approved_by
+msgid "Approved By"
+msgstr "تمت الموافقة عن طريق"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__approved_on
+msgid "Approved On"
+msgstr "تاريخ الموافقة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Approved at Counter"
+msgstr "موافقة على الكاونتر"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Approved by Phone"
+msgstr "موافقة بالتليفون"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__approved_by__counter
+msgid "At the counter"
+msgstr "على الكاونتر"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_attachment_count
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Back to Repair"
+msgstr "رجوع للإصلاح"
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_battery
+msgid "Battery"
+msgstr "البطارية"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_battery
+msgid "Battery Check / Replace"
+msgstr "فحص / تغيير البطارية"
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_body
+msgid "Body (scratches / dents)"
+msgstr "الهيكل (خدوش / صدمات)"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_brakes
+msgid "Brake Service"
+msgstr "صيانة الفرامل"
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_brakes
+msgid "Brakes"
+msgstr "الفرامل"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_part__source__customer
+msgid "Brought by customer"
+msgstr "من العميل"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__approved_by__phone
+msgid "By phone"
+msgstr "بالتليفون"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/vehicle.py:0
+msgid "Call %s to book the next service"
+msgstr "كلم %s لحجز الصيانة القادمة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Cancel"
+msgstr "إلغاء"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Cancel this job card?"
+msgstr "إلغاء أمر الشغل ده؟"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__cancel
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__cancel
+msgid "Cancelled"
+msgstr "ملغي"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__vehicle_id
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Car"
+msgstr "السيارة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__received
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__received
+msgid "Car Received"
+msgstr "تم استلام السيارة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model:ir.module.category,name:sawatech_car_service.module_category_carservice
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_root
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_company_form_carservice
+msgid "Car Service"
+msgstr "صيانة السيارات"
+
+#. module: sawatech_car_service
+#: model:ir.actions.client,name:sawatech_car_service.action_carservice_dashboard
+msgid "Car Service Dashboard"
+msgstr "لوحة صيانة السيارات"
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_job
+msgid "Car Service Job Card"
+msgstr "أمر شغل صيانة"
+
+#. module: sawatech_car_service
+#: model:ir.actions.server,name:sawatech_car_service.cron_carservice_reminders_ir_actions_server
+msgid "Car Service: next service reminders"
+msgstr "صيانة السيارات: تذكير الصيانة القادمة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Cars in Workshop"
+msgstr "سيارات في الورشة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__color
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__color
+msgid "Color"
+msgstr "اللون"
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__company_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__company_id
+msgid "Company"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_diag
+msgid "Computer Diagnostics"
+msgstr "فحص كمبيوتر"
+
+#. module: sawatech_car_service
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_config
+msgid "Configuration"
+msgstr "الإعدادات"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Create a cash or bank journal first."
+msgstr "أنشئ دفتر نقدية أو بنك الأول."
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__create_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__create_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__currency_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job_part__qty_available
+msgid ""
+"Current quantity of products.\n"
+"In a context with a single Stock Location, this includes goods stored at this Location, or any of its children.\n"
+"In a context with a single Warehouse, this includes goods stored in the Stock Location of this Warehouse, or any of its children.\n"
+"stored in the Stock Location of the Warehouse of this Shop, or any of its children.\n"
+"Otherwise, this includes goods stored in any Stock Location with 'internal' type."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__partner_id
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Customer"
+msgstr "العميل"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Customer & Car"
+msgstr "العميل والسيارة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__approved_by__link
+msgid "Customer (online link)"
+msgstr "العميل (من اللينك)"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Customer Page"
+msgstr "صفحة العميل"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__complaint
+msgid "Customer Request"
+msgstr "طلب العميل"
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_vehicle
+msgid "Customer Vehicle"
+msgstr "سيارة العميل"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Customer signature: ____________________"
+msgstr "توقيع العميل: ____________________"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Customer tracking link"
+msgstr "لينك متابعة العميل"
+
+#. module: sawatech_car_service
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_customers
+msgid "Customers"
+msgstr "العملاء"
+
+#. module: sawatech_car_service
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_dashboard
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__date
+msgid "Date"
+msgstr "التاريخ"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__days_in_shop
+msgid "Days In Shop"
+msgstr "أيام في الورشة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__delivered
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__delivered
+msgid "Delivered"
+msgstr "تم التسليم"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__date_delivered
+msgid "Delivered On"
+msgstr "تاريخ التسليم"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__name
+msgid "Description"
+msgstr "الوصف"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_vehicle__fuel__diesel
+msgid "Diesel"
+msgstr "ديزل"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__discount
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Discount"
+msgstr "خصم"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__display_name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__done
+msgid "Done"
+msgstr "تم"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__duration
+msgid "Duration (hours)"
+msgstr "المدة (ساعات)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_vehicle__fuel__electric
+msgid "Electric"
+msgstr "كهرباء"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_electrical
+msgid "Electrical Work"
+msgstr "أعمال كهرباء"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__email
+msgid "Email"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_res_company__carservice_notify_email
+msgid "Email the customer at each stage"
+msgstr "إرسال إيميل للعميل في كل مرحلة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__fuel_level__0
+msgid "Empty"
+msgstr "فاضي"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_engine
+msgid "Engine Repair"
+msgstr "إصلاح المحرك"
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_oil
+msgid "Engine oil & fluids"
+msgstr "زيت المحرك والسوائل"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Estimate of %(t).3f approved (%(b)s)."
+msgstr "تمت الموافقة على تكلفة %(t).3f (%(b)s)."
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Every car, every stage of its journey"
+msgstr "كل سيارة، وكل مرحلة في رحلتها"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_follower_ids
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_partner_ids
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__activity_type_icon
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_part__source__ours
+msgid "From our stock"
+msgstr "من مخزننا"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__fuel
+msgid "Fuel"
+msgstr "الوقود"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__fuel_level
+msgid "Fuel Level"
+msgstr "مستوى الوقود"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__fuel_level__100
+msgid "Full"
+msgstr "مليان"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_search
+msgid "Group By"
+msgstr "تجميع حسب"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Hand Over (unpaid)"
+msgstr "تسليم (بدون دفع)"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Hand Over Car"
+msgstr "تسليم السيارة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Hand over the car without payment?"
+msgstr "تسليم السيارة من غير دفع؟"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__has_message
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__duration
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Hours"
+msgstr "الساعات"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_vehicle__fuel__hybrid
+msgid "Hybrid"
+msgstr "هايبرد"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__id
+msgid "ID"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_exception_icon
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__activity_exception_icon
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__message_needaction
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__message_has_error
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__message_has_sms_error
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__message_has_error
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__in_progress
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__in_progress
+msgid "In Repair"
+msgstr "جاري الإصلاح"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__qty_available
+msgid "In Stock"
+msgstr "في المخزن"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "In Workshop"
+msgstr "في الورشة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__inspection
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__inspection
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Inspection"
+msgstr "الفحص"
+
+#. module: sawatech_car_service
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_check
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__check_line_ids
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_checks
+msgid "Inspection Checklist"
+msgstr "قائمة الفحص"
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_check_item
+msgid "Inspection Checklist Item"
+msgstr "بند فحص"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__invoice_id
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Invoice"
+msgstr "الفاتورة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Invoices"
+msgstr "الفواتير"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_is_follower
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__is_late
+msgid "Is Late"
+msgstr "متأخر"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__item_id
+msgid "Item"
+msgstr "البند"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__job_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__job_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__job_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__job_id
+msgid "Job"
+msgstr "أمر الشغل"
+
+#. module: sawatech_car_service
+#: model:ir.actions.report,name:sawatech_car_service.report_carservice_job
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__name
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Job Card"
+msgstr "أمر الشغل"
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_job_check
+msgid "Job Card Inspection Line"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_job_log
+msgid "Job Card Journey Step"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_job_service
+msgid "Job Card Service"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_job_part
+msgid "Job Card Spare Part"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_job
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_jobs
+msgid "Job Cards"
+msgstr "أوامر الشغل"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__job_count
+msgid "Job Count"
+msgstr "عدد الزيارات"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__stage_log_ids
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Journey"
+msgstr "رحلة السيارة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__amount_labour
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "Labour"
+msgstr "المصنعية"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__price
+msgid "Labour Price"
+msgstr "سعر المصنعية"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Labour revenue by service (this month)"
+msgstr "إيراد المصنعية حسب الخدمة (الشهر ده)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__odometer
+msgid "Last Odometer (km)"
+msgstr "آخر عداد (كم)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__last_service_date
+msgid "Last Service Date"
+msgstr "تاريخ آخر صيانة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__write_uid
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__write_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_kanban
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Late"
+msgstr "متأخر"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Late Cars"
+msgstr "سيارات متأخرة"
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_lights
+msgid "Lights"
+msgstr "الأنوار"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__make
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_search
+msgid "Make"
+msgstr "الماركة"
+
+#. module: sawatech_car_service
+#: model:res.groups,name:sawatech_car_service.group_carservice_manager
+msgid "Manager"
+msgstr "مدير"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_has_error
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_ids
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__model
+msgid "Model"
+msgstr "الموديل"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Month"
+msgstr "الشهر"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__my_activity_date_deadline
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "My Jobs"
+msgstr "شغلي"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__name
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__name
+msgid "Name"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_check__status__attention
+msgid "Needs attention"
+msgstr "محتاج متابعة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "New"
+msgstr "جديد"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: code:addons/sawatech_car_service/models/vehicle.py:0
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "New Job Card"
+msgstr "أمر شغل جديد"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_date_deadline
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_summary
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_type_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__next_service_km
+msgid "Next Service (km)"
+msgstr "الصيانة القادمة (كم)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__next_service_date
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__next_service_date
+msgid "Next Service Date"
+msgstr "تاريخ الصيانة القادمة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__next_service_km
+msgid "Next Service Km"
+msgstr "الصيانة القادمة (كم)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__reminder_sent_for
+msgid "Next service date the owner was last reminded of."
+msgstr ""
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "No pending estimates"
+msgstr "مفيش تكاليف بانتظار الموافقة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__priority__0
+msgid "Normal"
+msgstr "عادي"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__note
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Nothing late"
+msgstr "مفيش حاجة متأخرة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_needaction_counter
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_has_error_counter
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__message_needaction_counter
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__message_has_error_counter
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_check__status__ok
+msgid "OK"
+msgstr "سليم"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Odometer"
+msgstr "العداد"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__odometer_in
+msgid "Odometer In (km)"
+msgstr "العداد عند الاستلام (كم)"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_oil
+msgid "Oil & Filter Change"
+msgstr "تغيير زيت وفلتر"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Other"
+msgstr "أخرى"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__partner_id
+msgid "Owner"
+msgstr "المالك"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Paid"
+msgstr "مدفوع"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Paid %(a).3f by %(j)s."
+msgstr "تم دفع %(a).3f عن طريق %(j)s."
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Paid by Card"
+msgstr "مدفوع بالبطاقة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Paid in Cash"
+msgstr "مدفوع كاش"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__product_id
+msgid "Part"
+msgstr "القطعة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__amount_parts
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Parts"
+msgstr "قطع الغيار"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Parts Arrived"
+msgstr "القطع وصلت"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__picking_id
+msgid "Parts Delivery"
+msgstr "صرف القطع"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__payment_state
+msgid "Payment"
+msgstr "الدفع"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_periodic
+msgid "Periodic Service (Full)"
+msgstr "صيانة دورية (كاملة)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_vehicle__fuel__petrol
+msgid "Petrol"
+msgstr "بنزين"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__phone
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__phone
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__planned_hours
+msgid "Planned Time (h)"
+msgstr "الوقت المخطط (ساعة)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__plate
+msgid "Plate Number"
+msgstr "رقم اللوحة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__price
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Price"
+msgstr "السعر"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__priority
+msgid "Priority"
+msgstr "الأولوية"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__date_promised
+msgid "Promised For"
+msgstr "موعد التسليم"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Promised:"
+msgstr "موعد التسليم:"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__qty
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Qty"
+msgstr "الكمية"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__quality
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__quality
+msgid "Quality Check"
+msgstr "فحص الجودة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Ready"
+msgstr "جاهزة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__date_ready
+msgid "Ready On"
+msgstr "تاريخ التجهيز"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__ready
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__ready
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Ready for Pickup"
+msgstr "جاهزة للاستلام"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Ready, Not Collected"
+msgstr "جاهزة ولم تُستلم"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__date_in
+msgid "Received On"
+msgstr "تاريخ الاستلام"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Received Today"
+msgstr "استلام اليوم"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Received:"
+msgstr "الاستلام:"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__recommendation
+msgid "Recommended Later"
+msgstr "ننصح به لاحقا"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_res_company__carservice_reminder_days
+msgid "Remind customers before next service (days)"
+msgstr "تذكير العملاء قبل الصيانة القادمة (أيام)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__reminder_sent_for
+msgid "Reminder Sent For"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Reopen"
+msgstr "إعادة فتح"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Repair Done → Quality Check"
+msgstr "الإصلاح خلص ← فحص الجودة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__interval_km
+msgid "Repeat every (km)"
+msgstr "تتكرر كل (كم)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__interval_months
+msgid "Repeat every (months)"
+msgstr "تتكرر كل (شهور)"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__activity_user_id
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Revenue This Month"
+msgstr "إيراد الشهر"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__message_has_sms_error
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Send Estimate to Customer"
+msgstr "إرسال التكلفة للعميل"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Send the current status again"
+msgstr "إرسال الحالة الحالية مرة تانية"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_check_item__sequence
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__sequence
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_service__service_type_id
+msgid "Service"
+msgstr "الخدمة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Service / Part"
+msgstr "الخدمة / القطعة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__advisor_id
+msgid "Service Advisor"
+msgstr "مستشار الخدمة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__service_due
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_search
+msgid "Service Due"
+msgstr "صيانة مستحقة"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/vehicle.py:0
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_job_all
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__job_ids
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_history
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "Service History"
+msgstr "سجل الصيانة"
+
+#. module: sawatech_car_service
+#: model:ir.model,name:sawatech_car_service.model_carservice_service_type
+msgid "Service Type"
+msgstr "نوع الخدمة"
+
+#. module: sawatech_car_service
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_type
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_types
+msgid "Service Types"
+msgstr "أنواع الخدمات"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__service_line_ids
+msgid "Services"
+msgstr "الخدمات"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Services & Parts"
+msgstr "الخدمات وقطع الغيار"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Services Due Soon"
+msgstr "صيانات مستحقة قريبا"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__source
+msgid "Source"
+msgstr "المصدر"
+
+#. module: sawatech_car_service
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_parts
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__part_line_ids
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_parts
+msgid "Spare Parts"
+msgstr "قطع الغيار"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "Spent"
+msgstr "المصروف"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Stage"
+msgstr "المرحلة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Start Inspection"
+msgstr "بدء الفحص"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__state
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__state
+msgid "State"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_check__status
+msgid "Status"
+msgstr "الحالة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__activity_state
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__subtotal
+msgid "Subtotal"
+msgstr "الإجمالي الفرعي"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__technician_id
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Technician"
+msgstr "الفني"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__diagnosis
+msgid "Technician Findings"
+msgstr "ملاحظات الفني"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid ""
+"The invoice is not paid yet. Register the payment first, or use \"Deliver "
+"(unpaid)\" for account customers."
+msgstr ""
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "This job is already invoiced. Cancel or credit the invoice first."
+msgstr "أمر الشغل ده عليه فاتورة. الغي الفاتورة أو اعمل إشعار دائن الأول."
+
+#. module: sawatech_car_service
+#: model:ir.model.constraint,message:sawatech_car_service.constraint_carservice_vehicle_plate_uniq
+msgid "This plate number is already registered."
+msgstr "رقم اللوحة ده متسجل قبل كده."
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__amount_total
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_list
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__total_spent
+msgid "Total Spent"
+msgstr "إجمالي المصروف"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__tracking_url
+msgid "Tracking Url"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__activity_exception_decoration
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_tyres
+msgid "Tyres"
+msgstr "الكاوتش"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_tyres
+msgid "Tyres, Balancing & Alignment"
+msgstr "كاوتش وترصيص وضبط زوايا"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_part__price_unit
+msgid "Unit Price"
+msgstr "سعر الوحدة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__priority__1
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_check__status__urgent
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_kanban
+msgid "Urgent"
+msgstr "عاجل"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_service_type__interval_months
+msgid "Used to suggest the next service date. 0 = not periodic."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_service_type__interval_km
+msgid "Used to suggest the next service mileage. 0 = not periodic."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job_log__user_id
+msgid "User"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_service_type__part_ids
+msgid "Usual Parts"
+msgstr "القطع المعتادة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_service_type__duration
+msgid "Usual time this service takes."
+msgstr "الوقت المعتاد للخدمة."
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__vin
+msgid "VIN / Chassis No."
+msgstr "رقم الشاسيه"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_vehicle
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_vehicles
+msgid "Vehicles"
+msgstr "السيارات"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "Visits"
+msgstr "الزيارات"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__quotation
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__quotation
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_search
+msgid "Waiting Approval"
+msgstr "بانتظار الموافقة"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job__state__waiting_parts
+#: model:ir.model.fields.selection,name:sawatech_car_service.selection__carservice_job_log__state__waiting_parts
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Waiting Parts"
+msgstr "بانتظار قطع الغيار"
+
+#. module: sawatech_car_service
+#. odoo-python
+#: code:addons/sawatech_car_service/models/job.py:0
+msgid "Waiting customer approval"
+msgstr "بانتظار موافقة العميل"
+
+#. module: sawatech_car_service
+#: model:carservice.service.type,name:sawatech_car_service.type_wash
+msgid "Wash & Interior Cleaning"
+msgstr "غسيل وتنظيف داخلي"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__website_message_ids
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__website_message_ids
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "What the customer asked for / the problem they noticed"
+msgstr "طلب العميل / المشكلة اللي لاحظها"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "WhatsApp Update"
+msgstr "تحديث واتساب"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__whatsapp_url
+msgid "Whatsapp Url"
+msgstr ""
+
+#. module: sawatech_car_service
+#: model:carservice.check.item,name:sawatech_car_service.check_wipers
+msgid "Wipers & glass"
+msgstr "المساحات والزجاج"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_job__date_started
+msgid "Work Started"
+msgstr "بدء الشغل"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_job__recommendation
+msgid "Work the customer did not approve now; shown on the job card."
+msgstr ""
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_job_form
+msgid "Workshop"
+msgstr "الورشة"
+
+#. module: sawatech_car_service
+#: model:ir.actions.act_window,name:sawatech_car_service.action_carservice_settings
+#: model:ir.ui.menu,name:sawatech_car_service.menu_carservice_settings
+msgid "Workshop Settings"
+msgstr "إعدادات الورشة"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "Workshop: ____________________"
+msgstr "الورشة: ____________________"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,field_description:sawatech_car_service.field_carservice_vehicle__year
+msgid "Year"
+msgstr "سنة الصنع"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.view_carservice_vehicle_form
+msgid "e.g. 12345 A"
+msgstr "مثال: 12345 أ"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__model
+msgid "e.g. Camry"
+msgstr "مثال: كامري"
+
+#. module: sawatech_car_service
+#: model:ir.model.fields,help:sawatech_car_service.field_carservice_vehicle__make
+msgid "e.g. Toyota"
+msgstr "مثال: تويوتا"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "km"
+msgstr "كم"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "km · Fuel"
+msgstr "كم · الوقود"
+
+#. module: sawatech_car_service
+#: model_terms:ir.ui.view,arch_db:sawatech_car_service.job_card
+msgid "or at"
+msgstr "أو عند"
