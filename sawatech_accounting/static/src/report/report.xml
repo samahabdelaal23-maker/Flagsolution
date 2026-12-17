@@ -34,7 +34,7 @@
                 </div>
             </div>
             <!-- comparison -->
-            <div class="o_fr_dd" t-if="kind === 'bs' or kind === 'pl'">
+            <div class="o_fr_dd" t-if="kind === 'bs' or kind === 'pl' or kind === 'cf'">
                 <button class="btn btn-secondary" t-on-click="() => this.toggleMenu('comp')"><i class="fa fa-percent" title="Comparison"/> <t t-esc="comparisonLabel"/></button>
                 <div class="o_fr_menu" t-if="state.menu === 'comp'">
                     <a t-attf-class="o_fr_item {{ state.options.comparison === 'none' ? 'selected' : '' }}" t-on-click="() => this.setComparison('none')">No comparison</a>

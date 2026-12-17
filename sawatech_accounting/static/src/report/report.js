@@ -38,6 +38,12 @@ export class SawaFinancialReport extends Component {
             this.state.options = opts;
             this.state.filters = filters;
             await this.load();
+            // statements open with every line and account shown, like a printed statement
+            if (["bs", "pl", "cf"].includes(this.kind)) {
+                for (const l of this.state.data.lines.filter((l) => l.unfoldable)) {
+                    this.state.unfolded[l.id] = true;
+                }
+            }
         });
     }
 
