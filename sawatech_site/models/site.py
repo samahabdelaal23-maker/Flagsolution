@@ -1,3 +1,5 @@
+import logging
+
 from odoo import api, fields, models
 
 ICONS = [
@@ -5,6 +7,9 @@ ICONS = [
     ('gym', 'Gym'), ('beauty', 'Beauty'), ('laundry', 'Laundry'), ('flower', 'Flowers'), ('clothing', 'Clothing'),
     ('accessories', 'Accessories'),
 ]
+
+
+_logger = logging.getLogger(__name__)
 
 
 class SawaSiteProduct(models.Model):
@@ -64,6 +69,69 @@ class SawaSiteInquiry(models.Model):
     language = fields.Selection([('en', 'English'), ('ar', 'Arabic')], default='en')
     state = fields.Selection([('new', 'New'), ('contacted', 'Contacted'), ('done', 'Closed')], default='new',
                              tracking=True, required=True)
+
+    lead_id = fields.Many2one('crm.lead', string='CRM Lead', readonly=True, copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for rec in records:
+            try:
+                with self.env.cr.savepoint():
+                    rec._create_crm_lead()
+            except Exception:  # the visitor's message is kept even if the lead could not be made
+                _logger.exception('SawaTech: could not create a CRM lead for website inquiry %s', rec.id)
+        return records
+
+    def _create_crm_lead(self):
+        """Every message from the website contact form becomes a lead in CRM."""
+        self.ensure_one()
+        if self.lead_id:
+            return self.lead_id
+        env = self.env(su=True)
+        use_leads = env.ref('crm.group_use_lead', raise_if_not_found=False)
+        internal = env.ref('base.group_user')
+        lead_type = 'lead' if use_leads and use_leads in internal.implied_ids else 'opportunity'
+        interest = self.product_id.name_en or 'IT team / ERP / website'
+        source = env['utm.source'].search([('name', '=', 'SawaTech Website')], limit=1) or \
+            env['utm.source'].create({'name': 'SawaTech Website'})
+        tag = env['crm.tag'].search([('name', '=', 'Website')], limit=1) or env['crm.tag'].create({'name': 'Website'})
+        medium = env.ref('utm.utm_medium_website', raise_if_not_found=False)
+        lang = env['res.lang']._lang_get('ar_001' if self.language == 'ar' else 'en_US')
+        partner = env['res.partner']
+        if self.email:
+            partner = env['res.partner'].search([('email', '=ilike', self.email.strip())], limit=1)
+        description = '<br/>'.join(filter(None, [
+            'Interested in: %s' % interest,
+            ('Message: %s' % self.message).replace('\n', '<br/>') if self.message else '',
+            'Language: %s' % dict(self._fields['language'].selection).get(self.language),
+        ]))
+        lead = env['crm.lead'].create({
+            'type': lead_type,
+            'name': '%s - %s' % (interest, self.company or self.name),
+            'contact_name': self.name,
+            'partner_name': self.company or False,
+            'partner_id': partner.id or False,
+            'email_from': self.email or False,
+            'phone': self.phone or False,
+            'description': description,
+            'source_id': source.id,
+            'medium_id': medium.id if medium else False,
+            'tag_ids': [(4, tag.id)],
+            'lang_id': lang.id if lang else False,
+        })
+        self.lead_id = lead
+        return lead
+
+    def action_create_lead(self):
+        for rec in self:
+            rec._create_crm_lead()
+        return self.action_open_lead() if len(self) == 1 else True
+
+    def action_open_lead(self):
+        self.ensure_one()
+        return {'type': 'ir.actions.act_window', 'res_model': 'crm.lead', 'res_id': self.lead_id.id,
+                'views': [(False, 'form')]}
 
     def action_contacted(self):
         self.state = 'contacted'
