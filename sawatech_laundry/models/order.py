@@ -195,7 +195,8 @@ class LaundryOrder(models.Model):
         tz = lambda d: fields.Datetime.context_timestamp(self, d).strftime('%d %b %H:%M')
         return {
             'title': _('Laundry'), 'subtitle': _('Every garment, every stage'),
-            'quick': [{'label': _('New Order'), 'icon': 'fa-plus', 'model': self._name},
+            'quick': [{'label': _('Counter'), 'icon': 'fa-th-large', 'action': 'sawatech_laundry.action_laundry_counter'},
+                      {'label': _('New Order'), 'icon': 'fa-plus', 'model': self._name},
                       {'label': _('Scan Station'), 'icon': 'fa-barcode', 'action': 'sawatech_laundry.action_laundry_scan'}],
             'strip': [{'key': k, 'label': states[k], 'count': counts.get(k, 0), 'color': colors[k],
                        'action': self._sawa_action(self._name, states[k], [('state', '=', k)],
