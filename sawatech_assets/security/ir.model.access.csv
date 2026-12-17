@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sawa_asset_category_user,sawa.asset.category.user,model_sawa_asset_category,base.group_user,1,0,0,0
+access_sawa_asset_category_acc,sawa.asset.category.acc,model_sawa_asset_category,account.group_account_manager,1,1,1,1
+access_sawa_asset_user,sawa.asset.user,model_sawa_asset,base.group_user,1,0,0,0
+access_sawa_asset_inv,sawa.asset.inv,model_sawa_asset,account.group_account_invoice,1,1,1,0
+access_sawa_asset_acc,sawa.asset.acc,model_sawa_asset,account.group_account_manager,1,1,1,1
+access_sawa_asset_line_user,sawa.asset.line.user,model_sawa_asset_line,base.group_user,1,0,0,0
+access_sawa_asset_line_inv,sawa.asset.line.inv,model_sawa_asset_line,account.group_account_invoice,1,1,1,1
