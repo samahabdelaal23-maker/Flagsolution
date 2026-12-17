@@ -134,20 +134,39 @@
         }
 
         // ------------------------------------------------------------ build the book
+        // Size the pages to the screen. Pages are drawn at 720 px high and scaled; on wide screens a page
+        // may grow up to 640 px wide (instead of 520) so laptops get bigger, easier to read pages.
+        var MAX_BASE_W = 640;
+        var WIDE_BASE_H = 660; // a wider page needs less height for the same text
         function measure() {
             var vw = window.innerWidth;
-            var head = 70;
-            var availH = window.innerHeight - head - (vw < 900 ? 96 : 120);
+            var vh = window.innerHeight;
             portrait = vw < 900;
-            var h = Math.min(availH, 780);
-            var w = h * BASE_W / BASE_H;
-            var maxW = portrait ? vw - 28 : (vw - 80) / 2;
-            if (w > maxW) {
-                w = maxW;
-                h = w * BASE_H / BASE_W;
+            var header = site.querySelector(".sw-header");
+            var head = header ? header.offsetHeight : 70;
+            var bottom = portrait ? 84 : (vh < 820 ? 34 : 80);
+            var availH = Math.max(320, Math.min(vh - head - bottom - 12, 900));
+            var maxW = portrait ? vw - 24 : (vw - 150) / 2;
+            var baseW = BASE_W;
+            var baseH = BASE_H;
+            var scale = availH / baseH;
+            if (!portrait) {
+                // try the wide page first: shorter base height, so the text is drawn bigger
+                var s2 = availH / WIDE_BASE_H;
+                var w2 = Math.min(MAX_BASE_W, maxW / s2);
+                if (w2 >= 600) {
+                    baseW = w2;
+                    baseH = WIDE_BASE_H;
+                    scale = s2;
+                } else {
+                    baseW = Math.max(BASE_W, Math.min(MAX_BASE_W, maxW / scale));
+                }
             }
-            pageW = Math.floor(w);
-            return { w: Math.floor(w), h: Math.floor(h) };
+            if (baseW * scale > maxW) {
+                scale = maxW / baseW;
+            }
+            pageW = Math.floor(baseW * scale);
+            return { w: pageW, h: Math.floor(baseH * scale), scale: scale, baseW: Math.floor(baseW), baseH: baseH };
         }
 
         function build() {
@@ -174,10 +193,12 @@
             wrap.appendChild(book);
 
             var l = lang();
-            var scale = size.w / BASE_W;
+            var scale = size.scale;
             book.querySelectorAll(".sw-page").forEach(function (p, idx) {
                 var inner = p.querySelector(".sw-pg-in");
                 inner.style.setProperty("--sw-s", scale);
+                inner.style.setProperty("--sw-bw", size.baseW + "px");
+                inner.style.setProperty("--sw-bh", size.baseH + "px");
                 inner.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
                 var n = l === "ar" ? N - 1 - idx : idx;
                 var no = p.querySelector("[data-sw-pgno]");
