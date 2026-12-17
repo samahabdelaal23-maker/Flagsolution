@@ -9,6 +9,8 @@ import re
 
 from odoo import http
 
+from . import controllers  # noqa: F401
+
 _logger = logging.getLogger(__name__)
 
 
