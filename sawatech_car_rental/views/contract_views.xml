@@ -250,8 +250,10 @@
                                     <field name="currency_id" column_invisible="1"/>
                                     <field name="state" widget="badge" decoration-info="state == 'planned'"
                                            decoration-success="state == 'invoiced'"/>
-                                    <button name="action_invoice_now" type="object" string="Invoice Now" icon="fa-file-text-o"
+                                    <button name="action_invoice_now" type="object" string="Create Invoice" icon="fa-file-text-o"
                                             invisible="state != 'planned'" groups="sawatech_car_rental.group_rental_supervisor"/>
+                                    <button name="action_open_invoice" type="object" string="Open Invoice" icon="fa-external-link"
+                                            invisible="not invoice_id"/>
                                 </list>
                             </field>
                         </page>
@@ -411,7 +413,8 @@
         <field name="name">sawa.rental.schedule.list</field>
         <field name="model">sawa.rental.schedule</field>
         <field name="arch" type="xml">
-            <list create="0" decoration-info="state == 'planned'" decoration-muted="state == 'cancel'">
+            <list create="0" decoration-info="state == 'planned'" decoration-muted="state == 'cancel'"
+                  action="action_open_line" type="object">
                 <field name="contract_id"/>
                 <field name="partner_id"/>
                 <field name="sequence"/>
@@ -423,11 +426,65 @@
                 <field name="invoice_id"/>
                 <field name="payment_state" widget="badge" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
+                <button name="action_invoice_now" type="object" string="Create Invoice" icon="fa-file-text-o"
+                        class="btn-link" invisible="state != 'planned'"/>
+                <button name="action_open_invoice" type="object" string="Open Invoice" icon="fa-external-link"
+                        class="btn-link" invisible="not invoice_id"/>
                 <field name="state" widget="badge" decoration-info="state == 'planned'" decoration-success="state == 'invoiced'"/>
-                <button name="action_invoice_now" type="object" string="Invoice Now" icon="fa-file-text-o"
-                        invisible="state != 'planned'"/>
             </list>
         </field>
+    </record>
+
+    <record id="view_rental_schedule_form" model="ir.ui.view">
+        <field name="name">sawa.rental.schedule.form</field>
+        <field name="model">sawa.rental.schedule</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_invoice_now" type="object" string="Create Invoice" class="btn-primary"
+                            icon="fa-file-text-o" invisible="state != 'planned'"/>
+                    <button name="action_open_invoice" type="object" string="Open Invoice" class="btn-primary"
+                            icon="fa-external-link" invisible="not invoice_id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Invoice</span>
+                                <field name="payment_state" widget="badge" readonly="1"/>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="contract_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="vehicle_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="period_start" widget="date" readonly="1"/>
+                            <field name="period_end" widget="date" readonly="1"/>
+                            <field name="date_due" readonly="1"/>
+                            <field name="amount" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="invoice_id" readonly="1" invisible="not invoice_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_server_schedule_invoice" model="ir.actions.server">
+        <field name="name">Create Invoices</field>
+        <field name="model_id" ref="model_sawa_rental_schedule"/>
+        <field name="binding_model_id" ref="model_sawa_rental_schedule"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_invoice_selected()</field>
     </record>
     <record id="view_rental_schedule_search" model="ir.ui.view">
         <field name="name">sawa.rental.schedule.search</field>
@@ -450,7 +507,7 @@
     <record id="action_rental_schedule" model="ir.actions.act_window">
         <field name="name">Monthly Billing Schedule</field>
         <field name="res_model">sawa.rental.schedule</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,form</field>
         <field name="context">{'search_default_planned': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No monthly invoices planned</p>
