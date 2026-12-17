@@ -53,6 +53,10 @@
                 <header>
                     <button name="action_confirm_intake" type="object" string="Confirm &amp; Print Receipt" class="btn-primary"
                             invisible="state != 'received' or invoice_id"/>
+                    <button name="action_pay_cash" type="object" string="Paid in Cash" class="btn-success" icon="fa-money"
+                            invisible="not invoice_id or payment_state not in ('not_paid', 'partial')"/>
+                    <button name="action_pay_card" type="object" string="Paid by Card" icon="fa-credit-card"
+                            invisible="not invoice_id or payment_state not in ('not_paid', 'partial')"/>
                     <button name="action_print_tags" type="object" string="Print Tags" invisible="not item_ids"/>
                     <button name="action_start" type="object" string="Start Processing" invisible="state != 'received'"/>
                     <button name="action_ready" type="object" string="Mark Ready" class="btn-primary" invisible="state != 'processing'"/>
