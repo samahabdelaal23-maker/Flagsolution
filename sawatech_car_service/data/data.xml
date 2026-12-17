@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_carservice_job" model="ir.sequence">
+            <field name="name">Car Service Job Card</field>
+            <field name="code">carservice.job</field>
+            <field name="prefix">JC/%(y)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="cron_carservice_reminders" model="ir.cron">
+            <field name="name">Car Service: next service reminders</field>
+            <field name="model_id" ref="model_carservice_vehicle"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_service_reminders()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+
+        <record id="type_oil" model="carservice.service.type"><field name="sequence">1</field><field name="name">Oil &amp; Filter Change</field><field name="duration">0.75</field><field name="price">5</field><field name="interval_km">5000</field><field name="interval_months">6</field></record>
+        <record id="type_periodic" model="carservice.service.type"><field name="sequence">2</field><field name="name">Periodic Service (Full)</field><field name="duration">3</field><field name="price">25</field><field name="interval_km">10000</field><field name="interval_months">12</field></record>
+        <record id="type_brakes" model="carservice.service.type"><field name="sequence">3</field><field name="name">Brake Service</field><field name="duration">2</field><field name="price">15</field></record>
+        <record id="type_ac" model="carservice.service.type"><field name="sequence">4</field><field name="name">A/C Service &amp; Gas</field><field name="duration">1.5</field><field name="price">12</field><field name="interval_months">12</field></record>
+        <record id="type_tyres" model="carservice.service.type"><field name="sequence">5</field><field name="name">Tyres, Balancing &amp; Alignment</field><field name="duration">1</field><field name="price">8</field></record>
+        <record id="type_battery" model="carservice.service.type"><field name="sequence">6</field><field name="name">Battery Check / Replace</field><field name="duration">0.5</field><field name="price">2</field></record>
+        <record id="type_diag" model="carservice.service.type"><field name="sequence">7</field><field name="name">Computer Diagnostics</field><field name="duration">1</field><field name="price">10</field></record>
+        <record id="type_engine" model="carservice.service.type"><field name="sequence">8</field><field name="name">Engine Repair</field><field name="duration">6</field><field name="price">60</field></record>
+        <record id="type_electrical" model="carservice.service.type"><field name="sequence">9</field><field name="name">Electrical Work</field><field name="duration">2</field><field name="price">15</field></record>
+        <record id="type_wash" model="carservice.service.type"><field name="sequence">10</field><field name="name">Wash &amp; Interior Cleaning</field><field name="duration">1</field><field name="price">4</field></record>
+
+        <record id="check_brakes" model="carservice.check.item"><field name="sequence">1</field><field name="name">Brakes</field></record>
+        <record id="check_tyres" model="carservice.check.item"><field name="sequence">2</field><field name="name">Tyres</field></record>
+        <record id="check_oil" model="carservice.check.item"><field name="sequence">3</field><field name="name">Engine oil &amp; fluids</field></record>
+        <record id="check_battery" model="carservice.check.item"><field name="sequence">4</field><field name="name">Battery</field></record>
+        <record id="check_lights" model="carservice.check.item"><field name="sequence">5</field><field name="name">Lights</field></record>
+        <record id="check_ac" model="carservice.check.item"><field name="sequence">6</field><field name="name">A/C</field></record>
+        <record id="check_body" model="carservice.check.item"><field name="sequence">7</field><field name="name">Body (scratches / dents)</field></record>
+        <record id="check_wipers" model="carservice.check.item"><field name="sequence">8</field><field name="name">Wipers &amp; glass</field></record>
+    </data>
+</odoo>
