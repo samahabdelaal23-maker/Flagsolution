@@ -15,6 +15,9 @@ TITLES = {
     'aged': 'Aged Partner Balance',
     'aged_rec': 'Aged Receivable',
     'aged_pay': 'Aged Payable',
+    'cf': 'Cash Flow Statement',
+    'es': 'Executive Summary',
+    'tax': 'Tax Report',
 }
 GL_LINE_LIMIT = 2000
 PARTNER_TYPES = {
@@ -153,7 +156,7 @@ class SawaFinancialReport(models.AbstractModel):
         d_from, d_to = opts['date_from'], opts['date_to']
         periods = [(d_from, d_to)]
         comp = opts.get('comparison')
-        if kind in ('bs', 'pl') and comp in ('previous_period', 'previous_year'):
+        if kind in ('bs', 'pl', 'cf') and comp in ('previous_period', 'previous_year'):
             if comp == 'previous_year':
                 periods.append((d_from - relativedelta(years=1), d_to - relativedelta(years=1)))
             else:
@@ -189,9 +192,19 @@ class SawaFinancialReport(models.AbstractModel):
             lines = self._lines_gl(opts)
         elif kind == 'partner_ledger':
             lines = self._lines_partner_ledger(opts)
+        elif kind == 'cf':
+            lines = self._lines_cf(opts, periods)
+        elif kind == 'es':
+            lines = self._lines_es(opts)
+        elif kind == 'tax':
+            lines = self._lines_tax(opts)
         else:
             lines = self._lines_aged(opts)
-        if kind in ('bs', 'pl'):
+        if kind == 'es':
+            columns = [{'label': self._period_label(kind, opts['date_from'], opts['date_to']), 'sub': _('Value')}]
+        elif kind == 'tax':
+            columns = [{'label': _('Net'), 'sub': _('Taxable amount')}, {'label': _('Tax'), 'sub': _('Tax amount')}]
+        elif kind in ('bs', 'pl', 'cf'):
             columns = [{'label': self._period_label(kind, f, t), 'sub': _('Balance')} for f, t in periods]
             if len(periods) > 1:
                 columns.append({'label': '%', 'sub': _('Variation')})
@@ -662,6 +675,12 @@ MENU_LINKS = [
     ('accounting_pdf_reports.menu_general_balance_report', 'sawatech_accounting.action_sawa_report_tb', 'Trial Balance'),
     ('accounting_pdf_reports.menu_general_ledger', 'sawatech_accounting.action_sawa_report_gl', 'General Ledger'),
 ]
+# Reports found by name under Reporting (relinked if the accounting reports module has them, created if not)
+STATEMENT_MENUS = [
+    ('Cash Flow Statement', 'sawatech_accounting.action_sawa_report_cf', 3),
+    ('Executive Summary', 'sawatech_accounting.action_sawa_report_es', 4),
+    ('Tax Report', 'sawatech_accounting.action_sawa_report_tax', 5),
+]
 BACKUP_KEY = 'sawatech_accounting.menu_backup'
 PARTNER_MENUS = [
     ('Partner Ledger', 'sawatech_accounting.action_sawa_report_partner_ledger'),
@@ -705,6 +724,19 @@ class SawaFinancialReportMenus(models.AbstractModel):
                 if str(menu.id) not in backup and menu.action and menu.action != action:
                     backup[str(menu.id)] = '%s,%s' % (menu.action._name, menu.action.id)
                 menu.action = action
+        if reporting:
+            for name, action_xmlid, seq in STATEMENT_MENUS:
+                action = self.env.ref(action_xmlid)
+                ref = '%s,%s' % (action._name, action.id)
+                found = Menu.search([('name', '=', name), ('id', 'child_of', reporting.id)])
+                if found:
+                    for menu in found:
+                        if str(menu.id) not in backup and menu.action and menu.action != action:
+                            backup[str(menu.id)] = '%s,%s' % (menu.action._name, menu.action.id)
+                        menu.action = action
+                elif not Menu.search([('action', '=', ref)], limit=1):
+                    own = Menu.create({'name': name, 'parent_id': reporting.id, 'action': ref, 'sequence': seq})
+                    backup['created_%s' % own.id] = ''
         params.set_param(BACKUP_KEY, json.dumps(backup))
 
     @api.model
