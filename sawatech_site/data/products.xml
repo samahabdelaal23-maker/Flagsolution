@@ -22,6 +22,28 @@ Traffic fines on the customer</field>
         <field name="pdf_url">/sawatech_site/static/files/manuals/car_rental.pdf</field>
         <field name="poster_url">/sawatech_site/static/img/products/car_rental_poster.jpg</field>
     </record>
+    <record id="product_car_service" model="sawatech.site.product">
+        <field name="sequence">15</field>
+        <field name="icon">car_service</field>
+        <field name="name_en">Car Service &amp; Maintenance</field>
+        <field name="name_ar">صيانة السيارات</field>
+        <field name="tagline_en">Job cards, parts and a live journey for every car</field>
+        <field name="tagline_ar">أوامر شغل وقطع غيار ورحلة مباشرة لكل سيارة</field>
+        <field name="description_en">Runs a workshop: job cards with inspection checklists, labour and spare parts from stock, online estimate approval, automatic stage updates to the customer, invoices, service history and next-service reminders.</field>
+        <field name="description_ar">يدير الورشة: أوامر شغل بقائمة فحص، والمصنعية وقطع الغيار من المخزن، وموافقة العميل على التكلفة أونلاين، وتحديثات تلقائية للعميل في كل مرحلة، والفواتير، وسجل الصيانة، وتذكير الصيانة القادمة.</field>
+        <field name="features_en">Customer tracking page
+Online estimate approval
+Parts from stock
+Next-service reminders</field>
+        <field name="features_ar">صفحة متابعة للعميل
+موافقة على التكلفة أونلاين
+قطع الغيار من المخزن
+تذكير الصيانة القادمة</field>
+        <field name="video_en_url">/sawatech_site/static/files/videos/car_service_en.mp4</field>
+        <field name="video_ar_url">/sawatech_site/static/files/videos/car_service_ar.mp4</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/car_service.pdf</field>
+        <field name="poster_url">/sawatech_site/static/img/products/car_service_poster.jpg</field>
+    </record>
     <record id="product_realestate" model="sawatech.site.product">
         <field name="sequence">20</field>
         <field name="icon">realestate</field>
@@ -86,17 +108,20 @@ Lost-sale report</field>
         <field name="name_ar">الجيم والنوادي</field>
         <field name="tagline_en">Memberships, check-in and classes</field>
         <field name="tagline_ar">العضويات والدخول والحصص</field>
-        <field name="description_en">Sells memberships and plans, checks members in at the door, freezes and renews, books classes and tracks personal training sessions.</field>
-        <field name="description_ar">يبيع الاشتراكات والباقات، ويسجّل دخول الأعضاء عند البوابة، ويجمّد ويجدّد، ويحجز الحصص، ويتابع جلسات التدريب الشخصي.</field>
-        <field name="features_en">Door check-in kiosk
-Freeze, renew, change plan
-Class booking
-Trainer commissions</field>
-        <field name="features_ar">شاشة دخول عند البوابة
-تجميد وتجديد وتغيير الباقة
-حجز الحصص
-عمولات المدربين</field>
+        <field name="description_en">Sells memberships and plans, checks members in at the door, books classes and personal training, pays trainers salary and commissions, builds workout and diet plans with a schedule for every member, and keeps machines as fixed assets.</field>
+        <field name="description_ar">يبيع الاشتراكات والباقات، ويسجّل دخول الأعضاء عند البوابة، ويحجز الحصص والتدريب الشخصي، ويحسب مرتبات المدربين وعمولاتهم، ويعمل برامج التمارين والتغذية بجدول لكل مشترك، ويسجّل الأجهزة كأصول ثابتة.</field>
+        <field name="features_en">Trainers as staff with salary &amp; commission
+Workout plans &amp; member schedules
+Diet plans
+Machines as fixed assets</field>
+        <field name="features_ar">المدربين كموظفين بمرتب وعمولة
+برامج التمارين وجدول لكل مشترك
+برامج التغذية
+الأجهزة كأصول ثابتة</field>
+        <field name="video_en_url">/sawatech_site/static/files/videos/gym_en.mp4</field>
+        <field name="video_ar_url">/sawatech_site/static/files/videos/gym_ar.mp4</field>
         <field name="pdf_url">/sawatech_site/static/files/manuals/gym.pdf</field>
+        <field name="poster_url">/sawatech_site/static/img/products/gym_poster.jpg</field>
     </record>
     <record id="product_beauty" model="sawatech.site.product">
         <field name="sequence">60</field>
