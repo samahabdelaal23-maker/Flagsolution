@@ -91,7 +91,7 @@
             var a = hard ? sounds.cover : sounds.page;
             try {
                 a.currentTime = 0;
-                a.volume = hard ? 0.8 : 0.65;
+                a.volume = hard ? 0.5 : 0.4;
                 a.playbackRate = 0.92 + Math.random() * 0.16; // each turn sounds a little different
                 var pr = a.play();
                 if (pr && pr.catch) {
