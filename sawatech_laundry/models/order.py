@@ -107,6 +107,7 @@ class LaundryOrder(models.Model):
 
     # ----------------------------------------------------------------- actions
     def _invoice(self):
+        taxable = self.env.company.laundry_apply_tax
         for o in self.filtered(lambda r: not r.invoice_id and r.amount_total):
             lines = []
             for (t, s), items in o.item_ids.grouped(lambda i: (i.type_id, i.service_id)).items():
@@ -119,7 +120,45 @@ class LaundryOrder(models.Model):
                 lines.append({'name': _('Pickup / delivery'), 'quantity': 1, 'price_unit': o.delivery_fee})
             if o.discount:
                 lines.append({'name': _('Discount'), 'quantity': 1, 'price_unit': -o.discount})
+            for line in lines:
+                line['taxable'] = taxable  # no VAT unless the company switched it on
             o.invoice_id = self.env['res.company']._sawa_invoice(o.partner_id, lines, o.name)
+            o.invoice_id.action_post()
+            if o.payment_timing == 'prepaid':
+                o._register_payment(self.env.context.get('laundry_pay_method', 'cash'))
+
+    def _register_payment(self, method='cash'):
+        """Pay the order's invoice in full (cash drawer by default, or the bank journal for cards)."""
+        for o in self:
+            inv = o.invoice_id
+            if not inv or inv.state != 'posted' or inv.payment_state in ('paid', 'in_payment', 'reversed'):
+                continue
+            journal = self.env['account.journal'].search(
+                [('type', '=', 'bank' if method == 'bank' else 'cash'), ('company_id', '=', inv.company_id.id)],
+                limit=1) or self.env['account.journal'].search(
+                [('type', 'in', ('cash', 'bank')), ('company_id', '=', inv.company_id.id)], limit=1)
+            if not journal:
+                raise UserError(_('Create a cash or bank journal first.'))
+            self.env['account.payment.register'].with_context(
+                active_model='account.move', active_ids=inv.ids).create({'journal_id': journal.id})._create_payments()
+            o.message_post(body=_('Paid %s by %s.', inv.amount_total, journal.name))
+
+    def _laundry_fix_draft_invoices(self):
+        """Orders saved before invoices were posted automatically: post them (without VAT when it is off)
+        and pay the ones marked as paid at drop-off."""
+        for o in self.search([('invoice_id.state', '=', 'draft')]):
+            inv = o.invoice_id
+            if not o.company_id.laundry_apply_tax:
+                inv.invoice_line_ids.write({'tax_ids': [(5, 0, 0)]})
+            inv.action_post()
+            if o.payment_timing == 'prepaid':
+                o._register_payment('cash')
+
+    def action_pay_cash(self):
+        self._register_payment('cash')
+
+    def action_pay_card(self):
+        self._register_payment('bank')
 
     def action_confirm_intake(self):
         for o in self:

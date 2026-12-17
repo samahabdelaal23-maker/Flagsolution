@@ -95,3 +95,10 @@ class ResPartner(models.Model):
     def _compute_laundry_count(self):
         for p in self:
             p.laundry_order_count = len(p.laundry_order_ids)
+
+
+class ResCompanyLaundry(models.Model):
+    _inherit = 'res.company'
+
+    laundry_apply_tax = fields.Boolean('Laundry: add VAT to invoices', default=False,
+                                       help='When off, laundry invoices are made without tax.')

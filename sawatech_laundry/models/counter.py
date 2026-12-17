@@ -107,6 +107,9 @@ class LaundryOrderCounter(models.Model):
             'notes': (data.get('notes') or '').strip() or False,
             'item_ids': items,
         })
-        action = order.action_confirm_intake()
+        # posted invoice at once; "paid now" registers the payment (cash drawer, or bank for cards)
+        order.with_context(laundry_pay_method='bank' if data.get('pay_method') == 'bank' else 'cash')._invoice()
+        action = self.env.ref('sawatech_laundry.report_laundry_receipt').report_action(order)
         return {'id': order.id, 'name': order.name, 'total': order.amount_total, 'count': order.item_count,
-                'customer': partner.name, 'receipt': action}
+                'customer': partner.name, 'invoice': order.invoice_id.name or '',
+                'paid': order.invoice_id.payment_state in ('paid', 'in_payment'), 'receipt': action}
