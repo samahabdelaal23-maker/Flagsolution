@@ -25,10 +25,20 @@
     <menuitem id="menu_gym_pt" name="Personal Training" parent="menu_gym_training" sequence="2" action="action_gym_pt"/>
     <menuitem id="menu_gym_commission" name="Trainer Commissions" parent="menu_gym_training" sequence="3"
               action="action_gym_commissions" groups="sawatech_gym.group_gym_manager"/>
+    <menuitem id="menu_gym_schedule" name="Members' Schedules" parent="menu_gym_training" sequence="4" action="action_gym_member_session"/>
+    <menuitem id="menu_gym_workout_plans" name="Workout Plans" parent="menu_gym_training" sequence="5" action="action_gym_workout_plan"/>
+    <menuitem id="menu_gym_exercises" name="Exercises" parent="menu_gym_training" sequence="6" action="action_gym_exercise"/>
+    <menuitem id="menu_gym_diet_plans" name="Diet Plans" parent="menu_gym_training" sequence="7" action="action_gym_diet_plan"/>
+    <menuitem id="menu_gym_staff" name="Staff" parent="menu_gym_root" sequence="25" groups="sawatech_gym.group_gym_manager"/>
+    <menuitem id="menu_gym_staff_trainers" name="Trainers" parent="menu_gym_staff" sequence="1" action="action_gym_trainer"/>
+    <menuitem id="menu_gym_payroll" name="Trainer Payroll" parent="menu_gym_staff" sequence="2" action="action_gym_payout"/>
+    <menuitem id="menu_gym_payroll_generate" name="Prepare This Month's Payroll" parent="menu_gym_staff" sequence="3" action="action_gym_payout_generate"/>
+    <menuitem id="menu_gym_equipment" name="Equipment" parent="menu_gym_root" sequence="28"/>
+    <menuitem id="menu_gym_machines" name="Machines &amp; Equipment" parent="menu_gym_equipment" sequence="1" action="action_gym_machine"/>
+    <menuitem id="menu_gym_machine_assets" name="Fixed Assets" parent="menu_gym_equipment" sequence="2" action="sawatech_assets.action_sawa_asset" groups="account.group_account_invoice"/>
     <menuitem id="menu_gym_shop" name="Shop (POS)" parent="menu_gym_root" sequence="30"
               action="point_of_sale.action_pos_config_kanban"/>
     <menuitem id="menu_gym_config" name="Configuration" parent="menu_gym_root" sequence="90" groups="sawatech_gym.group_gym_manager"/>
     <menuitem id="menu_gym_plans" name="Plans" parent="menu_gym_config" sequence="1" action="action_gym_plan"/>
-    <menuitem id="menu_gym_trainers" name="Trainers" parent="menu_gym_config" sequence="2" action="action_gym_trainer"/>
     <menuitem id="menu_gym_class_types" name="Class Types" parent="menu_gym_config" sequence="3" action="action_gym_class_type"/>
 </odoo>

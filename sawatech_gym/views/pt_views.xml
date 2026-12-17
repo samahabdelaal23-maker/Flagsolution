@@ -95,13 +95,15 @@
         <field name="name">gym.trainer.list</field>
         <field name="model">gym.trainer</field>
         <field name="arch" type="xml">
-            <list editable="bottom"><field name="name"/><field name="phone"/><field name="specialties"/>
-                <field name="pt_commission"/><field name="class_fee"/><field name="user_id"/></list>
+            <list><field name="name"/><field name="job_title"/><field name="phone"/><field name="specialties"/>
+                <field name="monthly_salary"/><field name="membership_commission"/>
+                <field name="pt_commission"/><field name="class_fee"/><field name="member_count"/>
+                <field name="currency_id" column_invisible="1"/></list>
         </field>
     </record>
     <record id="action_gym_trainer" model="ir.actions.act_window">
         <field name="name">Trainers</field>
         <field name="res_model">gym.trainer</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 </odoo>

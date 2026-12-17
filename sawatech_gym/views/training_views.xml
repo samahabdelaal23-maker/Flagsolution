@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Machines -->
+    <record id="view_gym_machine_kanban" model="ir.ui.view">
+        <field name="name">gym.machine.kanban</field>
+        <field name="model">gym.machine</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="kind">
+                <field name="state"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside><field name="image_128" widget="image" options="{'img_class': 'object-fit-contain'}"/></aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold"/>
+                            <div class="small text-muted"><field name="zone"/> <field name="code"/></div>
+                            <div class="small">Book value: <field name="book_value" widget="monetary"/></div>
+                            <field name="currency_id" invisible="1"/>
+                            <div>
+                                <span t-if="record.state.raw_value == 'working'" class="badge text-bg-success">Working</span>
+                                <span t-elif="record.state.raw_value == 'maintenance'" class="badge text-bg-warning">Under Maintenance</span>
+                                <span t-else="" class="badge text-bg-danger">Out of Order</span>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_gym_machine_list" model="ir.ui.view">
+        <field name="name">gym.machine.list</field>
+        <field name="model">gym.machine</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'broken'" decoration-warning="state == 'maintenance'">
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="kind"/>
+                <field name="zone" optional="show"/>
+                <field name="purchase_date"/>
+                <field name="purchase_value" sum="Total"/>
+                <field name="book_value" sum="Total"/>
+                <field name="asset_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_machine_form" model="ir.ui.view">
+        <field name="name">gym.machine.form</field>
+        <field name="model">gym.machine</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_register_asset" type="object" string="Register as Fixed Asset" class="btn-primary"
+                            invisible="asset_id" groups="account.group_account_invoice"/>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_asset" type="object" class="oe_stat_button" icon="fa-building-o"
+                                invisible="not asset_id">
+                            <field name="book_value" widget="statinfo" string="Book Value"/>
+                        </button>
+                    </div>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Treadmill"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="code"/>
+                            <field name="zone"/>
+                        </group>
+                        <group string="Fixed Asset">
+                            <field name="purchase_date" readonly="asset_id"/>
+                            <field name="purchase_value" readonly="asset_id"/>
+                            <field name="useful_life_months" readonly="asset_id"/>
+                            <field name="paid_from_journal_id" readonly="asset_id"/>
+                            <field name="vendor_id" readonly="asset_id"/>
+                            <field name="asset_id" readonly="1"/>
+                            <field name="asset_state" invisible="not asset_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Exercises" name="exercises"><field name="exercise_ids"/></page>
+                        <page string="Maintenance Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_machine" model="ir.actions.act_window">
+        <field name="name">Machines &amp; Equipment</field>
+        <field name="res_model">gym.machine</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- Exercises -->
+    <record id="view_gym_exercise_list" model="ir.ui.view">
+        <field name="name">gym.exercise.list</field>
+        <field name="model">gym.exercise</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="muscle"/>
+                <field name="level"/>
+                <field name="machine_ids" widget="many2many_tags"/>
+                <field name="default_sets"/>
+                <field name="default_reps"/>
+                <field name="machine_ready" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_exercise_form" model="ir.ui.view">
+        <field name="name">gym.exercise.form</field>
+        <field name="model">gym.exercise</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Bench Press"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="muscle"/>
+                            <field name="level"/>
+                            <field name="machine_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="default_sets"/>
+                            <field name="default_reps"/>
+                            <field name="rest_seconds"/>
+                            <field name="video_url" widget="url"/>
+                        </group>
+                    </group>
+                    <field name="instructions" placeholder="How to do it, safety tips..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gym_exercise_search" model="ir.ui.view">
+        <field name="name">gym.exercise.search</field>
+        <field name="model">gym.exercise</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="machine_ids"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_muscle" string="Muscle Group" context="{'group_by': 'muscle'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_gym_exercise" model="ir.actions.act_window">
+        <field name="name">Exercises</field>
+        <field name="res_model">gym.exercise</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_g_muscle': 1}</field>
+    </record>
+
+    <!-- Workout plans -->
+    <record id="view_gym_workout_plan_list" model="ir.ui.view">
+        <field name="name">gym.workout.plan.list</field>
+        <field name="model">gym.workout.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="goal"/>
+                <field name="level"/>
+                <field name="weeks"/>
+                <field name="days_per_week"/>
+                <field name="trainer_id"/>
+                <field name="member_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_workout_plan_form" model="ir.ui.view">
+        <field name="name">gym.workout.plan.form</field>
+        <field name="model">gym.workout.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Fat Burn – 8 weeks"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="goal"/>
+                            <field name="level"/>
+                            <field name="trainer_id"/>
+                        </group>
+                        <group>
+                            <field name="weeks"/>
+                            <field name="days_per_week"/>
+                            <field name="member_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Weekly Schedule" name="schedule">
+                            <field name="line_ids" context="{'default_plan_id': id}">
+                                <list editable="bottom">
+                                    <field name="weekday"/>
+                                    <field name="focus"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="exercise_id"/>
+                                    <field name="machine_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="sets"/>
+                                    <field name="reps"/>
+                                    <field name="rest_seconds"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Machines Used" name="machines">
+                            <field name="machine_ids" readonly="1">
+                                <list><field name="name"/><field name="zone"/><field name="state" widget="badge"/></list>
+                            </field>
+                        </page>
+                        <page string="Description" name="desc"><field name="description"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_workout_plan" model="ir.actions.act_window">
+        <field name="name">Workout Plans</field>
+        <field name="res_model">gym.workout.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Member schedule -->
+    <record id="view_gym_member_session_calendar" model="ir.ui.view">
+        <field name="name">gym.member.session.calendar</field>
+        <field name="model">gym.member.session</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date" mode="month" color="member_id" quick_create="0" event_open_popup="1">
+                <field name="member_id" filters="1"/>
+                <field name="plan_id"/>
+                <field name="exercises_text"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_gym_member_session_list" model="ir.ui.view">
+        <field name="name">gym.member.session.list</field>
+        <field name="model">gym.member.session</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'" decoration-danger="state == 'missed'">
+                <field name="date"/>
+                <field name="weekday"/>
+                <field name="week"/>
+                <field name="member_id"/>
+                <field name="plan_id"/>
+                <field name="trainer_id" optional="show"/>
+                <field name="exercises_text" optional="show"/>
+                <field name="state" widget="badge"/>
+                <button name="action_done" type="object" string="Done" icon="fa-check" invisible="state != 'planned'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_member_session_form" model="ir.ui.view">
+        <field name="name">gym.member.session.form</field>
+        <field name="model">gym.member.session</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Mark Done" class="btn-primary" invisible="state != 'planned'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group><field name="member_id"/><field name="date"/><field name="weekday"/></group>
+                        <group><field name="plan_id"/><field name="week"/><field name="trainer_id"/></group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list><field name="exercise_id"/><field name="machine_ids" widget="many2many_tags"/>
+                            <field name="sets"/><field name="reps"/><field name="rest_seconds"/></list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gym_member_session_search" model="ir.ui.view">
+        <field name="name">gym.member.session.search</field>
+        <field name="model">gym.member.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="trainer_id"/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+                <filter name="missed" string="Missed" domain="[('state', '=', 'missed')]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_gym_member_session" model="ir.actions.act_window">
+        <field name="name">Training Schedule</field>
+        <field name="res_model">gym.member.session</field>
+        <field name="view_mode">calendar,list,form</field>
+    </record>
+
+    <!-- Diet plans -->
+    <record id="view_gym_diet_plan_list" model="ir.ui.view">
+        <field name="name">gym.diet.plan.list</field>
+        <field name="model">gym.diet.plan</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="goal"/>
+                <field name="calories"/>
+                <field name="protein"/>
+                <field name="carbs"/>
+                <field name="fat"/>
+                <field name="member_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_diet_plan_form" model="ir.ui.view">
+        <field name="name">gym.diet.plan.form</field>
+        <field name="model">gym.diet.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Lean 1800 kcal"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="goal"/>
+                            <field name="trainer_id"/>
+                            <field name="water_liters"/>
+                        </group>
+                        <group>
+                            <field name="calories"/>
+                            <field name="protein"/>
+                            <field name="carbs"/>
+                            <field name="fat"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Meals" name="meals">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="meal"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="food"/>
+                                    <field name="quantity"/>
+                                    <field name="calories" sum="kcal"/>
+                                    <field name="protein" sum="g"/>
+                                    <field name="carbs" sum="g"/>
+                                    <field name="fat" sum="g"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Guidelines" name="notes"><field name="notes"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_diet_plan" model="ir.actions.act_window">
+        <field name="name">Diet Plans</field>
+        <field name="res_model">gym.diet.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Membership & plan additions -->
+    <record id="view_gym_membership_form_training" model="ir.ui.view">
+        <field name="name">gym.membership.form.training</field>
+        <field name="model">gym.membership</field>
+        <field name="inherit_id" ref="sawatech_gym.view_gym_membership_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_schedule" type="object" class="oe_stat_button" icon="fa-calendar"
+                        invisible="not session_count">
+                    <field name="session_count" widget="statinfo" string="Training Days"/>
+                </button>
+            </div>
+            <field name="plan_id" position="after">
+                <field name="trainer_id"/>
+                <field name="workout_plan_id"/>
+                <field name="diet_plan_id"/>
+            </field>
+            <notebook position="inside">
+                <page string="Training &amp; Diet" name="training">
+                    <div class="mb-2">
+                        <button name="action_generate_schedule" type="object" string="Create / Refresh Training Schedule"
+                                class="btn-primary me-2" invisible="not workout_plan_id"/>
+                        <button name="action_print_program" type="object" string="Print Member Program" class="btn-secondary"
+                                invisible="not workout_plan_id and not diet_plan_id"/>
+                    </div>
+                    <field name="session_ids" readonly="1">
+                        <list limit="14" decoration-success="state == 'done'" decoration-danger="state == 'missed'">
+                            <field name="date"/><field name="weekday"/><field name="week"/>
+                            <field name="exercises_text"/><field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="commission_amount" invisible="not trainer_id"/>
+                        <field name="commission_payout_id" invisible="not commission_payout_id"/>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    <record id="view_gym_plan_form_training" model="ir.ui.view">
+        <field name="name">gym.plan.form.training</field>
+        <field name="model">gym.plan</field>
+        <field name="inherit_id" ref="sawatech_gym.view_gym_plan_form"/>
+        <field name="arch" type="xml">
+            <field name="price" position="after">
+                <field name="workout_plan_id"/>
+                <field name="diet_plan_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

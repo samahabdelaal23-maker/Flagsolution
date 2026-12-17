@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gym_trainer_form" model="ir.ui.view">
+        <field name="name">gym.trainer.form</field>
+        <field name="model">gym.trainer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_employee" type="object" class="oe_stat_button" icon="fa-id-card-o" string="Employee"/>
+                        <button class="oe_stat_button" icon="fa-users" disabled="1">
+                            <field name="member_count" widget="statinfo" string="Members"/>
+                        </button>
+                    </div>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Trainer name"/></h1>
+                        <field name="job_title"/>
+                    </div>
+                    <group>
+                        <group string="Staff">
+                            <field name="phone" widget="phone"/>
+                            <field name="specialties"/>
+                            <field name="joining_date"/>
+                            <field name="user_id"/>
+                            <field name="employee_id" readonly="1"/>
+                        </group>
+                        <group string="Pay">
+                            <field name="monthly_salary"/>
+                            <field name="membership_commission"/>
+                            <field name="pt_commission"/>
+                            <field name="class_fee"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payouts" name="payouts">
+                            <field name="payout_ids" readonly="1">
+                                <list>
+                                    <field name="date_from"/>
+                                    <field name="salary"/>
+                                    <field name="membership_commission"/>
+                                    <field name="pt_commission"/>
+                                    <field name="class_fees"/>
+                                    <field name="total" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Workout Plans" name="plans">
+                            <field name="workout_plan_ids" readonly="1">
+                                <list><field name="name"/><field name="goal"/><field name="level"/><field name="weeks"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_gym_trainer_kanban" model="ir.ui.view">
+        <field name="name">gym.trainer.kanban</field>
+        <field name="model">gym.trainer</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_aside_full"><field name="image_128" widget="image" class="o_kanban_image_fill w-100"/></aside>
+                        <main class="ms-2">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="job_title" class="text-muted"/>
+                            <field name="specialties"/>
+                            <div class="small"><i class="fa fa-users me-1" title="Members"/><field name="member_count"/></div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_gym_payout_list" model="ir.ui.view">
+        <field name="name">gym.trainer.payout.list</field>
+        <field name="model">gym.trainer.payout</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="trainer_id"/>
+                <field name="date_from"/>
+                <field name="salary" sum="Total"/>
+                <field name="membership_commission" sum="Total"/>
+                <field name="pt_commission" sum="Total"/>
+                <field name="class_fees" sum="Total"/>
+                <field name="bonus" optional="hide"/>
+                <field name="deduction" optional="hide"/>
+                <field name="total" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-info="state == 'posted'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_gym_payout_form" model="ir.ui.view">
+        <field name="name">gym.trainer.payout.form</field>
+        <field name="model">gym.trainer.payout</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_compute" type="object" string="Calculate" invisible="state != 'draft'"/>
+                    <button name="action_post" type="object" string="Post to Accounting" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Pay" class="btn-success" invisible="state != 'posted'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('paid', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="trainer_id" readonly="state != 'draft'"/>
+                            <field name="employee_id"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="pay_journal_id" readonly="state == 'paid'"/>
+                        </group>
+                        <group class="oe_subtotal_footer">
+                            <field name="salary" readonly="state != 'draft'"/>
+                            <field name="membership_commission"/>
+                            <field name="pt_commission"/>
+                            <field name="class_fees"/>
+                            <field name="bonus" readonly="state != 'draft'"/>
+                            <field name="deduction" readonly="state != 'draft'"/>
+                            <field name="total" class="oe_subtotal_footer_separator"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Subscriptions" name="subs">
+                            <field name="membership_ids" readonly="1">
+                                <list><field name="name"/><field name="member_id"/><field name="plan_id"/>
+                                    <field name="amount"/><field name="commission_amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/></list>
+                            </field>
+                        </page>
+                        <page string="PT Sessions" name="pt">
+                            <field name="pt_session_ids" readonly="1">
+                                <list><field name="date"/><field name="member_id"/><field name="state"/>
+                                    <field name="commission" sum="Total"/><field name="currency_id" column_invisible="1"/></list>
+                            </field>
+                        </page>
+                        <page string="Classes" name="classes">
+                            <field name="class_ids" readonly="1">
+                                <list><field name="name"/><field name="start"/><field name="booked_count"/></list>
+                            </field>
+                        </page>
+                        <page string="Accounting" name="acc">
+                            <group>
+                                <field name="move_id"/>
+                                <field name="payment_move_id"/>
+                                <field name="note"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_gym_payout" model="ir.actions.act_window">
+        <field name="name">Trainer Payroll</field>
+        <field name="res_model">gym.trainer.payout</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_gym_payout_generate" model="ir.actions.server">
+        <field name="name">Prepare This Month's Payroll</field>
+        <field name="model_id" ref="model_gym_trainer_payout"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_generate_month()</field>
+    </record>
+</odoo>
