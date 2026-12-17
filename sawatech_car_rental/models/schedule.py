@@ -48,4 +48,30 @@ class RentalSchedule(models.Model):
 
     def action_open_invoice(self):
         self.ensure_one()
+        if not self.invoice_id:
+            raise UserError(_('%s has no invoice yet. Use "Create Invoice" first.', self.name))
         return self.contract_id._action_open_invoices(self.invoice_id)
+
+    def action_open_line(self):
+        """Click on a line: an invoiced month opens its invoice, a planned month opens the line
+        (with its Create Invoice button)."""
+        self.ensure_one()
+        if self.invoice_id:
+            return self.action_open_invoice()
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'views': [(self.env.ref('sawatech_car_rental.view_rental_schedule_form').id, 'form')],
+            'target': 'current',
+        }
+
+    def action_invoice_selected(self):
+        """List action: invoice every selected month that is still planned, then show the invoices."""
+        lines = self.filtered(lambda s: s.state == 'planned')
+        if not lines:
+            raise UserError(_('The selected months are already invoiced or cancelled.'))
+        lines.action_invoice_now()
+        moves = self.mapped('invoice_id').sorted('id')
+        return self.env['sawa.rental.contract']._action_open_invoices(moves)
