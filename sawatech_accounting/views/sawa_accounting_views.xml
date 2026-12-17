@@ -62,6 +62,25 @@
         <field name="path">aged-payable</field>
     </record>
 
+    <record id="action_sawa_report_cf" model="ir.actions.client">
+        <field name="name">Cash Flow Statement</field>
+        <field name="tag">sawa_financial_report</field>
+        <field name="context">{'sawa_report': 'cf'}</field>
+        <field name="path">cash-flow</field>
+    </record>
+    <record id="action_sawa_report_es" model="ir.actions.client">
+        <field name="name">Executive Summary</field>
+        <field name="tag">sawa_financial_report</field>
+        <field name="context">{'sawa_report': 'es'}</field>
+        <field name="path">executive-summary</field>
+    </record>
+    <record id="action_sawa_report_tax" model="ir.actions.client">
+        <field name="name">Tax Report</field>
+        <field name="tag">sawa_financial_report</field>
+        <field name="context">{'sawa_report': 'tax'}</field>
+        <field name="path">tax-report</field>
+    </record>
+
     <!-- point the existing menus to the new screens (restored on uninstall) -->
     <function model="sawa.financial.report" name="_sawa_link_menus"/>
 </odoo>
