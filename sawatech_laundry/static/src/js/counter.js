@@ -15,7 +15,7 @@ export class SawaLaundryCounter extends Component {
         this.action = useService("action");
         this.notification = useService("notification");
         this.state = useState({
-            data: null, service: null, category: "all", lines: [], speed: "normal", paidNow: false,
+            data: null, service: null, category: "all", lines: [], speed: "normal", paidNow: false, payMethod: "cash",
             partner: null, customerOpen: false, query: "", results: [], newName: "", newPhone: "",
             saving: false, done: null,
         });
@@ -94,7 +94,7 @@ export class SawaLaundryCounter extends Component {
     }
     clearAll() {
         Object.assign(this.state, { lines: [], partner: null, newName: "", newPhone: "", query: "", results: [],
-            speed: "normal", paidNow: false, customerOpen: false });
+            speed: "normal", paidNow: false, payMethod: "cash", customerOpen: false });
     }
 
     // ------------------------------------------------------------ customer
@@ -137,6 +137,7 @@ export class SawaLaundryCounter extends Component {
                 new_partner: { name: this.state.newName, phone: this.state.newPhone || this.state.query },
                 speed: this.state.speed,
                 paid_now: this.state.paidNow,
+                pay_method: this.state.payMethod,
                 lines: this.state.lines.map((l) => ({ type_id: l.typeId, service_id: l.serviceId, qty: l.qty })),
             }]);
             this.state.done = res;
