@@ -1,7 +1,7 @@
 {
     'name': 'SawaTech Accounting',
     'summary': 'Grouped chart of accounts with automatic codes, on-screen financial reports and a new accounting dashboard',
-    'version': '18.0.1.2.1',
+    'version': '18.0.1.3.0',
     'category': 'Accounting/Accounting',
     'author': 'SawaTech',
     'license': 'LGPL-3',
