@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_carservice_job" model="ir.actions.report">
+        <field name="name">Job Card</field>
+        <field name="model">carservice.job</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_car_service.job_card</field>
+        <field name="report_file">sawatech_car_service.job_card</field>
+        <field name="print_report_name">'Job Card - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_carservice_job"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="job_card">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px">
+                        <div class="d-flex justify-content-between align-items-end mb-3">
+                            <div>
+                                <h3 class="mb-0">Job Card <span t-field="o.name"/></h3>
+                                <div class="text-muted"><span t-field="o.state"/></div>
+                            </div>
+                            <div class="text-end">
+                                <div>Received: <span t-field="o.date_in"/></div>
+                                <div t-if="o.date_promised">Promised: <span t-field="o.date_promised"/></div>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <tr>
+                                <th style="width:18%">Customer</th><td><span t-field="o.partner_id"/></td>
+                                <th style="width:18%">Phone</th><td><span t-esc="o.partner_id.mobile or o.partner_id.phone or ''"/></td>
+                            </tr>
+                            <tr>
+                                <th>Car</th><td><b t-field="o.vehicle_id.plate"/> · <span t-field="o.vehicle_id.make"/> <span t-field="o.vehicle_id.model"/> <span t-esc="o.vehicle_id.year or ''"/></td>
+                                <th>Odometer</th><td><span t-esc="'{:,}'.format(o.odometer_in or 0)"/> km · Fuel <span t-field="o.fuel_level"/></td>
+                            </tr>
+                            <tr>
+                                <th>Advisor</th><td><span t-field="o.advisor_id"/></td>
+                                <th>Technician</th><td><span t-field="o.technician_id"/></td>
+                            </tr>
+                        </table>
+                        <div t-if="o.complaint" class="mb-2"><b>Customer request:</b> <span t-field="o.complaint"/></div>
+                        <table class="table table-sm">
+                            <thead><tr><th>Service / Part</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.service_line_ids" t-as="l">
+                                    <td t-esc="l.name or l.service_type_id.name"/><td class="text-end">1</td>
+                                    <td class="text-end" t-esc="'%.3f' % l.price"/><td class="text-end" t-esc="'%.3f' % l.price"/>
+                                </tr>
+                                <tr t-foreach="o.part_line_ids" t-as="p">
+                                    <td><span t-esc="p.name"/><span t-if="p.source == 'customer'" class="text-muted"> (customer's part)</span></td>
+                                    <td class="text-end" t-esc="'%g' % p.qty"/>
+                                    <td class="text-end" t-esc="'%.3f' % p.price_unit"/><td class="text-end" t-esc="'%.3f' % p.subtotal"/>
+                                </tr>
+                                <tr t-if="o.discount"><td colspan="3">Discount</td><td class="text-end" t-esc="'-%.3f' % o.discount"/></tr>
+                            </tbody>
+                            <tfoot>
+                                <tr><th colspan="3" class="text-end">Total</th><th class="text-end"><span t-field="o.amount_total"/></th></tr>
+                            </tfoot>
+                        </table>
+                        <t t-set="checks" t-value="o.check_line_ids.filtered(lambda c: c.status)"/>
+                        <div t-if="checks" class="mb-2">
+                            <b>Inspection:</b>
+                            <t t-foreach="checks" t-as="c"><span class="me-3"><span t-field="c.item_id"/>: <span t-field="c.status"/><t t-if="c.note"> (<span t-field="c.note"/>)</t></span></t>
+                        </div>
+                        <div t-if="o.diagnosis" class="mb-2"><b>Findings:</b> <span t-field="o.diagnosis"/></div>
+                        <div t-if="o.recommendation" class="mb-2"><b>Recommended later:</b> <span t-field="o.recommendation"/></div>
+                        <div t-if="o.next_service_date" class="mb-2"><b>Next service:</b> <span t-field="o.next_service_date"/>
+                            <t t-if="o.next_service_km"> or at <span t-esc="'{:,}'.format(o.next_service_km)"/> km</t></div>
+                        <div class="row mt-5">
+                            <div class="col-6">Customer signature: ____________________</div>
+                            <div class="col-6 text-end">Workshop: ____________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
