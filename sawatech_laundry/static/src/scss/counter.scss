@@ -88,6 +88,9 @@
     .o_lc_new_title { font-weight: 700; color: #23324d; font-size: 16px; }
     .o_lc_done { text-align: center; > i { font-size: 80px; color: #2e9d5b; } }
     .o_lc_done_no { font-size: 40px; font-weight: 800; color: #23324d; letter-spacing: .04em; margin: 4px 0; }
+    .o_lc_method { margin-top: 0; button.active { border-color: #1e63d6; background: #1e63d6; } }
+    .o_lc_done_inv { display: inline-block; margin: 2px 0 8px; padding: 6px 14px; border-radius: 20px; background: #fff3df; color: #a76300; font-weight: 700;
+        &.paid { background: #e8f8ef; color: #1f6b3f; } }
     .o_lc_done_sub { font-size: 17px; color: #5a6680; margin-bottom: 18px; }
     .o_lc_done_btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
