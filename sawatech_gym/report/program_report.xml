@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_member_program" model="ir.actions.report">
+        <field name="name">Member Program</field>
+        <field name="model">gym.membership</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sawatech_gym.member_program</field>
+        <field name="report_file">sawatech_gym.member_program</field>
+        <field name="print_report_name">'Program - %s' % object.member_id.name</field>
+        <field name="binding_model_id" ref="model_gym_membership"/>
+        <field name="binding_type">report</field>
+    </record>
+    <template id="member_program">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size:13px">
+                        <h3>Training Program – <span t-field="o.member_id"/></h3>
+                        <div class="text-muted mb-3">
+                            <span t-field="o.plan_id"/> · <span t-field="o.date_start"/> → <span t-field="o.date_end"/>
+                            <t t-if="o.trainer_id"> · Trainer: <span t-field="o.trainer_id"/></t>
+                        </div>
+                        <t t-if="o.workout_plan_id">
+                            <h5><span t-field="o.workout_plan_id"/> (<span t-field="o.workout_plan_id.weeks"/> weeks · <span t-field="o.workout_plan_id.level"/>)</h5>
+                            <t t-set="days" t-value="sorted(set(o.workout_plan_id.line_ids.mapped('day_order')))"/>
+                            <t t-foreach="days" t-as="d">
+                                <t t-set="dl" t-value="o.workout_plan_id.line_ids.filtered(lambda l: l.day_order == d)"/>
+                                <div class="mt-2 fw-bold"><span t-field="dl[0].weekday"/><t t-if="dl[0].focus"> – <span t-esc="dl[0].focus"/></t></div>
+                                <table class="table table-sm table-bordered mb-1">
+                                    <thead><tr><th>Exercise</th><th>Machine</th><th class="text-center">Sets</th><th class="text-center">Reps</th><th class="text-center">Rest</th></tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="dl" t-as="l">
+                                            <td t-esc="l.exercise_id.name"/>
+                                            <td t-esc="', '.join(l.exercise_id.machine_ids.mapped('name')) or '-'"/>
+                                            <td class="text-center" t-esc="l.sets"/>
+                                            <td class="text-center" t-esc="l.reps"/>
+                                            <td class="text-center"><t t-esc="l.rest_seconds"/>s</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </t>
+                        <t t-if="o.diet_plan_id">
+                            <h5 class="mt-4">Diet: <span t-field="o.diet_plan_id"/></h5>
+                            <div class="text-muted mb-1"><span t-esc="o.diet_plan_id.calories"/> kcal · Protein <span t-esc="o.diet_plan_id.protein"/> g · Carbs <span t-esc="o.diet_plan_id.carbs"/> g · Fat <span t-esc="o.diet_plan_id.fat"/> g · Water <span t-esc="o.diet_plan_id.water_liters"/> L</div>
+                            <table class="table table-sm table-bordered">
+                                <thead><tr><th>Meal</th><th>Food</th><th>Quantity</th><th class="text-end">kcal</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.diet_plan_id.line_ids" t-as="l">
+                                        <td><span t-field="l.meal"/></td><td t-esc="l.food"/><td t-esc="l.quantity or ''"/>
+                                        <td class="text-end" t-esc="l.calories"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div t-if="o.diet_plan_id.notes"><span t-field="o.diet_plan_id.notes"/></div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
