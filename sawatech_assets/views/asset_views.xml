@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sawa_asset_category_list" model="ir.ui.view">
+        <field name="name">sawa.asset.category.list</field>
+        <field name="model">sawa.asset.category</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="useful_life_months"/>
+                <field name="salvage_percent"/>
+                <field name="account_asset_id"/>
+                <field name="account_depreciation_id"/>
+                <field name="account_expense_id"/>
+                <field name="asset_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_sawa_asset_category_form" model="ir.ui.view">
+        <field name="name">sawa.asset.category.form</field>
+        <field name="model">sawa.asset.category</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Gym Equipment"/></h1></div>
+                    <group>
+                        <group string="Depreciation">
+                            <field name="useful_life_months"/>
+                            <field name="salvage_percent"/>
+                            <field name="journal_id"/>
+                        </group>
+                        <group string="Accounts" >
+                            <field name="account_asset_id"/>
+                            <field name="account_depreciation_id"/>
+                            <field name="account_expense_id"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">Leave the accounts empty to have them created automatically.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_sawa_asset_category" model="ir.actions.act_window">
+        <field name="name">Asset Categories</field>
+        <field name="res_model">sawa.asset.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_sawa_asset_list" model="ir.ui.view">
+        <field name="name">sawa.asset.list</field>
+        <field name="model">sawa.asset</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'disposed'" decoration-info="state == 'draft'">
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="acquisition_date"/>
+                <field name="original_value" sum="Total"/>
+                <field name="depreciated_value" sum="Total"/>
+                <field name="book_value" sum="Total"/>
+                <field name="monthly_depreciation" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'running'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_sawa_asset_form" model="ir.ui.view">
+        <field name="name">sawa.asset.form</field>
+        <field name="model">sawa.asset</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm &amp; Start Depreciation" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="compute_board" type="object" string="Recompute Board" invisible="state not in ('draft', 'running')"/>
+                    <button name="action_post_due" type="object" string="Post Due Depreciation" invisible="state != 'running'"/>
+                    <button name="action_dispose" type="object" string="Dispose / Sell" invisible="state not in ('running', 'closed')"
+                            confirm="Post the disposal of this asset? Fill the disposal date and sale price first if it was sold."/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'running'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-book"
+                                string="Journal Entries" invisible="state == 'draft'"/>
+                    </div>
+                    <field name="image_128" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Treadmill T-900"/></h1>
+                        <field name="code" placeholder="Reference / serial no."/>
+                    </div>
+                    <group>
+                        <group string="Purchase">
+                            <field name="category_id" readonly="state != 'draft'"/>
+                            <field name="acquisition_date" readonly="state != 'draft'"/>
+                            <field name="original_value" readonly="state != 'draft'"/>
+                            <field name="purchase_mode" readonly="state != 'draft'"/>
+                            <field name="payment_journal_id" invisible="purchase_mode != 'paid'" readonly="state != 'draft'"/>
+                            <field name="partner_id" required="purchase_mode == 'credit'" readonly="state != 'draft'"/>
+                            <field name="purchase_move_id" invisible="not purchase_move_id"/>
+                        </group>
+                        <group string="Depreciation">
+                            <field name="useful_life_months" readonly="state != 'draft'"/>
+                            <field name="salvage_value" readonly="state != 'draft'"/>
+                            <field name="first_depreciation_date" readonly="state != 'draft'"/>
+                            <field name="monthly_depreciation"/>
+                            <field name="depreciated_value"/>
+                            <field name="book_value" class="fw-bold"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Depreciation Board" name="board">
+                            <field name="line_ids" readonly="1">
+                                <list decoration-success="posted" decoration-muted="not posted">
+                                    <field name="date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="cumulative"/>
+                                    <field name="remaining"/>
+                                    <field name="posted"/>
+                                    <field name="move_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Disposal" name="disposal" invisible="state == 'draft'">
+                            <group>
+                                <field name="disposal_date" readonly="state == 'disposed'"/>
+                                <field name="sale_amount" readonly="state == 'disposed'"/>
+                                <field name="sale_journal_id" invisible="not sale_amount" readonly="state == 'disposed'"/>
+                                <field name="disposal_move_id" invisible="not disposal_move_id"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_sawa_asset_search" model="ir.ui.view">
+        <field name="name">sawa.asset.search</field>
+        <field name="model">sawa.asset</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category_id"/>
+                <filter name="running" string="Running" domain="[('state', '=', 'running')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="disposed" string="Disposed" domain="[('state', '=', 'disposed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_cat" string="Category" context="{'group_by': 'category_id'}"/>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sawa_asset" model="ir.actions.act_window">
+        <field name="name">Fixed Assets</field>
+        <field name="res_model">sawa.asset</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_sawa_assets" name="Fixed Assets" parent="account.menu_finance_entries" sequence="60"
+              action="action_sawa_asset" groups="account.group_account_invoice"/>
+    <menuitem id="menu_sawa_asset_categories" name="Asset Categories" parent="account.menu_finance_configuration"
+              sequence="60" action="action_sawa_asset_category" groups="account.group_account_manager"/>
+</odoo>
