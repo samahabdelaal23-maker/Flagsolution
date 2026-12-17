@@ -292,3 +292,22 @@ msgstr "نفس اليوم"
 #. odoo-python
 msgid "Counter"
 msgstr "الكاشير"
+
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+msgid "Cash"
+msgstr "نقدًا"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+msgid "Card"
+msgstr "بطاقة"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+msgid "Paid"
+msgstr "مدفوع"
