@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The SawaTech site is a book: a cover with the company name, then pages that turn on click,
+         on the arrow keys, on the mouse wheel and on a swipe. Text comes in twin spans:
+         .sw-en (English) and .sw-ar (Arabic); the language button switches them and turns the book
+         round so Arabic reads right to left. -->
+
+    <template id="book_page_foot" name="SawaTech book page footer">
+        <div class="sw-pg-foot"><span>SawaTech</span><span class="sw-pg-no" data-sw-pgno=""/></div>
+    </template>
+
+    <template id="site_page" name="SawaTech Home">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="pageName" t-value="'sawatech'"/>
+            <t t-set="products" t-value="request.env['sawatech.site.product'].sudo().search([])"/>
+            <t t-set="featured" t-value="products[:1]"/>
+            <t t-set="rest" t-value="list(products[1:]) + [False]"/>
+            <t t-set="sent" t-value="request.params.get('sent')"/>
+            <div id="wrap" class="oe_structure_not_nearest">
+            <div id="sawa-site" class="sw-lang-en" dir="ltr" t-att-data-sent="sent or ''">
+                <script>
+                    (function () {
+                        var el = document.getElementById('sawa-site');
+                        var lang = null;
+                        try { lang = window.localStorage.getItem('sawa_lang'); } catch (e) {}
+                        if (!lang) { lang = (navigator.language || 'en').slice(0, 2) === 'ar' ? 'ar' : 'en'; }
+                        el.className = 'sw-lang-' + lang;
+                        el.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+                    })();
+                </script>
+
+                <!-- ============ TOP BAR ============ -->
+                <header class="sw-header">
+                    <div class="sw-header-in">
+                        <a href="#" class="sw-brand" data-sw-goto="cover" aria-label="SawaTech">
+                            <img src="/sawatech_site/static/img/sawatech_logo_dark.png" alt="SawaTech" height="40"/>
+                        </a>
+                        <nav class="sw-nav" aria-label="Chapters">
+                            <a href="#" data-sw-goto="about"><span class="sw-en">About</span><span class="sw-ar">من نحن</span></a>
+                            <a href="#" data-sw-goto="services"><span class="sw-en">Services</span><span class="sw-ar">خدماتنا</span></a>
+                            <a href="#" data-sw-goto="products"><span class="sw-en">Products</span><span class="sw-ar">منتجاتنا</span></a>
+                            <a href="#" data-sw-goto="process"><span class="sw-en">How we work</span><span class="sw-ar">طريقة العمل</span></a>
+                        </nav>
+                        <div class="sw-header-actions">
+                            <button type="button" class="sw-lang-btn" data-sw-lang-toggle="" aria-label="Language">
+                                <span class="sw-en">العربية</span><span class="sw-ar">English</span>
+                            </button>
+                            <a href="#" class="sw-btn sw-btn-dark" data-sw-goto="contact">
+                                <span class="sw-en">Contact us</span><span class="sw-ar">تواصل معنا</span>
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- ============ THE BOOK ============ -->
+                <main class="sw-stage">
+                    <div class="sw-book-wrap" data-sw-book-wrap="">
+                    <div class="sw-book" data-sw-book="">
+
+                        <!-- cover -->
+                        <div class="sw-page sw-cover" data-density="hard" data-sw-key="cover">
+                            <div class="sw-pg-in">
+                                <div class="sw-cover-frame">
+                                    <img class="sw-cover-logo" src="/sawatech_site/static/img/sawatech_mark.png" alt=""/>
+                                    <div class="sw-cover-rule"/>
+                                    <h1>SawaTech</h1>
+                                    <p class="sw-cover-sub">
+                                        <span class="sw-en">IT Solutions &amp; Digital Transformation</span>
+                                        <span class="sw-ar">حلول تقنية وتحول رقمي</span>
+                                    </p>
+                                    <p class="sw-cover-tag">
+                                        <span class="sw-en">Your technology team, ready from day one.</span>
+                                        <span class="sw-ar">فريقك التقني، جاهز معك من أول يوم.</span>
+                                    </p>
+                                    <div class="sw-cover-open">
+                                        <span class="sw-en">Click to open</span><span class="sw-ar">اضغط لفتح الكتاب</span>
+                                        <i class="fa fa-hand-pointer-o"/>
+                                    </div>
+                                    <p class="sw-cover-place"><span class="sw-en">Muscat · Sultanate of Oman</span><span class="sw-ar">مسقط · سلطنة عُمان</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- welcome & contents -->
+                        <div class="sw-page" data-sw-key="contents">
+                            <div class="sw-pg-in">
+                                <p class="sw-eyebrow"><span class="sw-en">Welcome</span><span class="sw-ar">أهلًا بك</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">Starting a company, or growing one?</span>
+                                    <span class="sw-ar">تفتح شركة جديدة، أو تكبّر شركتك؟</span>
+                                </h2>
+                                <p class="sw-text">
+                                    <span class="sw-en">SawaTech becomes your IT team — ERP systems of any kind, websites, mobile apps
+                                        and ready-made systems for your industry. Turn the pages to meet us.</span>
+                                    <span class="sw-ar">سوا تك تصبح فريقك التقني — أنظمة ERP بكل أنواعها، ومواقع، وتطبيقات جوال،
+                                        وأنظمة جاهزة لمجال عملك. قلّب الصفحات لتتعرف علينا.</span>
+                                </p>
+                                <h3 class="sw-toc-title"><span class="sw-en">Contents</span><span class="sw-ar">المحتويات</span></h3>
+                                <ol class="sw-toc">
+                                    <li><a href="#" data-sw-goto="about"><b>I</b><span class="sw-en">About us</span><span class="sw-ar">من نحن</span><em data-sw-toc-no="about"/></a></li>
+                                    <li><a href="#" data-sw-goto="team"><b>II</b><span class="sw-en">Your IT team</span><span class="sw-ar">فريقك التقني</span><em data-sw-toc-no="team"/></a></li>
+                                    <li><a href="#" data-sw-goto="services"><b>III</b><span class="sw-en">Services</span><span class="sw-ar">خدماتنا</span><em data-sw-toc-no="services"/></a></li>
+                                    <li><a href="#" data-sw-goto="products"><b>IV</b><span class="sw-en">Ready-made systems</span><span class="sw-ar">الأنظمة الجاهزة</span><em data-sw-toc-no="products"/></a></li>
+                                    <li><a href="#" data-sw-goto="process"><b>V</b><span class="sw-en">How we work</span><span class="sw-ar">طريقة العمل</span><em data-sw-toc-no="process"/></a></li>
+                                    <li><a href="#" data-sw-goto="contact"><b>VI</b><span class="sw-en">Contact</span><span class="sw-ar">تواصل معنا</span><em data-sw-toc-no="contact"/></a></li>
+                                </ol>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- about -->
+                        <div class="sw-page" data-sw-key="about">
+                            <div class="sw-pg-in">
+                                <span class="sw-chapter">I</span>
+                                <p class="sw-eyebrow"><span class="sw-en">About us</span><span class="sw-ar">من نحن</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">Your IT team, without the overhead.</span>
+                                    <span class="sw-ar">فريقك التقني، من غير أعباء.</span>
+                                </h2>
+                                <p class="sw-text">
+                                    <span class="sw-en">SawaTech is a team of ERP, web and software specialists based in Muscat. We
+                                        work with companies of every size — from a new business that needs a whole IT team, to an
+                                        established one that needs extra hands for a project — at fair prices and with clear
+                                        timelines.</span>
+                                    <span class="sw-ar">سوا تك فريق متخصص في أنظمة ERP والمواقع والبرمجيات، مقره مسقط. نعمل مع
+                                        الشركات بكل أحجامها — من شركة جديدة تحتاج فريقًا تقنيًا كاملًا، إلى شركة قائمة تحتاج
+                                        أيادي إضافية لمشروع — بأسعار عادلة وجداول زمنية واضحة.</span>
+                                </p>
+                                <ul class="sw-ticks">
+                                    <li><span class="sw-en">We work on any ERP system, not just one</span><span class="sw-ar">نعمل على أي نظام ERP، لا نظام واحد فقط</span></li>
+                                    <li><span class="sw-en">One team for your system, website and app</span><span class="sw-ar">فريق واحد لنظامك وموقعك وتطبيقك</span></li>
+                                    <li><span class="sw-en">Training, user guides and video walkthroughs</span><span class="sw-ar">تدريب وأدلة استخدام وفيديوهات شرح</span></li>
+                                    <li><span class="sw-en">Arabic and English from day one</span><span class="sw-ar">عربي وإنجليزي من أول يوم</span></li>
+                                </ul>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- your IT team -->
+                        <div class="sw-page sw-page-dark" data-sw-key="team">
+                            <div class="sw-pg-in">
+                                <span class="sw-chapter">II</span>
+                                <p class="sw-eyebrow"><span class="sw-en">Starting a company?</span><span class="sw-ar">تفتح شركة جديدة؟</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">Skip hiring a tech department. We'll be your team.</span>
+                                    <span class="sw-ar">لا داعي لتوظيف قسم تقني كامل. نحن فريقك.</span>
+                                </h2>
+                                <p class="sw-text">
+                                    <span class="sw-en">From choosing and setting up your ERP, to your website, app and day-to-day
+                                        support — one team that grows with your business.</span>
+                                    <span class="sw-ar">من اختيار نظام ERP وتجهيزه، إلى موقعك وتطبيقك والدعم اليومي — فريق واحد
+                                        يكبر مع نشاطك.</span>
+                                </p>
+                                <div class="sw-facts">
+                                    <div><b>ERP</b><span class="sw-en">Odoo &amp; other systems</span><span class="sw-ar">أودو وأنظمة أخرى</span></div>
+                                    <div><b t-esc="len(products)"/><span class="sw-en">ready systems</span><span class="sw-ar">نظامًا جاهزًا</span></div>
+                                    <div><b>AR · EN</b><span class="sw-en">bilingual</span><span class="sw-ar">عربي وإنجليزي</span></div>
+                                    <div><b>24/7</b><span class="sw-en">support</span><span class="sw-ar">دعم</span></div>
+                                </div>
+                                <a href="#" class="sw-btn sw-btn-light" data-sw-goto="contact">
+                                    <span class="sw-en">Talk to us</span><span class="sw-ar">تواصل معنا</span>
+                                </a>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- services (1/2) -->
+                        <div class="sw-page" data-sw-key="services">
+                            <div class="sw-pg-in">
+                                <span class="sw-chapter">III</span>
+                                <p class="sw-eyebrow"><span class="sw-en">Services</span><span class="sw-ar">خدماتنا</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">Everything your business needs, under one roof.</span>
+                                    <span class="sw-ar">كل ما يحتاجه نشاطك، تحت سقف واحد.</span>
+                                </h2>
+                                <div class="sw-services">
+                                    <article class="sw-service">
+                                        <i class="fa fa-users"/>
+                                        <div><h3><span class="sw-en">A dedicated IT team</span><span class="sw-ar">فريق تقني لشركتك</span></h3>
+                                        <p><span class="sw-en">Developers, consultants and support for new and growing companies — without building a department.</span>
+                                           <span class="sw-ar">مطورون واستشاريون ودعم للشركات الجديدة والنامية — دون بناء قسم كامل.</span></p></div>
+                                    </article>
+                                    <article class="sw-service">
+                                        <i class="fa fa-cubes"/>
+                                        <div><h3><span class="sw-en">ERP implementation</span><span class="sw-ar">تطبيق أنظمة ERP</span></h3>
+                                        <p><span class="sw-en">Odoo and other ERP systems — accounting, sales, stock, HR and payroll set up around how you work.</span>
+                                           <span class="sw-ar">أودو وأنظمة ERP أخرى — المحاسبة والمبيعات والمخزون والموارد البشرية والرواتب مضبوطة على طريقة عملك.</span></p></div>
+                                    </article>
+                                    <article class="sw-service">
+                                        <i class="fa fa-globe"/>
+                                        <div><h3><span class="sw-en">Websites &amp; e-commerce</span><span class="sw-ar">مواقع ومتاجر إلكترونية</span></h3>
+                                        <p><span class="sw-en">Company websites and online shops, elegant and connected to your system.</span>
+                                           <span class="sw-ar">مواقع شركات ومتاجر إلكترونية بتصميم أنيق، مربوطة بنظامك.</span></p></div>
+                                    </article>
+                                </div>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- services (2/2) -->
+                        <div class="sw-page">
+                            <div class="sw-pg-in">
+                                <div class="sw-services sw-services-cont">
+                                    <article class="sw-service">
+                                        <i class="fa fa-code"/>
+                                        <div><h3><span class="sw-en">Development &amp; integrations</span><span class="sw-ar">تطوير وربط الأنظمة</span></h3>
+                                        <p><span class="sw-en">Custom modules, reports and dashboards, and links to stores, payment gateways and devices.</span>
+                                           <span class="sw-ar">موديولات وتقارير ولوحات مخصصة، وربط بالمتاجر وبوابات الدفع والأجهزة.</span></p></div>
+                                    </article>
+                                    <article class="sw-service">
+                                        <i class="fa fa-mobile"/>
+                                        <div><h3><span class="sw-en">Mobile apps</span><span class="sw-ar">تطبيقات الجوال</span></h3>
+                                        <p><span class="sw-en">Apps for your customers and staff, running on the data of your system.</span>
+                                           <span class="sw-ar">تطبيقات لعملائك وموظفيك، تعمل على بيانات نظامك.</span></p></div>
+                                    </article>
+                                    <article class="sw-service">
+                                        <i class="fa fa-life-ring"/>
+                                        <div><h3><span class="sw-en">Migration &amp; support</span><span class="sw-ar">نقل البيانات والدعم</span></h3>
+                                        <p><span class="sw-en">Your data moved safely from spreadsheets or old systems, then support and maintenance.</span>
+                                           <span class="sw-ar">نقل بياناتك بأمان من ملفات الإكسل أو الأنظمة القديمة، ثم الدعم والصيانة.</span></p></div>
+                                    </article>
+                                </div>
+                                <div class="sw-note">
+                                    <p class="sw-note-q">
+                                        <span class="sw-en">“Not sure where to start? Tell us how you work today — we'll recommend the right system and build the plan with you.”</span>
+                                        <span class="sw-ar">«لست متأكدًا من أين تبدأ؟ أخبرنا كيف تعمل اليوم، ونرشّح لك النظام المناسب ونبني الخطة معك.»</span>
+                                    </p>
+                                    <a href="#" class="sw-btn sw-btn-dark" data-sw-goto="contact">
+                                        <span class="sw-en">Book a free consultation</span><span class="sw-ar">احجز استشارة مجانية</span>
+                                    </a>
+                                </div>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- products: intro + featured system -->
+                        <div class="sw-page" data-sw-key="products">
+                            <div class="sw-pg-in">
+                                <span class="sw-chapter">IV</span>
+                                <p class="sw-eyebrow"><span class="sw-en">Ready-made systems</span><span class="sw-ar">الأنظمة الجاهزة</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">Systems for your industry.</span>
+                                    <span class="sw-ar">أنظمة لمجال عملك.</span>
+                                </h2>
+                                <p class="sw-text sw-text-sm">
+                                    <span class="sw-en">Each one runs on its own database. Watch the walkthrough or read the user guide.</span>
+                                    <span class="sw-ar">كل نظام يعمل على قاعدة بيانات مستقلة. شاهد فيديو الشرح أو اقرأ دليل الاستخدام.</span>
+                                </p>
+                                <t t-foreach="featured" t-as="p">
+                                    <t t-call="sawatech_site.book_product"><t t-set="big" t-value="True"/></t>
+                                </t>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- products, two per page -->
+                        <t t-foreach="range(0, len(rest), 2)" t-as="i">
+                            <div class="sw-page">
+                                <div class="sw-pg-in sw-pg-products">
+                                    <t t-foreach="rest[i:i + 2]" t-as="p">
+                                        <t t-if="not p">
+                                            <article class="sw-product sw-product-cta">
+                                                <h3><span class="sw-en">Another industry?</span><span class="sw-ar">مجال آخر؟</span></h3>
+                                                <p class="sw-product-desc">
+                                                    <span class="sw-en">We build and adapt systems for any business — tell us how you work and we shape the system around it.</span>
+                                                    <span class="sw-ar">نبني ونكيّف الأنظمة لأي نشاط — أخبرنا كيف تعمل، ونفصّل النظام على مقاسك.</span>
+                                                </p>
+                                                <a href="#" class="sw-btn sw-btn-light" data-sw-goto="contact">
+                                                    <span class="sw-en">Talk to us</span><span class="sw-ar">تحدّث معنا</span>
+                                                </a>
+                                            </article>
+                                        </t>
+                                        <t t-else="" t-call="sawatech_site.book_product"/>
+                                    </t>
+                                    <t t-call="sawatech_site.book_page_foot"/>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- how we work -->
+                        <div class="sw-page" data-sw-key="process">
+                            <div class="sw-pg-in">
+                                <span class="sw-chapter">V</span>
+                                <p class="sw-eyebrow"><span class="sw-en">How we work</span><span class="sw-ar">طريقة العمل</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">From first call to go-live.</span>
+                                    <span class="sw-ar">من أول مكالمة حتى التشغيل.</span>
+                                </h2>
+                                <ol class="sw-steps">
+                                    <li><b>1</b><div><h3><span class="sw-en">Listen</span><span class="sw-ar">نسمع</span></h3>
+                                        <p><span class="sw-en">We study how your business runs today and what slows it down.</span>
+                                           <span class="sw-ar">ندرس كيف يعمل نشاطك اليوم وما الذي يعطّله.</span></p></div></li>
+                                    <li><b>2</b><div><h3><span class="sw-en">Propose</span><span class="sw-ar">نقترح</span></h3>
+                                        <p><span class="sw-en">The right ERP, website or ready system — with a clear price and plan.</span>
+                                           <span class="sw-ar">النظام أو الموقع المناسب — بسعر وخطة واضحين.</span></p></div></li>
+                                    <li><b>3</b><div><h3><span class="sw-en">Build</span><span class="sw-ar">ننفّذ</span></h3>
+                                        <p><span class="sw-en">We set it up, move your data and add what is unique to you.</span>
+                                           <span class="sw-ar">نجهّز النظام وننقل بياناتك ونضيف ما يميّز عملك.</span></p></div></li>
+                                    <li><b>4</b><div><h3><span class="sw-en">Stay with you</span><span class="sw-ar">نبقى معك</span></h3>
+                                        <p><span class="sw-en">We train your team and support you after launch.</span>
+                                           <span class="sw-ar">ندرّب فريقك وندعمك بعد التشغيل.</span></p></div></li>
+                                </ol>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- contact details -->
+                        <div class="sw-page" data-sw-key="contact">
+                            <div class="sw-pg-in">
+                                <span class="sw-chapter">VI</span>
+                                <p class="sw-eyebrow"><span class="sw-en">Contact</span><span class="sw-ar">تواصل معنا</span></p>
+                                <h2 class="sw-title">
+                                    <span class="sw-en">Let's talk about your business.</span>
+                                    <span class="sw-ar">لنتحدث عن نشاطك.</span>
+                                </h2>
+                                <p class="sw-text">
+                                    <span class="sw-en">Tell us what you need — a whole IT team, an ERP, a website or one of our systems.
+                                        We reply within one working day.</span>
+                                    <span class="sw-ar">أخبرنا بما تحتاجه — فريق تقني كامل، أو نظام ERP، أو موقع، أو أحد أنظمتنا.
+                                        نرد عليك خلال يوم عمل.</span>
+                                </p>
+                                <ul class="sw-contact-list">
+                                    <li><i class="fa fa-whatsapp"/><a href="https://wa.me/96897496881" target="_blank" rel="noopener" dir="ltr">+968 9749 6881</a></li>
+                                    <li><i class="fa fa-envelope-o"/><a href="mailto:sawatech210@gmail.com">sawatech210@gmail.com</a></li>
+                                    <li><i class="fa fa-map-marker"/><span class="sw-en">Muscat, Sultanate of Oman</span><span class="sw-ar">مسقط، سلطنة عُمان</span></li>
+                                </ul>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- contact form -->
+                        <div class="sw-page" data-sw-key="form">
+                            <div class="sw-pg-in">
+                                <form class="sw-form" action="/sawatech/contact" method="post">
+                                    <h3 class="sw-form-title"><span class="sw-en">Send us a message</span><span class="sw-ar">أرسل لنا رسالة</span></h3>
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="lang" value="en" data-sw-lang-input=""/>
+                                    <div class="sw-trap" aria-hidden="true"><input type="text" name="website_url" tabindex="-1" autocomplete="off"/></div>
+                                    <div t-if="sent == '1'" class="sw-alert sw-alert-ok">
+                                        <span class="sw-en">Thank you — we received your message and will be in touch shortly.</span>
+                                        <span class="sw-ar">شكرًا لك — وصلتنا رسالتك وسنتواصل معك قريبًا.</span>
+                                    </div>
+                                    <div t-if="sent == '0'" class="sw-alert sw-alert-err">
+                                        <span class="sw-en">Please add your name and an email or phone number.</span>
+                                        <span class="sw-ar">من فضلك اكتب اسمك ورقم الهاتف أو البريد الإلكتروني.</span>
+                                    </div>
+                                    <div class="sw-form-grid">
+                                        <label><span class="sw-en">Your name *</span><span class="sw-ar">الاسم *</span>
+                                            <input type="text" name="name" required="required" maxlength="120"/></label>
+                                        <label><span class="sw-en">Company</span><span class="sw-ar">الشركة</span>
+                                            <input type="text" name="company" maxlength="120"/></label>
+                                        <label><span class="sw-en">Email</span><span class="sw-ar">البريد الإلكتروني</span>
+                                            <input type="email" name="email" maxlength="120"/></label>
+                                        <label><span class="sw-en">Phone / WhatsApp</span><span class="sw-ar">الهاتف / واتساب</span>
+                                            <input type="tel" name="phone" maxlength="40" dir="ltr"/></label>
+                                        <label class="sw-span2"><span class="sw-en">Interested in</span><span class="sw-ar">مهتم بـ</span>
+                                            <select name="product_id">
+                                                <option value="" data-en="An IT team / ERP / website" data-ar="فريق تقني / نظام ERP / موقع">An IT team / ERP / website</option>
+                                                <t t-foreach="products" t-as="p">
+                                                    <option t-att-value="p.id" t-att-data-en="p.name_en" t-att-data-ar="p.name_ar" t-esc="p.name_en"/>
+                                                </t>
+                                            </select></label>
+                                        <label class="sw-span2"><span class="sw-en">Message</span><span class="sw-ar">رسالتك</span>
+                                            <textarea name="message" rows="3" maxlength="4000"/></label>
+                                    </div>
+                                    <button type="submit" class="sw-btn sw-btn-dark">
+                                        <span class="sw-en">Send message</span><span class="sw-ar">إرسال</span>
+                                    </button>
+                                </form>
+                                <t t-call="sawatech_site.book_page_foot"/>
+                            </div>
+                        </div>
+
+                        <!-- back cover -->
+                        <div class="sw-page sw-cover sw-back" data-density="hard" data-sw-key="back">
+                            <div class="sw-pg-in">
+                                <div class="sw-cover-frame">
+                                    <img class="sw-cover-logo sw-back-logo" src="/sawatech_site/static/img/sawatech_logo_light.png" alt="SawaTech"/>
+                                    <p class="sw-cover-tag">
+                                        <span class="sw-en">Thank you for reading.</span><span class="sw-ar">شكرًا لقراءتك.</span>
+                                    </p>
+                                    <p class="sw-back-lines" dir="ltr">+968 9749 6881<br/>sawatech210@gmail.com</p>
+                                    <p class="sw-cover-place">© <t t-esc="datetime.date.today().year"/> SawaTech</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- controls -->
+                    <div class="sw-controls">
+                        <button type="button" class="sw-ctrl" data-sw-prev="" aria-label="Previous page"><i class="fa fa-angle-left"/></button>
+                        <span class="sw-ctrl-info" data-sw-info=""/>
+                        <button type="button" class="sw-ctrl" data-sw-next="" aria-label="Next page"><i class="fa fa-angle-right"/></button>
+                    </div>
+                    <p class="sw-hint">
+                        <span class="sw-en">Click a page, use the arrows or scroll to turn the pages</span>
+                        <span class="sw-ar">اضغط على الصفحة أو استخدم الأسهم أو التمرير لتقليب الصفحات</span>
+                    </p>
+                </main>
+
+                <!-- video player -->
+                <div class="sw-modal" role="dialog" aria-modal="true" hidden="hidden" data-sw-modal="">
+                    <div class="sw-modal-box">
+                        <div class="sw-modal-head">
+                            <b data-sw-modal-title=""/>
+                            <div class="sw-modal-langs">
+                                <button type="button" data-sw-video-lang="ar">العربية</button>
+                                <button type="button" data-sw-video-lang="en">English</button>
+                            </div>
+                            <button type="button" class="sw-modal-close" data-sw-close="" aria-label="Close">×</button>
+                        </div>
+                        <div class="sw-modal-body" data-sw-modal-body=""/>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="book_product" name="SawaTech book product">
+        <article t-att-class="'sw-product' + (' sw-product-big' if big else '')">
+            <div class="sw-product-top">
+                <span class="sw-product-icon">
+                    <img t-att-src="'/sawatech_site/static/img/products/%s.svg' % p.icon" alt="" width="34" height="34"/>
+                </span>
+                <div>
+                    <h3><span class="sw-en" t-esc="p.name_en"/><span class="sw-ar" t-esc="p.name_ar"/></h3>
+                    <p class="sw-product-tag"><span class="sw-en" t-esc="p.tagline_en"/><span class="sw-ar" t-esc="p.tagline_ar"/></p>
+                </div>
+            </div>
+            <p class="sw-product-desc"><span class="sw-en" t-esc="p.description_en"/><span class="sw-ar" t-esc="p.description_ar"/></p>
+            <ul class="sw-features sw-en"><li t-foreach="p._lines('en')" t-as="f" t-esc="f"/></ul>
+            <ul class="sw-features sw-ar"><li t-foreach="p._lines('ar')" t-as="f" t-esc="f"/></ul>
+            <button t-if="big and p.poster_url and p.has_video" type="button" class="sw-product-poster sw-icon-video"
+                    t-att-data-video-en="p.video_en_url or p.video_ar_url" t-att-data-video-ar="p.video_ar_url or p.video_en_url"
+                    t-att-data-title-en="p.name_en" t-att-data-title-ar="p.name_ar">
+                <img t-att-src="p.poster_url" alt=""/>
+                <span class="sw-play"><i class="fa fa-play"/></span>
+            </button>
+            <div class="sw-product-actions">
+                <button t-if="p.has_video" type="button" class="sw-icon-btn sw-icon-video"
+                        t-att-data-video-en="p.video_en_url or p.video_ar_url" t-att-data-video-ar="p.video_ar_url or p.video_en_url"
+                        t-att-data-title-en="p.name_en" t-att-data-title-ar="p.name_ar">
+                    <i class="fa fa-play"/><span class="sw-en">Watch video</span><span class="sw-ar">شاهد الفيديو</span>
+                </button>
+                <span t-else="" class="sw-icon-btn sw-icon-soon" aria-disabled="true">
+                    <i class="fa fa-play"/><span class="sw-en">Video soon</span><span class="sw-ar">الفيديو قريبًا</span>
+                </span>
+                <a t-if="p.pdf_url" t-att-href="p.pdf_url" target="_blank" rel="noopener" class="sw-icon-btn sw-icon-pdf">
+                    <i class="fa fa-file-pdf-o"/><span class="sw-en">User guide</span><span class="sw-ar">دليل الاستخدام</span>
+                </a>
+            </div>
+        </article>
+    </template>
+</odoo>

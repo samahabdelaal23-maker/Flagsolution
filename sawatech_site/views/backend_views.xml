@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_site_product_list" model="ir.ui.view">
+        <field name="name">sawatech.site.product.list</field>
+        <field name="model">sawatech.site.product</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name_en"/>
+                <field name="name_ar"/>
+                <field name="icon"/>
+                <field name="has_video" widget="boolean" string="Video"/>
+                <field name="pdf_url" string="PDF"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_site_product_form" model="ir.ui.view">
+        <field name="name">sawatech.site.product.form</field>
+        <field name="model">sawatech.site.product</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="English">
+                            <field name="name_en"/>
+                            <field name="tagline_en"/>
+                            <field name="description_en"/>
+                            <field name="features_en"/>
+                        </group>
+                        <group string="العربية">
+                            <field name="name_ar"/>
+                            <field name="tagline_ar"/>
+                            <field name="description_ar"/>
+                            <field name="features_ar"/>
+                        </group>
+                    </group>
+                    <group string="Media">
+                        <group>
+                            <field name="icon"/>
+                            <field name="video_en_url" widget="url"/>
+                            <field name="video_ar_url" widget="url"/>
+                            <field name="pdf_url" widget="url"/>
+                            <field name="poster_url" widget="url"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_site_product" model="ir.actions.act_window">
+        <field name="name">Website Products</field>
+        <field name="res_model">sawatech.site.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="view_site_inquiry_list" model="ir.ui.view">
+        <field name="name">sawatech.site.inquiry.list</field>
+        <field name="model">sawatech.site.inquiry</field>
+        <field name="arch" type="xml">
+            <list decoration-bf="state == 'new'">
+                <field name="create_date" string="Received"/>
+                <field name="name"/>
+                <field name="company"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="product_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_site_inquiry_form" model="ir.ui.view">
+        <field name="name">sawatech.site.inquiry.form</field>
+        <field name="model">sawatech.site.inquiry</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_contacted" type="object" string="Mark Contacted" class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_done" type="object" string="Close" invisible="state == 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company"/>
+                            <field name="product_id"/>
+                        </group>
+                        <group>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="language"/>
+                            <field name="create_date" string="Received"/>
+                        </group>
+                    </group>
+                    <field name="message" placeholder="Message"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_site_inquiry" model="ir.actions.act_window">
+        <field name="name">Website Inquiries</field>
+        <field name="res_model">sawatech.site.inquiry</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No inquiries yet</p>
+            <p>Messages sent from the contact form of the website appear here.</p></field>
+    </record>
+
+    <menuitem id="menu_sawatech_site" name="SawaTech Site" parent="website.menu_website_configuration" sequence="15"/>
+    <menuitem id="menu_sawatech_site_inquiries" name="Inquiries" parent="menu_sawatech_site" action="action_site_inquiry" sequence="1"/>
+    <menuitem id="menu_sawatech_site_products" name="Products" parent="menu_sawatech_site" action="action_site_product" sequence="2"/>
+</odoo>
