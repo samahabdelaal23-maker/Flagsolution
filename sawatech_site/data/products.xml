@@ -126,15 +126,20 @@ Staff skills &amp; hours</field>
         <field name="tagline_ar">كل قطعة متتبعة بالتيكيت</field>
         <field name="description_en">Receives items with a tag each, moves them through washing, drying and ironing with a scan station, and blocks hand-over until the order is paid.</field>
         <field name="description_ar">يستلم القطع بتيكيت لكل قطعة، ويحرّكها بين الغسيل والتجفيف والكي بشاشة المسح، ولا يسلّم الطلب قبل الدفع.</field>
-        <field name="features_en">Tag per item
+        <field name="features_en">Picture counter screen
+Tag per item
 Scan station stages
 Normal, express, same day
 Claims handling</field>
-        <field name="features_ar">تيكيت لكل قطعة
+        <field name="features_ar">شاشة كاشير بالصور
+تيكيت لكل قطعة
 مراحل بشاشة المسح
 عادي ومستعجل ونفس اليوم
 متابعة الشكاوى</field>
+        <field name="video_en_url">/sawatech_site/static/files/videos/laundry_en.mp4</field>
+        <field name="video_ar_url">/sawatech_site/static/files/videos/laundry_ar.mp4</field>
         <field name="pdf_url">/sawatech_site/static/files/manuals/laundry.pdf</field>
+        <field name="poster_url">/sawatech_site/static/img/products/laundry_poster.jpg</field>
     </record>
     <record id="product_flower" model="sawatech.site.product">
         <field name="sequence">80</field>
