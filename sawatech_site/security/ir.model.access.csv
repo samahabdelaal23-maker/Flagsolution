@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_site_product_public,site.product.public,model_sawatech_site_product,base.group_public,1,0,0,0
+access_site_product_portal,site.product.portal,model_sawatech_site_product,base.group_portal,1,0,0,0
+access_site_product_user,site.product.user,model_sawatech_site_product,base.group_user,1,0,0,0
+access_site_product_designer,site.product.designer,model_sawatech_site_product,website.group_website_designer,1,1,1,1
+access_site_inquiry_designer,site.inquiry.designer,model_sawatech_site_inquiry,website.group_website_designer,1,1,1,1
