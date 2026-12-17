@@ -52,6 +52,56 @@
         var lastW = window.innerWidth;
         var lastH = window.innerHeight;
 
+        // ------------------------------------------------------------ page sound
+        var sounds = {
+            page: new Audio("/sawatech_site/static/sounds/page_flip.mp3"),
+            cover: new Audio("/sawatech_site/static/sounds/cover_flip.mp3"),
+        };
+        sounds.page.preload = "auto";
+        sounds.cover.preload = "auto";
+        var soundOn = true;
+        try {
+            soundOn = window.localStorage.getItem("sawa_sound") !== "off";
+        } catch (e) {
+            /* private mode */
+        }
+        var soundBtn = site.querySelector("[data-sw-sound]");
+        function showSound() {
+            if (soundBtn) {
+                soundBtn.classList.toggle("sw-off", !soundOn);
+                soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+            }
+        }
+        showSound();
+        if (soundBtn) {
+            soundBtn.addEventListener("click", function () {
+                soundOn = !soundOn;
+                try {
+                    window.localStorage.setItem("sawa_sound", soundOn ? "on" : "off");
+                } catch (e) {
+                    /* private mode */
+                }
+                showSound();
+            });
+        }
+        function playFlip(hard) {
+            if (!soundOn) {
+                return;
+            }
+            var a = hard ? sounds.cover : sounds.page;
+            try {
+                a.currentTime = 0;
+                a.volume = hard ? 0.8 : 0.65;
+                a.playbackRate = 0.92 + Math.random() * 0.16; // each turn sounds a little different
+                var pr = a.play();
+                if (pr && pr.catch) {
+                    pr.catch(function () {});
+                }
+            } catch (e) {
+                /* the browser blocked sound until the visitor clicks */
+            }
+        }
+
         // ------------------------------------------------------------ language
         function lang() {
             return site.classList.contains("sw-lang-ar") ? "ar" : "en";
@@ -154,6 +204,12 @@
                 startPage: phys(logical),
             });
             pf.loadFromHTML(book.querySelectorAll(".sw-page"));
+            pf.on("changeState", function (e) {
+                if (e.data === "flipping") {
+                    var p = pf.getCurrentPageIndex();
+                    playFlip(!portrait && (p === 0 || p >= N - 2));
+                }
+            });
             pf.on("flip", function (e) {
                 logical = lang() === "ar" ? N - 1 - e.data : e.data;
                 update();
