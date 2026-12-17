@@ -2,7 +2,7 @@
     'name': 'SawaTech Laundry',
     'summary': 'Laundry & dry cleaning: per-item tags and tracking, price list by item × service × speed, '
                'scan station, racks, pickup & delivery, claims, receipts and tag printing',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Services/Laundry',
     'author': 'SawaTech',
     'license': 'LGPL-3',
