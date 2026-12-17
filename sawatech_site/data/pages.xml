@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="page_sawatech" model="website.page">
+        <field name="url">/welcome</field>
+        <field name="view_id" ref="site_page"/>
+        <field name="is_published" eval="True"/>
+        <field name="website_indexed" eval="True"/>
+        <field name="website_meta_title">SawaTech · Your IT Team · ERP, Websites &amp; Apps · Muscat</field>
+        <field name="website_meta_description">SawaTech is the IT team for new and growing companies in Oman: ERP implementation (Odoo and other systems), websites, mobile apps and ready-made systems for many industries.</field>
+    </record>
+</odoo>

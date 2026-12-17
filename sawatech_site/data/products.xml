@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="product_car_rental" model="sawatech.site.product">
+        <field name="sequence">10</field>
+        <field name="icon">car_rental</field>
+        <field name="name_en">Car Rental</field>
+        <field name="name_ar">تأجير السيارات</field>
+        <field name="tagline_en">Daily, weekly, monthly and yearly rentals</field>
+        <field name="tagline_ar">تأجير يومي وأسبوعي وشهري وسنوي</field>
+        <field name="description_en">Runs a rental office end to end: customer files with ID and licence, signed contracts, hand-over and return, monthly invoices, vehicle swaps, fines, maintenance and a live fleet map.</field>
+        <field name="description_ar">يدير مكتب التأجير من البداية للنهاية: ملف العميل بالبطاقة والرخصة، عقود موقّعة، تسليم واستلام، فواتير شهرية، تبديل السيارة، المخالفات، الصيانة، وخريطة حيّة للأسطول.</field>
+        <field name="features_en">Monthly billing schedule
+Vehicle swap mid-contract
+Fleet map &amp; GPS tracking
+Traffic fines on the customer</field>
+        <field name="features_ar">جدول فوترة شهري
+تبديل السيارة أثناء العقد
+خريطة الأسطول وتتبع GPS
+المخالفات على العميل</field>
+        <field name="video_en_url">/sawatech_site/static/files/videos/car_rental_en.mp4</field>
+        <field name="video_ar_url">/sawatech_site/static/files/videos/car_rental_ar.mp4</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/car_rental.pdf</field>
+        <field name="poster_url">/sawatech_site/static/img/products/car_rental_poster.jpg</field>
+    </record>
+    <record id="product_realestate" model="sawatech.site.product">
+        <field name="sequence">20</field>
+        <field name="icon">realestate</field>
+        <field name="name_en">Real Estate Rental</field>
+        <field name="name_ar">إيجار العقارات</field>
+        <field name="tagline_en">Buildings, units, leases and rent collection</field>
+        <field name="tagline_ar">عقارات ووحدات وعقود وتحصيل إيجارات</field>
+        <field name="description_en">Manages properties and units, lease contracts with automatic rent schedules, deposits, renewals, maintenance requests and owner statements.</field>
+        <field name="description_ar">يدير العقارات والوحدات، وعقود الإيجار بجدول أقساط تلقائي، والتأمينات، والتجديد، وطلبات الصيانة، وكشوف حساب الملاك.</field>
+        <field name="features_en">Automatic rent installments
+Renewal with increase
+Overdue follow-up
+Owner statements</field>
+        <field name="features_ar">أقساط إيجار تلقائية
+تجديد بنسبة زيادة
+متابعة المتأخرات
+كشف حساب للمالك</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/realestate.pdf</field>
+    </record>
+    <record id="product_pharmacy" model="sawatech.site.product">
+        <field name="sequence">30</field>
+        <field name="icon">pharmacy</field>
+        <field name="name_en">Pharmacy</field>
+        <field name="name_ar">الصيدليات</field>
+        <field name="tagline_en">Prescriptions, batches and insurance</field>
+        <field name="tagline_ar">الروشتات والتشغيلات والتأمين</field>
+        <field name="description_en">Dispenses prescriptions with allergy and interaction warnings, sells first-expiring batches first, splits insurance claims and tracks expiry dates.</field>
+        <field name="description_ar">يصرف الروشتات مع تنبيهات الحساسية والتداخلات الدوائية، ويبيع الأقرب انتهاءً أولًا، ويقسّم مطالبات التأمين، ويتابع تواريخ الصلاحية.</field>
+        <field name="features_en">Interaction &amp; allergy alerts
+First-expiry-first-out
+Insurance split invoices
+Point of sale counter</field>
+        <field name="features_ar">تنبيهات التداخل والحساسية
+الأقرب انتهاءً يُصرف أولًا
+فواتير التأمين والمريض
+كاشير الصيدلية</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/pharmacy.pdf</field>
+    </record>
+    <record id="product_autoparts" model="sawatech.site.product">
+        <field name="sequence">40</field>
+        <field name="icon">autoparts</field>
+        <field name="name_en">Auto Spare Parts</field>
+        <field name="name_ar">قطع غيار السيارات</field>
+        <field name="tagline_en">Find the right part, fast</field>
+        <field name="tagline_ar">القطعة الصحيحة بسرعة</field>
+        <field name="description_en">Finds parts by number, alternate number or vehicle (make, model, year), with workshop and fleet price lists, credit limits and lost-sale tracking.</field>
+        <field name="description_ar">يبحث عن القطعة برقمها أو بالرقم البديل أو بالسيارة (الماركة والموديل والسنة)، مع أسعار للورش والأساطيل، وحد ائتمان، وتسجيل الطلبات غير المتوفرة.</field>
+        <field name="features_en">Search by part or vehicle
+Workshop &amp; fleet prices
+Customer credit limits
+Lost-sale report</field>
+        <field name="features_ar">بحث بالقطعة أو بالسيارة
+أسعار الورش والأساطيل
+حد ائتمان للعميل
+تقرير الطلبات غير المتوفرة</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/autoparts.pdf</field>
+    </record>
+    <record id="product_gym" model="sawatech.site.product">
+        <field name="sequence">50</field>
+        <field name="icon">gym</field>
+        <field name="name_en">Gym &amp; Fitness</field>
+        <field name="name_ar">الجيم والنوادي</field>
+        <field name="tagline_en">Memberships, check-in and classes</field>
+        <field name="tagline_ar">العضويات والدخول والحصص</field>
+        <field name="description_en">Sells memberships and plans, checks members in at the door, freezes and renews, books classes and tracks personal training sessions.</field>
+        <field name="description_ar">يبيع الاشتراكات والباقات، ويسجّل دخول الأعضاء عند البوابة، ويجمّد ويجدّد، ويحجز الحصص، ويتابع جلسات التدريب الشخصي.</field>
+        <field name="features_en">Door check-in kiosk
+Freeze, renew, change plan
+Class booking
+Trainer commissions</field>
+        <field name="features_ar">شاشة دخول عند البوابة
+تجميد وتجديد وتغيير الباقة
+حجز الحصص
+عمولات المدربين</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/gym.pdf</field>
+    </record>
+    <record id="product_beauty" model="sawatech.site.product">
+        <field name="sequence">60</field>
+        <field name="icon">beauty</field>
+        <field name="name_en">Beauty Center</field>
+        <field name="name_ar">مراكز التجميل</field>
+        <field name="tagline_en">Appointments without clashes</field>
+        <field name="tagline_ar">مواعيد بلا تعارض</field>
+        <field name="description_en">Books appointments by staff, room and device without clashes, collects signed consent forms, sells packages and calculates staff commissions.</field>
+        <field name="description_ar">يحجز المواعيد حسب الموظفة والغرفة والجهاز بدون تعارض، ويجمع استمارات الموافقة الموقّعة، ويبيع الباقات، ويحسب عمولات الموظفات.</field>
+        <field name="features_en">Smart appointment calendar
+Consent forms
+Session packages
+Staff skills &amp; hours</field>
+        <field name="features_ar">تقويم مواعيد ذكي
+استمارات الموافقة
+باقات الجلسات
+مهارات ومواعيد الموظفات</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/beauty.pdf</field>
+    </record>
+    <record id="product_laundry" model="sawatech.site.product">
+        <field name="sequence">70</field>
+        <field name="icon">laundry</field>
+        <field name="name_en">Laundry</field>
+        <field name="name_ar">المغاسل</field>
+        <field name="tagline_en">Every item tracked by its tag</field>
+        <field name="tagline_ar">كل قطعة متتبعة بالتيكيت</field>
+        <field name="description_en">Receives items with a tag each, moves them through washing, drying and ironing with a scan station, and blocks hand-over until the order is paid.</field>
+        <field name="description_ar">يستلم القطع بتيكيت لكل قطعة، ويحرّكها بين الغسيل والتجفيف والكي بشاشة المسح، ولا يسلّم الطلب قبل الدفع.</field>
+        <field name="features_en">Tag per item
+Scan station stages
+Normal, express, same day
+Claims handling</field>
+        <field name="features_ar">تيكيت لكل قطعة
+مراحل بشاشة المسح
+عادي ومستعجل ونفس اليوم
+متابعة الشكاوى</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/laundry.pdf</field>
+    </record>
+    <record id="product_flower" model="sawatech.site.product">
+        <field name="sequence">80</field>
+        <field name="icon">flower</field>
+        <field name="name_en">Flower Shop</field>
+        <field name="name_ar">محلات الورد</field>
+        <field name="tagline_en">Orders, delivery and fresh stock</field>
+        <field name="tagline_ar">الطلبات والتوصيل والمخزون الطازج</field>
+        <field name="description_en">Takes bouquet orders with delivery slots and card messages, follows them to delivery, tracks fresh stock by shelf life and records wastage.</field>
+        <field name="description_ar">يستقبل طلبات البوكيهات بمواعيد التوصيل ورسائل الكروت، ويتابعها حتى التسليم، ويتابع المخزون الطازج بعمر الورد ويسجّل الهالك.</field>
+        <field name="features_en">Order board by stage
+Delivery zones &amp; slots
+Shelf-life stock
+Flower subscriptions</field>
+        <field name="features_ar">لوحة الطلبات بالمراحل
+مناطق ومواعيد التوصيل
+مخزون بعمر الورد
+اشتراكات الورد</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/flower.pdf</field>
+    </record>
+    <record id="product_clothing" model="sawatech.site.product">
+        <field name="sequence">90</field>
+        <field name="icon">clothing</field>
+        <field name="name_en">Clothing Store</field>
+        <field name="name_ar">محلات الملابس</field>
+        <field name="tagline_en">Sizes, colours and branches</field>
+        <field name="tagline_ar">المقاسات والألوان والفروع</field>
+        <field name="description_en">Handles models with sizes, colours and barcodes, shows stock in every branch, and runs the counter with exchanges, gift cards and loyalty.</field>
+        <field name="description_ar">يدير الموديلات بالمقاسات والألوان والباركود، ويعرض المخزون في كل فرع، ويشغّل الكاشير بالتبديل وكروت الهدايا ونقاط الولاء.</field>
+        <field name="features_en">Size &amp; colour variants
+Stock in every branch
+Gift cards &amp; loyalty
+Wholesale prices</field>
+        <field name="features_ar">مقاسات وألوان
+المخزون في كل فرع
+كروت هدايا ونقاط ولاء
+أسعار الجملة</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/clothing.pdf</field>
+    </record>
+    <record id="product_accessories" model="sawatech.site.product">
+        <field name="sequence">100</field>
+        <field name="icon">accessories</field>
+        <field name="name_en">Accessories &amp; Jewellery</field>
+        <field name="name_ar">الإكسسوارات والمجوهرات</field>
+        <field name="tagline_en">Serials, warranties and repairs</field>
+        <field name="tagline_ar">السيريال والضمان والصيانة</field>
+        <field name="description_en">Sells by serial number with automatic warranties, runs repair orders with customer approval, and prices gold and silver by weight from the daily rate.</field>
+        <field name="description_ar">يبيع بالسيريال مع ضمان تلقائي، ويدير أوامر الصيانة بموافقة العميل، ويسعّر الذهب والفضة بالوزن حسب سعر اليوم.</field>
+        <field name="features_en">Serial numbers &amp; warranty
+Repair orders
+Gold priced by weight
+Wholesale price lists</field>
+        <field name="features_ar">السيريال والضمان
+أوامر الصيانة
+تسعير الذهب بالوزن
+قوائم أسعار الجملة</field>
+        <field name="pdf_url">/sawatech_site/static/files/manuals/accessories.pdf</field>
+    </record>
+</odoo>
