@@ -3,7 +3,7 @@ import logging
 from odoo import api, fields, models
 
 ICONS = [
-    ('car_rental', 'Car rental'), ('realestate', 'Real estate'), ('pharmacy', 'Pharmacy'), ('autoparts', 'Auto parts'),
+    ('car_rental', 'Car rental'), ('car_service', 'Car service'), ('realestate', 'Real estate'), ('pharmacy', 'Pharmacy'), ('autoparts', 'Auto parts'),
     ('gym', 'Gym'), ('beauty', 'Beauty'), ('laundry', 'Laundry'), ('flower', 'Flowers'), ('clothing', 'Clothing'),
     ('accessories', 'Accessories'),
 ]
