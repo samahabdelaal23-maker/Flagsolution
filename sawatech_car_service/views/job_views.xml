@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_carservice_job_kanban" model="ir.ui.view">
+        <field name="name">carservice.job.kanban</field>
+        <field name="model">carservice.job</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="false" sample="1">
+                <field name="is_late"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="vehicle_id" class="fw-bold"/>
+                            <span t-if="record.is_late.raw_value" class="badge text-bg-danger">Late</span>
+                            <span t-elif="record.priority.raw_value == '1'" class="badge text-bg-warning">Urgent</span>
+                        </div>
+                        <field name="partner_id"/>
+                        <div class="small text-muted"><field name="name"/> · <field name="technician_id"/></div>
+                        <div class="small"><i class="fa fa-clock-o me-1" title="Promised"/><field name="date_promised"/></div>
+                        <footer class="pt-1">
+                            <field name="amount_total" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="payment_state" widget="badge" class="ms-auto" invisible="not payment_state"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_carservice_job_list" model="ir.ui.view">
+        <field name="name">carservice.job.list</field>
+        <field name="model">carservice.job</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_late" decoration-muted="state in ('delivered', 'cancel')">
+                <field name="name"/>
+                <field name="date_in"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="phone" optional="show"/>
+                <field name="technician_id" optional="show"/>
+                <field name="date_promised" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="payment_state" widget="badge" optional="show"/>
+                <field name="is_late" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_carservice_job_form" model="ir.ui.view">
+        <field name="name">carservice.job.form</field>
+        <field name="model">carservice.job</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_inspect" type="object" string="Start Inspection" class="btn-primary"
+                            invisible="state != 'received'"/>
+                    <button name="action_send_estimate" type="object" string="Send Estimate to Customer" class="btn-primary"
+                            invisible="state not in ('received', 'inspection')"/>
+                    <button name="action_approve_counter" type="object" string="Approved at Counter" class="btn-success"
+                            invisible="state not in ('received', 'inspection', 'quotation')"/>
+                    <button name="action_approve_phone" type="object" string="Approved by Phone"
+                            invisible="state != 'quotation'"/>
+                    <button name="action_wait_parts" type="object" string="Waiting Parts" invisible="state != 'in_progress'"/>
+                    <button name="action_back_to_repair" type="object" string="Parts Arrived" class="btn-primary"
+                            invisible="state != 'waiting_parts'"/>
+                    <button name="action_quality" type="object" string="Repair Done → Quality Check" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_back_to_repair" type="object" string="Back to Repair" invisible="state != 'quality'"/>
+                    <button name="action_ready" type="object" string="Ready for Pickup" class="btn-success"
+                            invisible="state not in ('quality', 'in_progress')"/>
+                    <button name="action_pay_cash" type="object" string="Paid in Cash" class="btn-success" icon="fa-money"
+                            invisible="state not in ('ready', 'delivered') or not invoice_id or payment_state not in ('not_paid', 'partial')"/>
+                    <button name="action_pay_card" type="object" string="Paid by Card" icon="fa-credit-card"
+                            invisible="state not in ('ready', 'delivered') or not invoice_id or payment_state not in ('not_paid', 'partial')"/>
+                    <button name="action_deliver" type="object" string="Hand Over Car" class="btn-primary"
+                            invisible="state != 'ready'"/>
+                    <button name="action_force_deliver" type="object" string="Hand Over (unpaid)"
+                            invisible="state != 'ready' or payment_state in ('paid', 'in_payment')"
+                            groups="sawatech_car_service.group_carservice_manager"
+                            confirm="Hand over the car without payment?"/>
+                    <button name="action_whatsapp" type="object" string="WhatsApp Update" icon="fa-whatsapp"
+                            invisible="state == 'cancel'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('delivered', 'cancel')"
+                            confirm="Cancel this job card?"/>
+                    <button name="action_reset" type="object" string="Reopen" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="received,inspection,quotation,in_progress,quality,ready,delivered"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_tracking" type="object" class="oe_stat_button" icon="fa-map-signs"
+                                string="Customer Page"/>
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not invoice_id" string="Invoice"/>
+                        <field name="picking_id" invisible="1"/>
+                        <field name="invoice_id" invisible="1"/>
+                    </div>
+                    <widget name="web_ribbon" title="Paid" bg_color="text-bg-success" invisible="payment_state not in ('paid', 'in_payment')"/>
+                    <widget name="web_ribbon" title="Late" bg_color="text-bg-danger" invisible="not is_late"/>
+                    <div class="oe_title">
+                        <h1 class="d-flex gap-2"><field name="priority" widget="priority"/><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Customer &amp; Car">
+                            <field name="partner_id" readonly="state in ('delivered', 'cancel')"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="vehicle_id" readonly="state in ('delivered', 'cancel')"
+                                   context="{'default_partner_id': partner_id}"/>
+                            <field name="odometer_in"/>
+                            <field name="fuel_level"/>
+                        </group>
+                        <group string="Workshop">
+                            <field name="date_in"/>
+                            <field name="date_promised"/>
+                            <field name="advisor_id"/>
+                            <field name="technician_id"/>
+                            <field name="planned_hours" widget="float_time"/>
+                            <field name="actual_hours" widget="float_time" invisible="not date_started"/>
+                            <field name="approved_by" invisible="not approved_by"/>
+                            <field name="is_late" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="complaint" placeholder="What the customer asked for / the problem they noticed"/>
+                    </group>
+                    <notebook>
+                        <page string="Services &amp; Parts" name="work">
+                            <field name="service_line_ids" readonly="state in ('ready', 'delivered', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="service_type_id"/>
+                                    <field name="name"/>
+                                    <field name="duration" widget="float_time" sum="Hours"/>
+                                    <field name="price" sum="Labour"/>
+                                    <field name="done"/>
+                                </list>
+                            </field>
+                            <field name="part_line_ids" readonly="state in ('ready', 'delivered', 'cancel')">
+                                <list editable="bottom" decoration-warning="source == 'ours' and qty_available &lt; qty">
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="source"/>
+                                    <field name="qty_available" optional="show"/>
+                                    <field name="qty"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="Parts"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="amount_labour"/>
+                                <field name="amount_parts"/>
+                                <field name="discount" readonly="invoice_id"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                <field name="payment_state" invisible="not invoice_id"/>
+                            </group>
+                        </page>
+                        <page string="Inspection" name="inspection">
+                            <field name="check_line_ids">
+                                <list editable="bottom" create="0"
+                                      decoration-danger="status == 'urgent'" decoration-warning="status == 'attention'"
+                                      decoration-success="status == 'ok'">
+                                    <field name="item_id"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="diagnosis"/>
+                                <field name="recommendation"/>
+                            </group>
+                        </page>
+                        <page string="Journey" name="journey">
+                            <field name="stage_log_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="tracking_url" widget="url" string="Customer tracking link"/>
+                                <field name="next_service_date"/>
+                                <field name="next_service_km"/>
+                            </group>
+                            <button name="action_notify_again" type="object" string="Send the current status again" class="btn-link"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_carservice_job_search" model="ir.ui.view">
+        <field name="name">carservice.job.search</field>
+        <field name="model">carservice.job</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="technician_id"/>
+                <filter name="shop" string="In Workshop" domain="[('state', 'not in', ('delivered', 'cancel'))]"/>
+                <filter name="late" string="Late" domain="[('is_late', '=', True)]"/>
+                <filter name="approval" string="Waiting Approval" domain="[('state', '=', 'quotation')]"/>
+                <filter name="ready" string="Ready" domain="[('state', '=', 'ready')]"/>
+                <filter name="mine" string="My Jobs" domain="[('technician_id', '=', uid)]"/>
+                <separator/>
+                <filter name="today" string="Received Today" domain="[('date_in', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_state" string="Stage" context="{'group_by': 'state'}"/>
+                    <filter name="g_tech" string="Technician" context="{'group_by': 'technician_id'}"/>
+                    <filter name="g_month" string="Month" context="{'group_by': 'date_in:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_carservice_job" model="ir.actions.act_window">
+        <field name="name">Job Cards</field>
+        <field name="res_model">carservice.job</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_shop': 1}</field>
+    </record>
+    <record id="action_carservice_job_all" model="ir.actions.act_window">
+        <field name="name">Service History</field>
+        <field name="res_model">carservice.job</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

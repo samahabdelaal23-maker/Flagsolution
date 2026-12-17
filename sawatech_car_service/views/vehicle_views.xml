@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_carservice_vehicle_list" model="ir.ui.view">
+        <field name="name">carservice.vehicle.list</field>
+        <field name="model">carservice.vehicle</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="service_due">
+                <field name="plate"/>
+                <field name="make"/>
+                <field name="model"/>
+                <field name="year" optional="show"/>
+                <field name="partner_id"/>
+                <field name="phone" optional="show"/>
+                <field name="odometer"/>
+                <field name="last_service_date"/>
+                <field name="next_service_date"/>
+                <field name="next_service_km" optional="hide"/>
+                <field name="service_due" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_carservice_vehicle_form" model="ir.ui.view">
+        <field name="name">carservice.vehicle.form</field>
+        <field name="model">carservice.vehicle</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new_job" type="object" string="New Job Card" class="btn-primary" icon="fa-wrench"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_jobs" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="job_count" widget="statinfo" string="Visits"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-money" disabled="1">
+                            <field name="total_spent" widget="statinfo" string="Spent"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Service Due" bg_color="text-bg-warning" invisible="not service_due"/>
+                    <div class="oe_title">
+                        <label for="plate"/>
+                        <h1><field name="plate" placeholder="e.g. 12345 A"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="make"/>
+                            <field name="model"/>
+                            <field name="year" options="{'format': false}"/>
+                        </group>
+                        <group>
+                            <field name="color"/>
+                            <field name="fuel"/>
+                            <field name="vin"/>
+                            <field name="odometer"/>
+                            <field name="last_service_date"/>
+                            <field name="next_service_date"/>
+                            <field name="next_service_km"/>
+                            <field name="service_due" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Service History" name="history">
+                            <field name="job_ids" readonly="1">
+                                <list decoration-muted="state == 'cancel'">
+                                    <field name="name"/>
+                                    <field name="date_in"/>
+                                    <field name="odometer_in"/>
+                                    <field name="amount_labour" string="Labour"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_carservice_vehicle_search" model="ir.ui.view">
+        <field name="name">carservice.vehicle.search</field>
+        <field name="model">carservice.vehicle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="plate"/>
+                <field name="partner_id"/>
+                <field name="make"/>
+                <field name="vin"/>
+                <filter name="due" string="Service Due" domain="[('service_due', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="g_make" string="Make" context="{'group_by': 'make'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_carservice_vehicle" model="ir.actions.act_window">
+        <field name="name">Vehicles</field>
+        <field name="res_model">carservice.vehicle</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

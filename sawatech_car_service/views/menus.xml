@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_carservice_dashboard" model="ir.actions.client">
+        <field name="name">Car Service Dashboard</field>
+        <field name="tag">sawa_vertical_dashboard</field>
+        <field name="context">{'dashboard_model': 'carservice.job'}</field>
+    </record>
+    <menuitem id="menu_carservice_root" name="Car Service" sequence="5" web_icon="sawatech_car_service,static/description/icon.png"
+              groups="sawatech_car_service.group_carservice_user"/>
+    <menuitem id="menu_carservice_dashboard" name="Dashboard" parent="menu_carservice_root" sequence="1" action="action_carservice_dashboard"/>
+    <menuitem id="menu_carservice_jobs" name="Job Cards" parent="menu_carservice_root" sequence="2" action="action_carservice_job"/>
+    <menuitem id="menu_carservice_vehicles" name="Vehicles" parent="menu_carservice_root" sequence="3" action="action_carservice_vehicle"/>
+    <menuitem id="menu_carservice_history" name="Service History" parent="menu_carservice_root" sequence="4" action="action_carservice_job_all"/>
+    <menuitem id="menu_carservice_customers" name="Customers" parent="menu_carservice_root" sequence="5" action="account.res_partner_action_customer"/>
+    <menuitem id="menu_carservice_config" name="Configuration" parent="menu_carservice_root" sequence="90" groups="sawatech_car_service.group_carservice_manager"/>
+    <menuitem id="menu_carservice_types" name="Service Types" parent="menu_carservice_config" sequence="1" action="action_carservice_type"/>
+    <menuitem id="menu_carservice_parts" name="Spare Parts" parent="menu_carservice_config" sequence="2" action="action_carservice_parts"/>
+    <menuitem id="menu_carservice_checks" name="Inspection Checklist" parent="menu_carservice_config" sequence="3" action="action_carservice_check"/>
+    <menuitem id="menu_carservice_settings" name="Workshop Settings" parent="menu_carservice_config" sequence="9" action="action_carservice_settings"/>
+</odoo>

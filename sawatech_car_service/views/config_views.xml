@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_carservice_type_list" model="ir.ui.view">
+        <field name="name">carservice.service.type.list</field>
+        <field name="model">carservice.service.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="duration" widget="float_time"/>
+                <field name="price"/>
+                <field name="interval_km"/>
+                <field name="interval_months"/>
+                <field name="part_ids" widget="many2many_tags" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_carservice_type" model="ir.actions.act_window">
+        <field name="name">Service Types</field>
+        <field name="res_model">carservice.service.type</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="view_carservice_check_list" model="ir.ui.view">
+        <field name="name">carservice.check.item.list</field>
+        <field name="model">carservice.check.item</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_carservice_check" model="ir.actions.act_window">
+        <field name="name">Inspection Checklist</field>
+        <field name="res_model">carservice.check.item</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_carservice_parts" model="ir.actions.act_window">
+        <field name="name">Spare Parts</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('type', '=', 'consu')]</field>
+        <field name="context">{'default_type': 'consu', 'default_is_storable': True, 'default_sale_ok': True}</field>
+    </record>
+
+    <record id="view_company_form_carservice" model="ir.ui.view">
+        <field name="name">res.company.form.carservice</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Car Service" name="carservice">
+                    <group>
+                        <field name="carservice_apply_tax"/>
+                        <field name="carservice_notify_email"/>
+                        <field name="carservice_reminder_days"/>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    <record id="action_carservice_settings" model="ir.actions.act_window">
+        <field name="name">Workshop Settings</field>
+        <field name="res_model">res.company</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="base.main_company"/>
+    </record>
+</odoo>

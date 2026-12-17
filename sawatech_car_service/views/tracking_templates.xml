@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="tracking_page" name="Car Service Tracking Page">
+        &lt;!DOCTYPE html&gt;
+        <html t-att-lang="'ar' if ar else 'en'" t-att-dir="'rtl' if ar else 'ltr'">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex"/>
+                <title t-esc="job.name"/>
+                <style>
+                    *{box-sizing:border-box} body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#eef2f8;color:#1d2a3a}
+                    .wrap{max-width:560px;margin:0 auto;padding:16px}
+                    .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+                    .top img{height:44px;max-width:140px;object-fit:contain}
+                    .top b{font-size:17px}
+                    .card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,40,80,.07)}
+                    .car{display:flex;justify-content:space-between;align-items:center;gap:10px}
+                    .plate{font-size:22px;font-weight:800;letter-spacing:1px;border:2px solid #1d2a3a;border-radius:8px;padding:2px 10px}
+                    .muted{color:#6b7a90;font-size:13px}
+                    .status{background:linear-gradient(135deg,#1e63d6,#12c6ee);color:#fff}
+                    .status .now{font-size:26px;font-weight:800;margin:4px 0}
+                    .status .muted{color:#e4f1ff}
+                    .steps{list-style:none;margin:0;padding:0}
+                    .steps li{display:flex;gap:12px;position:relative;padding-bottom:16px}
+                    .steps li:not(:last-child)::after{content:"";position:absolute;top:26px;bottom:0;width:2px;background:#d5deea;inset-inline-start:12px}
+                    .steps li.done:not(:last-child)::after{background:#22b07d}
+                    .dot{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #c4cfdd;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;z-index:1}
+                    .done .dot{background:#22b07d;border-color:#22b07d}
+                    .current .dot{background:#1e63d6;border-color:#1e63d6;box-shadow:0 0 0 5px rgba(30,99,214,.18)}
+                    .step-name{font-weight:600}
+                    .todo .step-name{color:#9aa9bd}
+                    table{width:100%;border-collapse:collapse;font-size:14px}
+                    td{padding:7px 0;border-bottom:1px solid #eef1f5}
+                    td.r{text-align:end;white-space:nowrap}
+                    .total td{font-weight:800;font-size:16px;border:0;padding-top:12px}
+                    .btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;background:#22b07d;color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+                    .btn.wa{background:#25d366;margin-top:8px}
+                    .ok{background:#e5f7ef;color:#137a52;border-radius:12px;padding:12px;margin-bottom:14px;font-weight:600}
+                    h3{margin:0 0 12px;font-size:16px}
+                </style>
+            </head>
+            <body>
+                <div class="wrap">
+                    <div class="top">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" alt=""/>
+                        <b t-esc="company.name"/>
+                    </div>
+                    <div t-if="approved" class="ok" t-esc="'شكرا! تمت الموافقة وبدأنا العمل على سيارتك.' if ar else 'Thank you! Approved, we have started working on your car.'"/>
+                    <div class="card car">
+                        <div>
+                            <div class="plate" dir="ltr" t-esc="job.vehicle_id.plate"/>
+                            <div class="muted" style="margin-top:6px"><t t-esc="job.vehicle_id.make"/> <t t-esc="job.vehicle_id.model"/> <t t-esc="job.vehicle_id.year or ''"/></div>
+                        </div>
+                        <div class="muted" style="text-align:end"><t t-esc="'أمر شغل' if ar else 'Job'"/><br/><b t-esc="job.name"/></div>
+                    </div>
+                    <div class="card status">
+                        <div class="muted" t-esc="'حالة سيارتك الآن' if ar else 'Your car is now'"/>
+                        <div class="now" t-esc="state_name"/>
+                        <div t-if="promised and job.state not in ('ready', 'delivered', 'cancel')" class="muted">
+                            <t t-esc="'الموعد المتوقع: ' if ar else 'Expected ready: '"/><t t-esc="promised"/>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 t-esc="'رحلة سيارتك' if ar else 'Your car\'s journey'"/>
+                        <ul class="steps">
+                            <li t-foreach="steps" t-as="s" t-att-class="s['status']">
+                                <span class="dot"><t t-if="s['status'] == 'done'">✓</t></span>
+                                <div>
+                                    <div class="step-name" t-esc="s['name']"/>
+                                    <div class="muted" t-esc="s['date']"/>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card" t-if="job.service_line_ids or job.part_line_ids">
+                        <h3 t-esc="'تفاصيل الشغل والتكلفة' if ar else 'Work and cost'"/>
+                        <table>
+                            <tr t-foreach="job.service_line_ids" t-as="l">
+                                <td t-esc="l.name or l.service_type_id.name"/>
+                                <td class="r"><t t-esc="'%.3f' % l.price"/></td>
+                            </tr>
+                            <tr t-foreach="job.part_line_ids" t-as="p">
+                                <td><t t-esc="p.name"/> <span class="muted">× <t t-esc="'%g' % p.qty"/></span>
+                                    <span t-if="p.source == 'customer'" class="muted"> (<t t-esc="'من العميل' if ar else 'your part'"/>)</span></td>
+                                <td class="r"><t t-esc="'%.3f' % p.subtotal"/></td>
+                            </tr>
+                            <tr t-if="job.discount">
+                                <td t-esc="'خصم' if ar else 'Discount'"/>
+                                <td class="r">-<t t-esc="'%.3f' % job.discount"/></td>
+                            </tr>
+                            <tr class="total">
+                                <td t-esc="'الإجمالي' if ar else 'Total'"/>
+                                <td class="r"><t t-esc="'%.3f' % job.amount_total"/> <t t-esc="job.currency_id.symbol"/></td>
+                            </tr>
+                        </table>
+                        <form t-if="job.state == 'quotation'" method="post" t-att-action="'/car-status/%s/approve' % token" style="margin-top:14px">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button class="btn" type="submit" t-esc="'أوافق على التكلفة، ابدأوا الشغل' if ar else 'I approve, start the work'"/>
+                        </form>
+                    </div>
+                    <div class="card" t-if="job.recommendation">
+                        <h3 t-esc="'ننصح به لاحقا' if ar else 'Recommended later'"/>
+                        <div class="muted" t-esc="job.recommendation"/>
+                    </div>
+                    <div class="card" t-if="company.phone">
+                        <div class="muted" t-esc="'للاستفسار' if ar else 'Questions?'"/>
+                        <a class="btn wa" t-att-href="'https://wa.me/%s' % ''.join(c for c in company.phone if c.isdigit())" t-esc="company.phone"/>
+                    </div>
+                    <div class="muted" style="text-align:center"><a t-att-href="'?lang=%s' % ('en' if ar else 'ar')" t-esc="'English' if ar else 'عربي'"/></div>
+                </div>
+            </body>
+        </html>
+    </template>
+</odoo>
