@@ -2,7 +2,7 @@
     'name': 'SawaTech Car Rental',
     'summary': 'Car rental: fleet board, reservations, contracts with vehicle swaps, '
                'check-out/in, deposits, fines, incidents, maintenance, billing and dashboard',
-    'version': '18.0.1.1.1',
+    'version': '18.0.1.1.2',
     'category': 'Services/Car Rental',
     'author': 'SawaTech',
     'license': 'LGPL-3',
