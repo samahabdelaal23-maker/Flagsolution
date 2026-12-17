@@ -92,6 +92,12 @@
                     <button type="button" t-attf-class="{{ state.paidNow ? 'active' : '' }}" t-on-click="() => this.state.paidNow = true">
                         <i class="fa fa-money" title="Paid"/> Paid now</button>
                 </div>
+                <div t-if="state.paidNow" class="o_lc_pay o_lc_method">
+                    <button type="button" t-attf-class="{{ state.payMethod === 'cash' ? 'active' : '' }}" t-on-click="() => this.state.payMethod = 'cash'">
+                        <i class="fa fa-money" title="Cash"/> Cash</button>
+                    <button type="button" t-attf-class="{{ state.payMethod === 'bank' ? 'active' : '' }}" t-on-click="() => this.state.payMethod = 'bank'">
+                        <i class="fa fa-credit-card" title="Card"/> Card</button>
+                </div>
                 <div class="o_lc_total">
                     <span><i class="fa fa-shopping-basket" title="Pieces"/> <t t-esc="pieces"/></span>
                     <b t-esc="money(total)"/>
@@ -137,6 +143,10 @@
                 <div class="o_lc_modal_box o_lc_done">
                     <i class="fa fa-check-circle" title="Saved"/>
                     <div class="o_lc_done_no" t-esc="state.done.name"/>
+                    <div t-if="state.done.invoice" t-attf-class="o_lc_done_inv {{ state.done.paid ? 'paid' : '' }}">
+                        <i t-attf-class="fa {{ state.done.paid ? 'fa-check' : 'fa-hourglass-half' }}" title="Invoice"/>
+                        <t t-esc="state.done.invoice"/> · <t t-if="state.done.paid">Paid</t><t t-else="">Pay on collection</t>
+                    </div>
                     <div class="o_lc_done_sub"><t t-esc="state.done.customer"/> · <t t-esc="state.done.count"/> <i class="fa fa-shopping-basket" title="Pieces"/> · <b t-esc="money(state.done.total)"/></div>
                     <div class="o_lc_done_btns">
                         <button type="button" class="o_lc_save" t-on-click="newOrder"><i class="fa fa-plus" title="New"/> New order</button>
