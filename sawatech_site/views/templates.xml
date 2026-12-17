@@ -44,6 +44,9 @@
                             <a href="#" data-sw-goto="process"><span class="sw-en">How we work</span><span class="sw-ar">طريقة العمل</span></a>
                         </nav>
                         <div class="sw-header-actions">
+                            <button type="button" class="sw-sound-btn" data-sw-sound="" aria-pressed="true" title="Sound / الصوت">
+                                <i class="fa fa-volume-up sw-snd-on"/><i class="fa fa-volume-off sw-snd-off"/>
+                            </button>
                             <button type="button" class="sw-lang-btn" data-sw-lang-toggle="" aria-label="Language">
                                 <span class="sw-en">العربية</span><span class="sw-ar">English</span>
                             </button>
