@@ -6,3 +6,5 @@ from . import pt
 from . import classes
 from . import checkin
 from . import other
+from . import staff
+from . import training
