@@ -1,0 +1,294 @@
+# Arabic translation of SawaTech Laundry
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: ar\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Service"
+msgstr "الخدمة"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Tap the garments"
+msgstr "اضغط على الملابس"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "All"
+msgstr "الكل"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Customer"
+msgstr "العميل"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Choose customer"
+msgstr "اختر العميل"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "New"
+msgstr "جديد"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Tap a garment picture"
+msgstr "اضغط على صورة القطعة"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Pay on collection"
+msgstr "الدفع عند الاستلام"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Paid now"
+msgstr "مدفوع الآن"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Save & print receipt"
+msgstr "حفظ وطباعة الإيصال"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Phone or name"
+msgstr "رقم الهاتف أو الاسم"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "No customer found"
+msgstr "لا يوجد عميل"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "New customer"
+msgstr "عميل جديد"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Name"
+msgstr "الاسم"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Phone"
+msgstr "الهاتف"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "OK"
+msgstr "تم"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "New order"
+msgstr "طلب جديد"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Open order"
+msgstr "فتح الطلب"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "This garment has no price for this service. Add it in the price list."
+msgstr "لا يوجد سعر لهذه القطعة في هذه الخدمة. أضفه في قائمة الأسعار."
+
+#. module: sawatech_laundry
+#. odoo-python
+#: code:addons/sawatech_laundry/models/counter.py:0
+msgid "Tap at least one garment."
+msgstr "اضغط على قطعة واحدة على الأقل."
+
+#. module: sawatech_laundry
+#. odoo-python
+#: code:addons/sawatech_laundry/models/counter.py:0
+msgid "Choose the customer first."
+msgstr "اختر العميل أولاً."
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Picture"
+msgstr "الصورة"
+
+#. module: sawatech_laundry
+#. odoo-javascript
+#: code:addons/sawatech_laundry/static/src/js/counter.js:0
+#: code:addons/sawatech_laundry/static/src/xml/counter.xml:0
+msgid "Colour"
+msgstr "اللون"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_shirt
+msgid "Shirt"
+msgstr "قميص"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_trousers
+msgid "Trousers"
+msgstr "بنطلون"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_dishdasha
+msgid "Dishdasha"
+msgstr "دشداشة"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_kumma
+msgid "Kumma / Massar"
+msgstr "كمة / مصر"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_suit
+msgid "Suit (2 pcs)"
+msgstr "بدلة (قطعتين)"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_abaya
+msgid "Abaya"
+msgstr "عباية"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_dress
+msgid "Dress"
+msgstr "فستان"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_blouse
+msgid "Blouse"
+msgstr "بلوزة"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_kids
+msgid "Kids Garment"
+msgstr "ملابس أطفال"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_blanket
+msgid "Blanket"
+msgstr "بطانية"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_curtain
+msgid "Curtain (per panel)"
+msgstr "ستارة (للقطعة)"
+
+#. module: sawatech_laundry
+#: model:laundry.item.type,name:sawatech_laundry.type_bedsheet
+msgid "Bed Sheet"
+msgstr "شرشف سرير"
+
+#. module: sawatech_laundry
+#: model:laundry.service,name:sawatech_laundry.service_wash_iron
+msgid "Wash & Iron"
+msgstr "غسيل وكوي"
+
+#. module: sawatech_laundry
+#: model:laundry.service,name:sawatech_laundry.service_iron
+msgid "Iron Only"
+msgstr "كوي فقط"
+
+#. module: sawatech_laundry
+#: model:laundry.service,name:sawatech_laundry.service_dry
+msgid "Dry Clean"
+msgstr "تنظيف جاف"
+
+#. module: sawatech_laundry
+#: model:laundry.service,name:sawatech_laundry.service_wash
+msgid "Wash & Fold"
+msgstr "غسيل وطي"
+
+#. module: sawatech_laundry
+#: model:laundry.service,name:sawatech_laundry.service_kg
+msgid "Wash by kg"
+msgstr "غسيل بالكيلو"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_item_type__category__men
+msgid "Men"
+msgstr "رجالي"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_item_type__category__women
+msgid "Women"
+msgstr "نسائي"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_item_type__category__kids
+msgid "Kids"
+msgstr "أطفال"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_item_type__category__household
+msgid "Household"
+msgstr "منزلي"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_order__speed__normal
+msgid "Normal (48h)"
+msgstr "عادي (48 ساعة)"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_order__speed__express
+msgid "Express (24h)"
+msgstr "مستعجل (24 ساعة)"
+
+#. module: sawatech_laundry
+#: model:ir.model.fields.selection,name:sawatech_laundry.selection__laundry_order__speed__same_day
+msgid "Same Day"
+msgstr "نفس اليوم"
+
+#. module: sawatech_laundry
+#: model:ir.actions.client,name:sawatech_laundry.action_laundry_counter
+#: model:ir.ui.menu,name:sawatech_laundry.menu_laundry_counter
+#: code:addons/sawatech_laundry/models/order.py:0
+#. odoo-python
+msgid "Counter"
+msgstr "الكاشير"
