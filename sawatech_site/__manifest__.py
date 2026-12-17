@@ -1,7 +1,7 @@
 {
     'name': 'SawaTech Site',
     'summary': 'SawaTech portfolio website: services, ready-made systems with video and PDF guides, contact form',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Website',
     'author': 'SawaTech',
     'license': 'LGPL-3',
